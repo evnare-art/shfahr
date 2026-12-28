@@ -3,11 +3,11 @@ import { Redis } from '@upstash/redis';
 import { headers } from 'next/headers';
 
 // Optional Upstash Redis instance
-const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
-const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+const redisUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
 
 let redis: Redis | null = null;
-if (redisUrl && redisToken) {
+if (redisUrl && redisUrl.startsWith('https://') && redisToken) {
   try {
     redis = new Redis({ url: redisUrl, token: redisToken });
   } catch (err) {

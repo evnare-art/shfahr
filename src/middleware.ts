@@ -9,17 +9,22 @@ import {
   LOCALE_COOKIE_NAME,
 } from '@/lib/i18nRouting'
 
-// Initialize Redis and Ratelimit if env vars are present
-const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
-const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+// Initialize Redis and Ratelimit if valid env vars are present
+const redisUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
 
 let ratelimit: Ratelimit | null = null;
-if (redisUrl && redisToken) {
-  ratelimit = new Ratelimit({
-    redis: new Redis({ url: redisUrl, token: redisToken }),
-    limiter: Ratelimit.slidingWindow(30, '10 s'), // 30 max requests per 10 seconds per IP
-    analytics: true,
-  });
+if (redisUrl && redisUrl.startsWith('https://') && redisToken) {
+  try {
+    ratelimit = new Ratelimit({
+      redis: new Redis({ url: redisUrl, token: redisToken }),
+      limiter: Ratelimit.slidingWindow(30, '10 s'), // 30 max requests per 10 seconds per IP
+      analytics: true,
+    });
+  } catch (err) {
+    console.warn('[Middleware] Failed to initialize Upstash Redis:', err);
+    ratelimit = null;
+  }
 }
 
 function copyCookies(from: NextResponse, to: NextResponse) {
