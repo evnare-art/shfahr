@@ -38,7 +38,7 @@ type StoreLayoutProps = {
     footerSocialInstagram: string;
     footerSocialLinkedin: string;
     footerColumns: Array<{ title: string, links: Array<{ label: string, url: string }> }>;
-    categories?: Array<{ id: string, name: string, slug: string | null }>;
+    categories?: Array<{ id: string, name: string, slug: string | null, parentId?: string | null }>;
     footerLogoImage?: string;
     footerDescription?: string;
     footerShowAddress?: boolean;

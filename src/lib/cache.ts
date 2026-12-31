@@ -283,7 +283,7 @@ export const getCachedNewProducts = async (limit: number = 12) => {
   )();
 };
 
-// Caching categories tree (only categories with >0 products, structured hierarchically)
+// Caching categories tree (structured hierarchically with parent -> subcategories preserved)
 export const getCachedCategoriesTree = unstable_cache(
   async () => {
     const allCategories = await prisma.category.findMany({
@@ -299,20 +299,36 @@ export const getCachedCategoriesTree = unstable_cache(
       orderBy: { name: 'asc' }
     });
 
-    // Only keep categories that have at least 1 product
-    const withProducts = allCategories.filter(c => c._count.products > 0);
+    const byId = new Map(allCategories.map(c => [c.id, c]));
 
-    // Organize hierarchically: roots first, followed by their children
-    const roots = withProducts.filter(c => !c.parentId);
-    const children = withProducts.filter(c => c.parentId);
-
-    const childrenByParent = new Map<string, typeof withProducts>();
-    for (const child of children) {
-      if (child.parentId) {
-        if (!childrenByParent.has(child.parentId)) {
-          childrenByParent.set(child.parentId, []);
+    // Include any category with >0 products AND all of its ancestor categories so hierarchy is never orphaned
+    const includedIds = new Set<string>();
+    for (const cat of allCategories) {
+      if (cat._count.products > 0) {
+        let current: typeof cat | undefined = cat;
+        while (current) {
+          if (includedIds.has(current.id)) break;
+          includedIds.add(current.id);
+          current = current.parentId ? byId.get(current.parentId) : undefined;
         }
-        childrenByParent.get(child.parentId)!.push(child);
+      }
+    }
+
+    // If no products are assigned yet, expose all categories so the Mega Menu still works
+    const activeCategories =
+      includedIds.size > 0
+        ? allCategories.filter(c => includedIds.has(c.id))
+        : allCategories;
+
+    const roots = activeCategories.filter(c => !c.parentId || !byId.has(c.parentId));
+    const childrenByParent = new Map<string, typeof activeCategories>();
+
+    for (const cat of activeCategories) {
+      if (cat.parentId && byId.has(cat.parentId)) {
+        if (!childrenByParent.has(cat.parentId)) {
+          childrenByParent.set(cat.parentId, []);
+        }
+        childrenByParent.get(cat.parentId)!.push(cat);
       }
     }
 
@@ -339,18 +355,6 @@ export const getCachedCategoriesTree = unstable_cache(
         parentId: null
       });
       addChildren(root.id);
-    }
-
-    // Include any remaining child category whose root had 0 direct products
-    for (const ch of children) {
-      if (!result.find(r => r.id === ch.id)) {
-        result.push({
-          id: ch.id,
-          name: ch.name,
-          slug: ch.slug,
-          parentId: ch.parentId
-        });
-      }
     }
 
     return result;

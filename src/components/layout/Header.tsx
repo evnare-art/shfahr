@@ -1,11 +1,11 @@
 'use client';
-import Image from 'next/image';
 
+import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 const LoginModal = dynamic(() => import('@/components/auth/LoginModal'), { ssr: false });
 const CartDrawer = dynamic(() => import('@/components/cart/CartDrawer'), { ssr: false });
@@ -14,27 +14,36 @@ import { searchProducts } from '@/actions/public';
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
 const MobileSidebar = dynamic(() => import('@/components/layout/MobileSidebar'), { ssr: false });
 const MobileSearchOverlay = dynamic(() => import('@/components/layout/MobileSearchOverlay'), { ssr: false });
-const NotificationBell = dynamic(() => import('@/components/layout/NotificationBell'), { ssr: false });
 import { useTranslations, useLocale } from 'next-intl';
 import Price from '@/components/Price';
 import { getUserRole } from '@/actions/auth';
 import CurrencySwitcher from '@/components/layout/CurrencySwitcher';
-import { localizeCategoryName } from '@/lib/catalogTranslation';
 import { localizePath } from '@/lib/i18nRouting';
+
+type CategoryItem = {
+  id: string;
+  name: string;
+  slug: string | null;
+  parentId?: string | null;
+};
+
+type CategoryNode = CategoryItem & {
+  children: CategoryNode[];
+};
 
 type HeaderProps = {
   announcement?: string;
   logoImage?: string;
   headerLogoHeight?: string;
   mobileLogoHeight?: string;
-  menuLinks?: Array<{ label: string, url: string }>;
-  topBarLinks?: Array<{ label: string, icon: string, url: string }>;
+  menuLinks?: Array<{ label: string; url: string }>;
+  topBarLinks?: Array<{ label: string; icon: string; url: string }>;
   loginText?: string;
   myAccountText?: string;
   adminDashboardText?: string;
   topBarBgColor?: string;
   topBarTextColor?: string;
-  categories?: Array<{ id: string, name: string, slug: string | null, parentId?: string | null }>;
+  categories?: CategoryItem[];
   searchBorderColor?: string;
   searchPlaceholder?: string;
   searchBtnText?: string;
@@ -45,7 +54,7 @@ type HeaderProps = {
   showSale?: boolean;
   mobileAboutTitle?: string;
   mobileAboutDesc?: string;
-  mobileMenuLinks?: Array<{ label: string, url: string }>;
+  mobileMenuLinks?: Array<{ label: string; url: string }>;
   mobileContactAddress?: string;
   mobileContactPhone?: string;
   mobileContactEmail?: string;
@@ -56,29 +65,12 @@ type HeaderProps = {
   userRole?: 'ADMIN' | 'CUSTOMER' | null;
 };
 
-export default function Header({ 
-  announcement = 'Livraison rapide et assurée en Suisse et en Europe', 
+export default function Header({
   logoImage = '',
-  headerLogoHeight = '80',
-  mobileLogoHeight = '64',
+  mobileLogoHeight = '48',
   menuLinks = [],
-  topBarLinks = [
-    { label: 'Suivre ma commande', icon: 'truck', url: '/order-tracking' }
-  ],
-  loginText,
-  myAccountText,
-  adminDashboardText,
-  topBarBgColor = '#ffffff',
-  topBarTextColor = '#4b5563',
   categories = [],
-  searchBorderColor = '#d1d5db',
-  searchPlaceholder = 'Search products...',
-  searchBtnText = 'Search',
-  searchBtnBgColor = '#c2410c',
-  searchBtnTextColor = '#111827',
-  showNew = true,
-  showHot = true,
-  showSale = true,
+  searchPlaceholder = 'Produkte suchen...',
   mobileAboutTitle = '',
   mobileAboutDesc = '',
   mobileMenuLinks = [],
@@ -86,520 +78,631 @@ export default function Header({
   mobileContactPhone = '',
   mobileContactEmail = '',
   mobileContactWebsite = '',
-  mobileHeaderBorderColor = '#d1d5db',
-  allCategoriesBgColor = '#111827',
-  allCategoriesTextColor = '#ffffff',
   userRole = null,
 }: HeaderProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const cartStore = useCartStore();
   const wishlistStore = useWishlistStore();
-  
+
   const cartItems = cartStore.getTotalItems();
-  const cartTotal = cartStore.getTotalPrice();
-  const wishlistItems = wishlistStore.items.length;
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-  const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
-  const [isWishlistDrawerOpen, setIsWishlistDrawerOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
-  
+  const [isDesktopSearchOpen, setIsDesktopSearchOpen] = useState(false);
+  const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
+
   const [actualUserRole, setActualUserRole] = useState<'ADMIN' | 'CUSTOMER' | null>(userRole);
-  
-  useEffect(() => {
-    // Always check if we need to fetch userRole
-    getUserRole().then(role => {
-      setActualUserRole(role as 'ADMIN' | 'CUSTOMER' | null);
-    });
-  }, []);
-  
+
   const t = useTranslations('Header');
   const locale = useLocale();
 
+  // Detect homepage so header floats transparently over the full-immersive hero
+  const isHomePage = pathname === '/' || pathname === '/de' || pathname === '/de/';
+
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [isCategoryDropdownOpen, setIsCategoryDropdownOpen] = useState(false);
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
-  const [showSearchResults, setShowSearchResults] = useState(false);
-  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const searchPanelRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const megaMenuRef = useRef<HTMLDivElement>(null);
+  const megaMenuTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Helper to render icons
-  const renderIcon = (iconName: string) => {
-    switch (iconName) {
-      case 'location':
-        return <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.243-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>;
-      case 'truck':
-        return <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" /></svg>;
-      case 'phone':
-        return <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>;
-      case 'mail':
-        return <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>;
-      case 'star':
-      default:
-        return <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" /></svg>;
-    }
-  };
+  useEffect(() => {
+    setMounted(true);
+    getUserRole().then((role) => {
+      setActualUserRole(role as 'ADMIN' | 'CUSTOMER' | null);
+    });
+  }, []);
 
-  // Bottom categories dropdown
-  const [isBottomCategoryOpen, setIsBottomCategoryOpen] = useState(false);
-  const bottomCategoryRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-  // Close dropdowns on outside click
+  // Close menus on route change
+  useEffect(() => {
+    setIsMegaMenuOpen(false);
+    setIsDesktopSearchOpen(false);
+  }, [pathname]);
+
+  // Close dropdowns on outside click or Escape
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
-        setShowSearchResults(false);
-        setIsCategoryDropdownOpen(false);
+      if (searchPanelRef.current && !searchPanelRef.current.contains(event.target as Node)) {
+        setIsDesktopSearchOpen(false);
       }
-      if (bottomCategoryRef.current && !bottomCategoryRef.current.contains(event.target as Node)) {
-        setIsBottomCategoryOpen(false);
+      if (megaMenuRef.current && !megaMenuRef.current.contains(event.target as Node)) {
+        setIsMegaMenuOpen(false);
       }
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    
-    // Close mobile menu on resize to desktop
-    const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        setIsMobileMenuOpen(false);
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setIsMegaMenuOpen(false);
+        setIsDesktopSearchOpen(false);
       }
-    };
-    window.addEventListener("resize", handleResize);
-    
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      window.removeEventListener("resize", handleResize);
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
 
-  // Debounced Search Effect
+  useEffect(() => {
+    if (isDesktopSearchOpen) {
+      setTimeout(() => searchInputRef.current?.focus(), 40);
+    }
+  }, [isDesktopSearchOpen]);
+
+  // Live search debounce
   useEffect(() => {
     const timer = setTimeout(async () => {
-      if (searchQuery.trim().length > 1) {
+      if (searchQuery.trim().length >= 2) {
         setIsSearching(true);
-        setShowSearchResults(true);
         try {
-          const results = await searchProducts(searchQuery, selectedCategory, 5);
+          const results = await searchProducts(searchQuery, 'all');
           setSearchResults(results);
-        } catch (error) {
-          console.error("Search error", error);
-          setSearchResults([]);
+        } catch (err) {
+          console.error('Search error', err);
         } finally {
           setIsSearching(false);
         }
       } else {
         setSearchResults([]);
-        setShowSearchResults(false);
       }
-    }, 400);
-
+    }, 280);
     return () => clearTimeout(timer);
-  }, [searchQuery, selectedCategory]);
+  }, [searchQuery]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchQuery.trim() || selectedCategory !== 'all') {
-      setShowSearchResults(false);
-      const params = new URLSearchParams();
-      if (searchQuery.trim()) {
-        params.append('q', searchQuery.trim());
-      }
-      if (selectedCategory !== 'all') {
-        params.append('category', selectedCategory);
-      }
-      router.push(localizePath(`/search?${params.toString()}`, locale));
+    if (searchQuery.trim()) {
+      setIsDesktopSearchOpen(false);
+      router.push(localizePath(`/search?q=${encodeURIComponent(searchQuery.trim())}`, locale));
     }
   };
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
+  // Build structured category tree (Parent -> Subcategories -> Sub-subcategories)
+  const categoryTree = useMemo<CategoryNode[]>(() => {
+    if (!categories || categories.length === 0) return [];
+    const nodeMap = new Map<string, CategoryNode>();
+    for (const cat of categories) {
+      nodeMap.set(cat.id, { ...cat, children: [] });
+    }
+    const roots: CategoryNode[] = [];
+    for (const node of nodeMap.values()) {
+      if (node.parentId && nodeMap.has(node.parentId)) {
+        nodeMap.get(node.parentId)!.children.push(node);
+      } else {
+        roots.push(node);
+      }
+    }
+    // Sort: categories with subcategories first, then alphabetically
+    roots.sort((a, b) => {
+      if (b.children.length > 0 && a.children.length === 0) return 1;
+      if (a.children.length > 0 && b.children.length === 0) return -1;
+      return a.name.localeCompare(b.name, 'de');
+    });
+    for (const r of roots) {
+      r.children.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+    }
+    return roots;
+  }, [categories]);
 
-  // Hydration mismatch preventer for cart/wishlist icons
-  if (!mounted) {
-    // Return early or provide a skeleton if needed. Here we just let it mount without numbers first.
-  }
+  const openMegaMenu = () => {
+    if (megaMenuTimeoutRef.current) clearTimeout(megaMenuTimeoutRef.current);
+    setIsMegaMenuOpen(true);
+  };
+
+  const closeMegaMenuDelayed = () => {
+    if (megaMenuTimeoutRef.current) clearTimeout(megaMenuTimeoutRef.current);
+    megaMenuTimeoutRef.current = setTimeout(() => {
+      setIsMegaMenuOpen(false);
+    }, 180);
+  };
+
+  const isNavActive = (href: string) => {
+    const cleanPath = (pathname || '/').replace(/^\/de(?=\/|$)/, '') || '/';
+    const cleanHref = href.replace(/^\/de(?=\/|$)/, '') || '/';
+    if (cleanHref === '/') return cleanPath === '/';
+    return cleanPath === cleanHref || cleanPath.startsWith(`${cleanHref}/`);
+  };
+
+  const resolvedLogoSrc =
+    logoImage && logoImage !== '/logo.png' && logoImage !== '/logo.jpg'
+      ? logoImage
+      : '/logo-ham-bike.png';
+
+  const isDarkSurface = isHomePage;
 
   return (
     <>
-      <style>{`
-        @media (max-width: 1023px) {
-          .mobile-header-border {
-            border-bottom-color: ${mobileHeaderBorderColor} !important;
-          }
-          .custom-logo-height {
-            height: ${mobileLogoHeight}px !important;
-          }
-        }
-        @media (min-width: 1024px) {
-          .custom-logo-height {
-            height: ${headerLogoHeight}px !important;
-          }
-        }
-      `}</style>
-      <header className="mobile-header-border w-full bg-white border-b border-gray-300 lg:border-gray-200 shadow-sm lg:shadow-none font-sans relative z-50">
-      {/* Top Bar */}
-      <div 
-        className="hidden md:flex justify-between items-center px-4 py-2.5 text-xs border-b border-gray-200 max-w-7xl mx-auto w-full transition-colors text-gray-600"
-        style={{ backgroundColor: topBarBgColor, color: topBarTextColor }}
+      <header
+        ref={megaMenuRef}
+        className={`w-full z-50 transition-all duration-300 ${
+          isHomePage
+            ? scrolled
+              ? 'fixed top-0 left-0 right-0 bg-[#111111]/88 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)]'
+              : 'fixed top-0 left-0 right-0 bg-transparent'
+            : 'sticky top-0 bg-white/95 backdrop-blur-xl border-b border-stone-200/80 shadow-sm'
+        }`}
       >
-        <div className="flex items-center space-x-2">
-          <span>{announcement || ''}</span>
-        </div>
-        <div className="flex items-center space-x-5 text-xs">
-          {topBarLinks && topBarLinks.length > 0 && (
-            <div className="hidden lg:flex items-center space-x-5">
-              {topBarLinks
-                .filter(link => !link.label.toLowerCase().includes('store') && !link.url.includes('store-locator'))
-                .map(link => {
-                  if (link.label.toLowerCase().includes('order') || link.label.toLowerCase().includes('track') || link.label.toLowerCase().includes('rastrear') || link.label.toLowerCase().includes('suivre') || link.label.toLowerCase().includes('bestellung') || link.url.includes('order-tracking')) {
-                    return { ...link, label: t('track_order') };
-                  }
-                  return link;
-                })
-                .map((link, idx) => (
-                  <Link 
-                    key={idx} 
-                    href={localizePath(link.url, locale)} 
-                    className="flex items-center hover:opacity-75 transition font-medium"
-                  >
-                    {renderIcon(link.icon)}
-                    <span>{link.label}</span>
-                  </Link>
-                ))}
-            </div>
-          )}
-          <div className="flex items-center gap-2">
-            <CurrencySwitcher variant="topbar" />
-          </div>
-        </div>
-      </div>
-
-      {/* Middle Bar: Logo, Search, User, Wishlist, Cart */}
-      <div className="py-4 px-4 max-w-7xl mx-auto w-full flex flex-nowrap items-center justify-between gap-4 md:gap-8 lg:gap-10">
-        {/* Logo */}
-        <div className="flex-shrink-0 flex items-center">
-          <Link href={localizePath('/', locale)} className="flex items-center">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between gap-4">
+          {/* LEFT: HAM BIKE Logo */}
+          <Link
+            href={localizePath('/', locale)}
+            className={`flex-shrink-0 flex items-center transition-transform hover:scale-[1.02] ${
+              isHomePage
+                ? 'bg-white/95 backdrop-blur-md rounded-xl px-3 py-1.5 shadow-lg shadow-black/20'
+                : ''
+            }`}
+          >
             <Image
-              src={logoImage && logoImage !== '/logo.png' && logoImage !== '/logo.jpg' ? logoImage : '/logo-ham-bike.png'}
+              src={resolvedLogoSrc}
               alt="HAM BIKE"
-              width={240}
-              height={72}
-              className="object-contain custom-logo-height h-11 sm:h-12 md:h-14 w-auto max-w-[190px] sm:max-w-[230px] md:max-w-[260px]"
+              width={210}
+              height={62}
+              className="object-contain h-10 sm:h-11 w-auto max-w-[165px] sm:max-w-[205px]"
               priority
             />
           </Link>
-        </div>
 
-        {/* Search Bar */}
-        <div className="hidden lg:flex flex-1 w-full max-w-2xl flex-col relative" ref={searchContainerRef}>
-          <form onSubmit={handleSearchSubmit} className="flex items-center w-full rounded-md border border-gray-300 bg-white h-11 relative z-20 focus-within:border-gray-400 shadow-sm">
-            <input 
-              type="text" 
-              placeholder={searchPlaceholder || t('search_placeholder')} 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onFocus={() => { if (searchQuery.length > 1) setShowSearchResults(true); }}
-              className="flex-1 px-4 h-full outline-none text-sm text-gray-700 placeholder-gray-400 bg-transparent"
-            />
-            
-            <button 
-              type="submit" 
-              aria-label="Search"
-              className="bg-[#f9690e] hover:bg-[#ea580c] text-white w-12 h-full flex items-center justify-center transition-colors rounded-r-md cursor-pointer flex-shrink-0"
-            >
-              {isSearching ? (
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              ) : (
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-              )}
-            </button>
-          </form>
-
-          {/* Search Results Dropdown */}
-          {showSearchResults && searchQuery.length > 1 && (
-            <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 shadow-xl rounded-md z-50 overflow-hidden">
-              {isSearching && searchResults.length === 0 ? (
-                <div className="p-4 text-center text-gray-500 text-sm">{t('searching')}</div>
-              ) : searchResults.length > 0 ? (
-                <div>
-                  <ul className="max-h-80 overflow-y-auto py-2">
-                    {searchResults.map((product) => (
-                      <li key={product.id}>
-                        <Link 
-                          href={localizePath(`/produit/${product.slug}`, locale)} 
-                          onClick={() => {
-                            setShowSearchResults(false);
-                            setSearchQuery('');
-                          }}
-                          className="flex items-center px-4 py-2.5 hover:bg-yellow-50 transition border-b border-gray-100 last:border-0"
-                        >
-                          <div className="w-10 h-10 flex-shrink-0 bg-gray-50 rounded overflow-hidden mr-3">
-                            {product.images && product.images.length > 0 ? (
-                              <Image width={100} height={100} src={product.images[0]} alt={product.title} title={product.title} className="w-full h-full object-contain p-1" />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center text-gray-300">
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                              </div>
-                            )}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h4 className="text-sm font-semibold text-gray-900 truncate">{product.title}</h4>
-                            <div className="flex items-center gap-2 mt-0.5">
-                              <Price amount={product.price} showTax={false} className="text-[#f9690e] font-bold text-sm" />
-                              {product.compareAtPrice && product.compareAtPrice > product.price && (
-                                <Price amount={product.compareAtPrice} showTax={false} className="text-gray-400 line-through text-xs" />
-                              )}
-                            </div>
-                          </div>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : (
-                <div className="p-4 text-center text-sm text-gray-500 bg-white">
-                  {t('no_results')} &quot;<span className="font-semibold">{searchQuery}</span>&quot;
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Action Icons: User, Wishlist, Red Cart */}
-        <div className="flex items-center flex-shrink-0 space-x-3 md:space-x-4">
-          {/* User Account Icon */}
-          <button 
-            onClick={() => {
-              if (actualUserRole) {
-                router.push(actualUserRole === 'ADMIN' ? '/admin' : localizePath('/account', locale));
-              } else {
-                setIsLoginModalOpen(true);
-              }
-            }}
-            className="hidden sm:flex items-center justify-center w-11 h-11 rounded-md border border-gray-200 text-gray-700 hover:text-gray-900 hover:border-gray-300 transition"
-            title={t('account_label')}
-            aria-label={t('account_label')}
+          {/* CENTER: Skewed Parallelogram Navigation Bar (Desktop) */}
+          <nav
+            aria-label="Hauptnavigation"
+            className="hidden lg:flex items-center justify-center flex-1 max-w-3xl"
           >
-            <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-          </button>
-
-          {/* Wishlist Button */}
-          <button 
-            onClick={() => wishlistStore.setIsOpen(true)}
-            className="hidden sm:flex items-center justify-center w-11 h-11 rounded-md border border-gray-200 text-gray-700 hover:text-gray-900 hover:border-gray-300 transition relative"
-            title={t('wishlist_label')}
-            aria-label={t('wishlist_label')}
-          >
-            <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-            </svg>
-            {mounted && wishlistItems > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-[#f9690e] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
-                {wishlistItems}
-              </span>
-            )}
-          </button>
-
-          {/* Red Cart Box with White Badge */}
-          <div 
-            onClick={() => cartStore.setIsOpen(true)}
-            className="relative flex items-center bg-[#f9690e] hover:bg-[#ea580c] text-white rounded-md px-3 sm:px-4 py-2 cursor-pointer transition shadow-sm h-10 sm:h-11 select-none shrink-0"
-          >
-            {/* Counter Bubble */}
-            <span className="absolute -top-2 left-4 sm:left-5 bg-stone-900 text-white text-[11px] sm:text-xs font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
-              {mounted ? cartItems : 0}
-            </span>
-
-            {/* Trash/Bag icon */}
-            <div className="mr-1.5 sm:mr-3 flex items-center justify-center">
-              <svg 
-                className="w-5 h-5 text-white" 
-                viewBox="0 0 64 64" 
-                fill="none" 
-                xmlns="http://www.w3.org/2000/svg"
+            <div className="relative flex items-center px-3 py-1.5 -skew-x-[18deg] bg-[#111111]/92 backdrop-blur-xl border border-[#f9690e]/60 shadow-[0_6px_28px_rgba(249,105,14,0.25),inset_0_1px_0_rgba(255,255,255,0.12)] before:content-[''] before:absolute before:inset-y-0 before:right-0 before:w-[3px] before:bg-gradient-to-b before:from-[#ff8c38] before:via-[#f9690e] before:to-[#ea580c] before:shadow-[0_0_12px_#f9690e]">
+              {/* 1. Startseite */}
+              <Link
+                href={localizePath('/', locale)}
+                className={`relative px-5 py-2 text-[13px] font-bold tracking-wide transition-all duration-200 ${
+                  isNavActive('/')
+                    ? 'bg-gradient-to-r from-[#f9690e] to-[#ff7b24] text-white shadow-[0_0_18px_rgba(249,105,14,0.55)]'
+                    : 'text-white/90 hover:text-[#ff8c38]'
+                }`}
               >
-                {/* Anses du panier en diagonale */}
-                <path d="M18 10 L30 24" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
-                <path d="M46 10 L34 24" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
-                
-                {/* Rebord supérieur arrondi du panier */}
-                <rect x="6" y="22" width="52" height="7" rx="3.5" fill="currentColor" />
-                
-                {/* Corps trapézoïdal du panier */}
-                <path 
-                  d="M10 29 L15 54 C15.4 56.2 17.3 58 19.5 58 L44.5 58 C46.7 58 48.6 56.2 49 54 L54 29 Z" 
-                  fill="currentColor" 
-                />
-                
-                {/* Les 5 fentes verticales blanches caractéristiques */}
-                <rect x="18" y="34" width="3.5" height="18" rx="1.75" fill="#f9690e" />
-                <rect x="25" y="34" width="3.5" height="18" rx="1.75" fill="#f9690e" />
-                <rect x="32" y="34" width="3.5" height="18" rx="1.75" fill="#f9690e" />
-                <rect x="39" y="34" width="3.5" height="18" rx="1.75" fill="#f9690e" />
-                <rect x="46" y="34" width="3.5" height="18" rx="1.75" fill="#f9690e" />
-              </svg>
+                <span className="inline-block skew-x-[18deg]">Startseite</span>
+              </Link>
+
+              {/* 2. Shop */}
+              <Link
+                href={localizePath('/shop', locale)}
+                className={`relative px-5 py-2 text-[13px] font-bold tracking-wide transition-all duration-200 ${
+                  isNavActive('/shop')
+                    ? 'bg-gradient-to-r from-[#f9690e] to-[#ff7b24] text-white shadow-[0_0_18px_rgba(249,105,14,0.55)]'
+                    : 'text-white/90 hover:text-[#ff8c38]'
+                }`}
+              >
+                <span className="inline-block skew-x-[18deg]">Shop</span>
+              </Link>
+
+              {/* 3. Kategorien (Mega Menu Trigger) */}
+              <div
+                className="relative"
+                onMouseEnter={openMegaMenu}
+                onMouseLeave={closeMegaMenuDelayed}
+              >
+                <button
+                  type="button"
+                  onClick={() => setIsMegaMenuOpen((prev) => !prev)}
+                  aria-expanded={isMegaMenuOpen}
+                  className={`relative px-5 py-2 text-[13px] font-bold tracking-wide transition-all duration-200 flex items-center cursor-pointer ${
+                    isMegaMenuOpen
+                      ? 'bg-gradient-to-r from-[#f9690e] to-[#ff7b24] text-white shadow-[0_0_18px_rgba(249,105,14,0.55)]'
+                      : 'text-white/90 hover:text-[#ff8c38]'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5 skew-x-[18deg]">
+                    <span>Kategorien</span>
+                    <svg
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                        isMegaMenuOpen ? 'rotate-180' : ''
+                      }`}
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
+                </button>
+              </div>
+
+              {/* 4. Blog */}
+              <Link
+                href={localizePath('/blog', locale)}
+                className={`relative px-5 py-2 text-[13px] font-bold tracking-wide transition-all duration-200 ${
+                  isNavActive('/blog')
+                    ? 'bg-gradient-to-r from-[#f9690e] to-[#ff7b24] text-white shadow-[0_0_18px_rgba(249,105,14,0.55)]'
+                    : 'text-white/90 hover:text-[#ff8c38]'
+                }`}
+              >
+                <span className="inline-block skew-x-[18deg]">Blog</span>
+              </Link>
+
+              {/* 5. Kontakt */}
+              <Link
+                href={localizePath('/contact', locale)}
+                className={`relative px-5 py-2 text-[13px] font-bold tracking-wide transition-all duration-200 ${
+                  isNavActive('/contact')
+                    ? 'bg-gradient-to-r from-[#f9690e] to-[#ff7b24] text-white shadow-[0_0_18px_rgba(249,105,14,0.55)]'
+                    : 'text-white/90 hover:text-[#ff8c38]'
+                }`}
+              >
+                <span className="inline-block skew-x-[18deg]">Kontakt</span>
+              </Link>
+            </div>
+          </nav>
+
+          {/* RIGHT: Currency Switcher + Search + Account + Cart (+ Mobile Menu) */}
+          <div className="flex items-center gap-2 sm:gap-3.5 flex-shrink-0">
+            {/* Currency Switcher (CHF / EUR) */}
+            <div className="hidden sm:block">
+              <CurrencySwitcher variant="topbar" />
+            </div>
+            <div className="sm:hidden">
+              <CurrencySwitcher variant="compact" />
             </div>
 
-            {/* Price & Caret */}
-            <div className="hidden sm:flex items-center space-x-1 font-bold text-sm md:text-base">
-              <span>{mounted ? <Price amount={cartTotal} showTax={false} /> : <Price amount={0} showTax={false} />}</span>
-              <svg className="w-3.5 h-3.5 ml-1 opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
-          </div>
-
-          {/* Mobile Compact Currency Switcher */}
-          <CurrencySwitcher variant="compact" />
-
-          {/* Mobile menu toggle */}
-          <button 
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label="Menu"
-            className="lg:hidden p-2 text-gray-700 hover:text-gray-900 transition"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
-          </button>
-        </div>
-      </div>
-
-      {/* Red Navigation Bar (Bottom Bar) */}
-      <div className="hidden lg:block bg-[#f9690e] w-full shadow-inner">
-        <div className="max-w-7xl mx-auto px-4 w-full flex items-center h-12">
-          
-          {/* ALL CATEGORIES BUTTON (Black block on the left) */}
-          <div className="relative shrink-0" ref={bottomCategoryRef}>
-            <button 
+            {/* Search Icon */}
+            <button
               type="button"
-              onClick={() => setIsBottomCategoryOpen(!isBottomCategoryOpen)}
-              className="bg-black hover:bg-stone-900 text-white px-6 h-12 flex items-center gap-3 font-extrabold text-[13px] tracking-wider uppercase transition-colors shadow-sm cursor-pointer select-none"
+              onClick={() => {
+                if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                  setIsMobileSearchOpen(true);
+                } else {
+                  setIsDesktopSearchOpen((prev) => !prev);
+                }
+              }}
+              aria-label={t('search_button')}
+              className={`p-2 rounded-full transition-colors cursor-pointer ${
+                isDarkSurface
+                  ? 'text-white hover:text-[#f9690e] hover:bg-white/10'
+                  : 'text-stone-800 hover:text-[#f9690e] hover:bg-orange-50'
+              }`}
             >
-              <svg className="w-5 h-5 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-              <span>{t('categories_btn')}</span>
-              <svg className={`w-3.5 h-3.5 ml-1 transition-transform duration-200 ${isBottomCategoryOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+              <svg className="w-5 h-5 sm:w-[22px] sm:h-[22px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </button>
 
-            {/* Dropdown Menu */}
-            {isBottomCategoryOpen && (
-              <div className="absolute top-full left-0 w-72 bg-white border border-stone-200 shadow-2xl rounded-b-xl z-50 py-2 divide-y divide-stone-100 normal-case font-medium max-h-[75vh] overflow-y-auto">
-                {categories && categories.length > 0 ? (
-                  categories.map((cat) => (
-                    <Link 
-                      key={cat.id} 
-                      href={localizePath(`/${cat.slug || cat.id}`, locale)}
-                      className={`flex items-center justify-between px-5 py-2.5 hover:bg-orange-50 hover:text-[#f9690e] transition ${!cat.parentId ? 'font-bold text-stone-900 text-xs bg-stone-50/60' : 'text-stone-600 pl-8 text-xs'}`}
-                      onClick={() => setIsBottomCategoryOpen(false)}
-                    >
-                      <span>{cat.name}</span>
-                      <svg className="w-3.5 h-3.5 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/></svg>
-                    </Link>
-                  ))
+            {/* Account / User Icon */}
+            {actualUserRole === 'ADMIN' ? (
+              <Link
+                href="/admin"
+                aria-label="Admin"
+                className={`p-2 rounded-full transition-colors ${
+                  isDarkSurface
+                    ? 'text-white hover:text-[#f9690e] hover:bg-white/10'
+                    : 'text-stone-800 hover:text-[#f9690e] hover:bg-orange-50'
+                }`}
+              >
+                <svg className="w-5 h-5 sm:w-[22px] sm:h-[22px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </Link>
+            ) : actualUserRole === 'CUSTOMER' ? (
+              <Link
+                href={localizePath('/account', locale)}
+                aria-label={t('my_account')}
+                className={`p-2 rounded-full transition-colors ${
+                  isDarkSurface
+                    ? 'text-white hover:text-[#f9690e] hover:bg-white/10'
+                    : 'text-stone-800 hover:text-[#f9690e] hover:bg-orange-50'
+                }`}
+              >
+                <svg className="w-5 h-5 sm:w-[22px] sm:h-[22px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setIsLoginModalOpen(true)}
+                aria-label={t('login')}
+                className={`p-2 rounded-full transition-colors cursor-pointer ${
+                  isDarkSurface
+                    ? 'text-white hover:text-[#f9690e] hover:bg-white/10'
+                    : 'text-stone-800 hover:text-[#f9690e] hover:bg-orange-50'
+                }`}
+              >
+                <svg className="w-5 h-5 sm:w-[22px] sm:h-[22px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </button>
+            )}
+
+            {/* Cart Icon with Vibrant HAM BIKE Orange Badge */}
+            <button
+              type="button"
+              onClick={() => cartStore.setIsOpen(true)}
+              aria-label={t('cart')}
+              className={`relative p-2 rounded-full transition-colors cursor-pointer ${
+                isDarkSurface
+                  ? 'text-white hover:text-[#f9690e] hover:bg-white/10'
+                  : 'text-stone-800 hover:text-[#f9690e] hover:bg-orange-50'
+              }`}
+            >
+              <svg className="w-5 h-5 sm:w-[23px] sm:h-[23px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+                />
+              </svg>
+              <span className="absolute -top-0.5 -right-0.5 min-w-[20px] h-5 px-1 rounded-full bg-[#f9690e] text-white text-[11px] font-extrabold flex items-center justify-center shadow-[0_0_10px_rgba(249,105,14,0.65)]">
+                {mounted ? cartItems : 0}
+              </span>
+            </button>
+
+            {/* Mobile Menu Toggle */}
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Menü"
+              className={`lg:hidden p-2 rounded-full transition-colors cursor-pointer ${
+                isDarkSurface
+                  ? 'text-white hover:text-[#f9690e] hover:bg-white/10'
+                  : 'text-stone-800 hover:text-[#f9690e] hover:bg-orange-50'
+              }`}
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* STRUCTURED KATEGORIEN MEGA MENU (Desktop) */}
+        {isMegaMenuOpen && (
+          <div
+            onMouseEnter={openMegaMenu}
+            onMouseLeave={closeMegaMenuDelayed}
+            className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-full mt-1 w-[min(92vw,1120px)] z-50 animate-in fade-in slide-in-from-top-2 duration-150"
+          >
+            <div className="rounded-2xl bg-[#141414]/96 backdrop-blur-2xl border border-[#f9690e]/40 shadow-[0_24px_64px_rgba(0,0,0,0.55)] overflow-hidden text-white">
+              {/* Top Orange Accent Bar */}
+              <div className="h-1 w-full bg-gradient-to-r from-[#f9690e] via-[#ff8c38] to-[#ea580c]" />
+
+              <div className="p-7 max-h-[70vh] overflow-y-auto">
+                {categoryTree.length > 0 ? (
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-8 gap-y-7">
+                    {categoryTree.map((parentCat) => (
+                      <div key={parentCat.id} className="space-y-3">
+                        {/* Parent Category Heading */}
+                        <Link
+                          href={localizePath(`/${parentCat.slug || parentCat.id}`, locale)}
+                          onClick={() => setIsMegaMenuOpen(false)}
+                          className="group flex items-center justify-between pb-2 border-b border-white/12 text-sm font-extrabold uppercase tracking-wider text-white hover:text-[#f9690e] transition-colors"
+                        >
+                          <span className="flex items-center gap-2">
+                            <span className="w-1.5 h-4 rounded-full bg-[#f9690e] inline-block" />
+                            <span>{parentCat.name}</span>
+                          </span>
+                          <svg
+                            className="w-3.5 h-3.5 text-[#f9690e] opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+                          </svg>
+                        </Link>
+
+                        {/* Subcategories List */}
+                        {parentCat.children.length > 0 ? (
+                          <ul className="space-y-1.5">
+                            {parentCat.children.map((subCat) => (
+                              <li key={subCat.id} className="space-y-1">
+                                <Link
+                                  href={localizePath(`/${subCat.slug || subCat.id}`, locale)}
+                                  onClick={() => setIsMegaMenuOpen(false)}
+                                  className="group flex items-center gap-2 text-[13px] font-medium text-stone-300 hover:text-[#f9690e] transition-colors py-0.5"
+                                >
+                                  <span className="w-1.5 h-1.5 rounded-full bg-stone-600 group-hover:bg-[#f9690e] transition-colors shrink-0" />
+                                  <span className="group-hover:translate-x-0.5 transition-transform">
+                                    {subCat.name}
+                                  </span>
+                                </Link>
+
+                                {/* Third-level subcategories if present */}
+                                {subCat.children.length > 0 && (
+                                  <ul className="pl-4 space-y-1 border-l border-white/10 ml-0.5">
+                                    {subCat.children.map((grandChild) => (
+                                      <li key={grandChild.id}>
+                                        <Link
+                                          href={localizePath(`/${grandChild.slug || grandChild.id}`, locale)}
+                                          onClick={() => setIsMegaMenuOpen(false)}
+                                          className="block text-xs text-stone-400 hover:text-[#ff8c38] transition-colors py-0.5"
+                                        >
+                                          {grandChild.name}
+                                        </Link>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <Link
+                            href={localizePath(`/${parentCat.slug || parentCat.id}`, locale)}
+                            onClick={() => setIsMegaMenuOpen(false)}
+                            className="inline-flex items-center gap-1.5 text-xs text-stone-400 hover:text-[#f9690e] transition-colors"
+                          >
+                            <span>Alle Produkte ansehen</span>
+                            <span>→</span>
+                          </Link>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 ) : (
-                  [
-                    { name: 'Smartphones', slug: 'smartphones', icon: '📱' },
-                    { name: 'Smartwatches', slug: 'smartwatches-montres-de-sport', icon: '⌚' },
-                    { name: localizeCategoryName('Ordinateurs Portables', 'ordinateur-portable', locale), slug: 'ordinateur-portable', icon: '💻' },
-                    { name: 'MacBook', slug: 'macbook', icon: '🖥️' },
-                    { name: localizeCategoryName('Tablettes', 'tablette-2', locale), slug: 'tablette-2', icon: '📲' },
-                    { name: localizeCategoryName('Smartphone Gaming', 'smartphone-gaming', locale), slug: 'smartphone-gaming', icon: '🎮' },
-                  ].map((cat, idx) => (
-                    <Link
-                      key={idx}
-                      href={localizePath(`/${cat.slug}`, locale)}
-                      className="flex items-center justify-between px-5 py-2.5 hover:bg-orange-50 hover:text-[#f9690e] text-stone-800 text-xs font-semibold transition"
-                      onClick={() => setIsBottomCategoryOpen(false)}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <span>{cat.icon}</span>
-                        <span>{cat.name}</span>
-                      </span>
-                      <svg className="w-3.5 h-3.5 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/></svg>
-                    </Link>
-                  ))
+                  <div className="text-center py-6 text-sm text-stone-400">
+                    Noch keine Kategorien angelegt. Entdecken Sie alle Produkte im Shop.
+                  </div>
                 )}
               </div>
-            )}
+
+              {/* Mega Menu Bottom Bar */}
+              <div className="px-7 py-3.5 bg-black/50 border-t border-white/10 flex items-center justify-between">
+                <span className="text-xs text-stone-400">
+                  Entdecken Sie das gesamte Sortiment von <strong className="text-white">HAM BIKE</strong>
+                </span>
+                <Link
+                  href={localizePath('/shop', locale)}
+                  onClick={() => setIsMegaMenuOpen(false)}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#f9690e] hover:bg-[#ea580c] px-5 py-2 text-xs font-extrabold uppercase tracking-wider text-white transition-all shadow-md shadow-orange-600/30"
+                >
+                  <span>Alle Produkte ansehen</span>
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                  </svg>
+                </Link>
+              </div>
+            </div>
           </div>
+        )}
 
-          {/* Horizontal Menu Links */}
-          <nav className="flex items-center space-x-1 font-extrabold text-[13px] tracking-wide text-white uppercase ml-3 flex-1 overflow-x-auto no-scrollbar">
-            {menuLinks && menuLinks.length > 0 ? (
-              menuLinks.map((link, idx) => (
-                <div key={idx} className="relative group shrink-0">
-                  <Link 
-                    href={localizePath(link.url, locale)} 
-                    className="flex items-center px-4 py-3 hover:bg-black/15 rounded transition font-black text-white"
+        {/* DESKTOP FLOATING SEARCH OVERLAY */}
+        {isDesktopSearchOpen && (
+          <div
+            ref={searchPanelRef}
+            className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-full mt-2 w-[min(90vw,680px)] z-50 animate-in fade-in slide-in-from-top-2 duration-150"
+          >
+            <div className="rounded-2xl bg-[#141414]/96 backdrop-blur-2xl border border-[#f9690e]/45 shadow-[0_20px_50px_rgba(0,0,0,0.5)] p-4">
+              <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <svg
+                    className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
                   >
-                    <span>{link.label}</span>
-                  </Link>
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={searchPlaceholder}
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-stone-400 focus:outline-none focus:border-[#f9690e]"
+                  />
                 </div>
-              ))
-            ) : (
-              <>
-                <Link href={localizePath('/', locale)} className="flex items-center px-4 py-3 hover:bg-black/15 rounded transition font-black text-white">
-                  <span>{t('nav_home')}</span>
-                </Link>
-                <Link href={localizePath('/shop', locale)} className="flex items-center px-4 py-3 hover:bg-black/15 rounded transition font-black text-white">
-                  <span>{t('nav_shop')}</span>
-                </Link>
-                <Link href={localizePath('/politique-de-retour-et-remboursement', locale)} className="flex items-center px-4 py-3 hover:bg-black/15 rounded transition font-black text-white">
-                  <span>{t('nav_returns')}</span>
-                </Link>
-                <Link href={localizePath('/politique-dexpedition', locale)} className="flex items-center px-4 py-3 hover:bg-black/15 rounded transition font-black text-white">
-                  <span>{t('nav_shipping')}</span>
-                </Link>
-                <Link href={localizePath('/contact', locale)} className="flex items-center px-4 py-3 hover:bg-black/15 rounded transition font-black text-white">
-                  <span>{t('nav_contact')}</span>
-                </Link>
-              </>
-            )}
-          </nav>
-        </div>
-      </div>
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 rounded-xl bg-[#f9690e] hover:bg-[#ea580c] text-white text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer"
+                >
+                  {t('search_button')}
+                </button>
+              </form>
 
+              {searchQuery.trim().length >= 2 && (
+                <div className="mt-3 max-h-80 overflow-y-auto divide-y divide-white/10">
+                  {isSearching ? (
+                    <div className="py-4 text-center text-xs text-stone-400">Suche läuft...</div>
+                  ) : searchResults.length > 0 ? (
+                    searchResults.map((prod) => (
+                      <Link
+                        key={prod.id}
+                        href={localizePath(`/produit/${prod.slug}`, locale)}
+                        onClick={() => setIsDesktopSearchOpen(false)}
+                        className="flex items-center gap-3 py-2.5 px-2 rounded-lg hover:bg-white/5 transition-colors"
+                      >
+                        <div className="w-11 h-11 rounded-lg bg-white overflow-hidden shrink-0 flex items-center justify-center">
+                          {prod.images?.[0] ? (
+                            <Image
+                              src={prod.images[0]}
+                              alt={prod.title}
+                              width={44}
+                              height={44}
+                              className="object-contain w-full h-full"
+                            />
+                          ) : (
+                            <span className="text-[10px] text-stone-400">Bild</span>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-semibold text-white truncate">{prod.title}</p>
+                          <p className="text-xs font-bold text-[#f9690e]">
+                            <Price amount={prod.price} />
+                          </p>
+                        </div>
+                      </Link>
+                    ))
+                  ) : (
+                    <div className="py-4 text-center text-xs text-stone-400">
+                      Keine Produkte für &bdquo;{searchQuery}&ldquo; gefunden.
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </header>
 
-
-      <LoginModal 
-        isOpen={isLoginModalOpen} 
-        onClose={() => setIsLoginModalOpen(false)} 
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
       />
-      
-      <CartDrawer 
+
+      <CartDrawer
         isOpen={cartStore.isOpen}
         onClose={() => cartStore.setIsOpen(false)}
       />
 
-      <WishlistDrawer 
+      <WishlistDrawer
         isOpen={wishlistStore.isOpen}
         onClose={() => wishlistStore.setIsOpen(false)}
       />
 
-      <MobileBottomNav 
+      <MobileBottomNav
         onSearchClick={() => setIsMobileSearchOpen(true)}
         onLoginClick={() => setIsLoginModalOpen(true)}
         userRole={actualUserRole}
         onCartClick={() => cartStore.setIsOpen(true)}
       />
 
-      <MobileSearchOverlay 
+      <MobileSearchOverlay
         isOpen={isMobileSearchOpen}
         onClose={() => setIsMobileSearchOpen(false)}
         placeholder={searchPlaceholder}
       />
 
-      <MobileSidebar 
+      <MobileSidebar
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}
         logoImage={logoImage}
@@ -613,7 +716,6 @@ export default function Header({
         contactWebsite={mobileContactWebsite}
         categories={categories}
       />
-    </header>
     </>
   );
 }

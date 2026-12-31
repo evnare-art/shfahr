@@ -142,7 +142,7 @@ export default function WaeltHeroSlider({ config, isPreview, sectionId }: WaeltH
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative w-full overflow-hidden group select-none min-h-[540px] sm:min-h-[620px] lg:h-[82vh] lg:min-h-[640px] lg:max-h-[860px] bg-[#111111]"
+      className="relative w-full overflow-hidden group select-none min-h-[600px] sm:min-h-[680px] lg:h-[92vh] lg:min-h-[700px] lg:max-h-[920px] bg-[#111111]"
     >
       {isPreview && sectionId && (
         <HeroPreviewEditButton sectionId={sectionId} blockNum={1} />
@@ -161,7 +161,7 @@ export default function WaeltHeroSlider({ config, isPreview, sectionId }: WaeltH
               isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
             }`}
           >
-            {/* Full-bleed Immersive Hero Image */}
+            {/* Full-bleed Immersive Hero Image aligned to the right, without overlay */}
             <Image
               src={slide.image}
               alt={altLabel}
@@ -169,17 +169,13 @@ export default function WaeltHeroSlider({ config, isPreview, sectionId }: WaeltH
               priority={idx === 0}
               quality={90}
               sizes="100vw"
-              className={`object-cover object-center transition-transform duration-[6500ms] ease-out ${
+              className={`object-cover object-right transition-transform duration-[6500ms] ease-out ${
                 isActive ? 'scale-105' : 'scale-100'
               }`}
             />
 
-            {/* Cinematic dark gradient overlay for crisp text legibility */}
-            <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-black/80 via-black/45 to-black/15" />
-            <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/70 via-transparent to-black/25" />
-
             {/* Slide Content Container */}
-            <div className="relative z-10 h-full max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-16 flex items-end sm:items-center pb-14 sm:pb-0">
+            <div className="relative z-10 h-full max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-16 pt-24 flex items-end sm:items-center pb-14 sm:pb-0">
               <div
                 key={`${slide.id}-${activeSlide}`}
                 className="w-full md:w-[60%] lg:w-[52%] text-left"
