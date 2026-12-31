@@ -123,7 +123,7 @@ export default function ThankYouPageForm({
             onClick={() => setActiveLang('fr')}
             className={`px-4 py-2 text-sm font-semibold rounded-md transition-colors ${
               activeLang === 'fr'
-                ? 'bg-[#e11d48] text-white shadow-xs'
+                ? 'bg-[#f9690e] text-white shadow-xs'
                 : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-100'
             }`}
           >
@@ -134,7 +134,7 @@ export default function ThankYouPageForm({
             onClick={() => setActiveLang('de')}
             className={`px-4 py-2 text-sm font-semibold rounded-md transition-colors ${
               activeLang === 'de'
-                ? 'bg-[#e11d48] text-white shadow-xs'
+                ? 'bg-[#f9690e] text-white shadow-xs'
                 : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-100'
             }`}
           >
@@ -148,7 +148,7 @@ export default function ThankYouPageForm({
               type="checkbox"
               checked={syncCoupon}
               onChange={(e) => setSyncCoupon(e.target.checked)}
-              className="rounded border-gray-300 text-[#e11d48] focus:ring-[#e11d48]"
+              className="rounded border-gray-300 text-[#f9690e] focus:ring-[#f9690e]"
             />
             Synchroniser code promo, lien &amp; couleurs FR/DE
           </label>
@@ -176,7 +176,7 @@ export default function ThankYouPageForm({
               type="text"
               value={activeConfig.eyebrow}
               onChange={(e) => updateField('eyebrow', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
           <div>
@@ -185,7 +185,7 @@ export default function ThankYouPageForm({
               type="text"
               value={activeConfig.title}
               onChange={(e) => updateField('title', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
           <div className="md:col-span-2">
@@ -194,7 +194,7 @@ export default function ThankYouPageForm({
               type="text"
               value={activeConfig.subtitle}
               onChange={(e) => updateField('subtitle', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
         </div>
@@ -210,7 +210,7 @@ export default function ThankYouPageForm({
               type="text"
               value={activeConfig.introHeading}
               onChange={(e) => updateField('introHeading', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
           <div>
@@ -219,7 +219,7 @@ export default function ThankYouPageForm({
               rows={2}
               value={activeConfig.introBody}
               onChange={(e) => updateField('introBody', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
         </div>
@@ -235,7 +235,7 @@ export default function ThankYouPageForm({
               type="text"
               value={activeConfig.giftEyebrow}
               onChange={(e) => updateField('giftEyebrow', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
           <div>
@@ -244,7 +244,7 @@ export default function ThankYouPageForm({
               type="text"
               value={activeConfig.giftTitle}
               onChange={(e) => updateField('giftTitle', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
           <div className="md:col-span-2">
@@ -253,7 +253,7 @@ export default function ThankYouPageForm({
               type="text"
               value={activeConfig.giftSubtitle}
               onChange={(e) => updateField('giftSubtitle', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
           <div>
@@ -262,7 +262,7 @@ export default function ThankYouPageForm({
               type="text"
               value={activeConfig.discountLabel}
               onChange={(e) => updateField('discountLabel', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
           <div>
@@ -271,7 +271,7 @@ export default function ThankYouPageForm({
               type="text"
               value={activeConfig.couponCode}
               onChange={(e) => updateField('couponCode', e.target.value.toUpperCase())}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm font-mono font-bold tracking-wider bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm font-mono font-bold tracking-wider bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
           <div className="md:col-span-2">
@@ -280,7 +280,7 @@ export default function ThankYouPageForm({
               type="text"
               value={activeConfig.couponHelper}
               onChange={(e) => updateField('couponHelper', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
           <div>
@@ -289,7 +289,7 @@ export default function ThankYouPageForm({
               type="text"
               value={activeConfig.ctaText}
               onChange={(e) => updateField('ctaText', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
           <div>
@@ -298,7 +298,7 @@ export default function ThankYouPageForm({
               type="text"
               value={activeConfig.ctaLink}
               onChange={(e) => updateField('ctaLink', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
         </div>
@@ -314,7 +314,7 @@ export default function ThankYouPageForm({
               type="text"
               value={activeConfig.closingHeading}
               onChange={(e) => updateField('closingHeading', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
           <div className="md:col-span-2">
@@ -323,7 +323,7 @@ export default function ThankYouPageForm({
               rows={2}
               value={activeConfig.closingBody}
               onChange={(e) => updateField('closingBody', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
           <div>
@@ -332,7 +332,7 @@ export default function ThankYouPageForm({
               type="text"
               value={activeConfig.signOff}
               onChange={(e) => updateField('signOff', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
           <div>
@@ -341,7 +341,7 @@ export default function ThankYouPageForm({
               type="text"
               value={activeConfig.teamName}
               onChange={(e) => updateField('teamName', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:border-[#f9690e] outline-none"
             />
           </div>
           <div>
@@ -401,7 +401,7 @@ export default function ThankYouPageForm({
         <button
           type="submit"
           disabled={isLoading}
-          className="px-6 py-2.5 bg-[#e11d48] hover:bg-[#be123c] text-white rounded-md disabled:bg-gray-400 text-sm font-semibold transition-colors cursor-pointer"
+          className="px-6 py-2.5 bg-[#f9690e] hover:bg-[#ea580c] text-white rounded-md disabled:bg-gray-400 text-sm font-semibold transition-colors cursor-pointer"
         >
           {isLoading ? (tSettings('saving') || 'Enregistrement...') : (tSettings('save_changes') || 'Enregistrer les modifications')}
         </button>

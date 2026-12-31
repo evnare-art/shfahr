@@ -1,6 +1,6 @@
-export const SUPPORTED_LOCALES = ['fr', 'de'] as const;
+export const SUPPORTED_LOCALES = ['de', 'fr'] as const;
 export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
-export const DEFAULT_LOCALE: AppLocale = 'fr';
+export const DEFAULT_LOCALE: AppLocale = 'de';
 export const LOCALE_COOKIE_NAME = 'NEXT_LOCALE';
 
 const EXCLUDED_PREFIXES = ['/admin', '/api', '/preview', '/_next'];
@@ -17,11 +17,11 @@ const STATIC_FILE_EXT_REGEX =
   /\.(?:ico|png|jpe?g|gif|webp|avif|svg|css|js|mjs|cjs|map|woff2?|ttf|eot|otf|pdf|xml|txt|html?|json|webmanifest|mp4|webm|mp3|wav|zip)$/i;
 
 export function isSupportedLocale(value?: string | null): value is AppLocale {
-  return value === 'fr' || value === 'de';
+  return value === 'de';
 }
 
-export function normalizeLocale(value?: string | null): AppLocale {
-  return value === 'de' ? 'de' : 'fr';
+export function normalizeLocale(_value?: string | null): AppLocale {
+  return 'de';
 }
 
 export function isExcludedFromLocaleRouting(pathname: string): boolean {
@@ -101,37 +101,18 @@ export function localizePath(href: string, locale: string): string {
 }
 
 export function detectPreferredLocale(
-  cookieValue?: string | null,
-  acceptLanguage?: string | null
+  _cookieValue?: string | null,
+  _acceptLanguage?: string | null
 ): AppLocale {
-  if (isSupportedLocale(cookieValue)) {
-    return cookieValue;
-  }
-
-  if (acceptLanguage) {
-    const lower = acceptLanguage.toLowerCase();
-    const deMatch = /\bde(?:\b|-)/.exec(lower);
-    const frMatch = /\bfr(?:\b|-)/.exec(lower);
-    if (deMatch && (!frMatch || deMatch.index < frMatch.index)) {
-      return 'de';
-    }
-    if (frMatch) {
-      return 'fr';
-    }
-  }
-
-  return DEFAULT_LOCALE;
+  return 'de';
 }
 
 export function buildHreflangLanguages(rawPath: string, baseUrl = '') {
-  const frUrl = `${baseUrl}${localizePath(rawPath, 'fr')}`;
   const deUrl = `${baseUrl}${localizePath(rawPath, 'de')}`;
   return {
-    'fr-CH': frUrl,
-    fr: frUrl,
     'de-CH': deUrl,
     'de-DE': deUrl,
     de: deUrl,
-    'x-default': frUrl,
+    'x-default': deUrl,
   };
 }

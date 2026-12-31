@@ -96,14 +96,14 @@ export default function ProductCarouselCard({
   const productHref = localizePath(`/produit/${product.slug}`, locale);
 
   return (
-    <div className="w-[84vw] max-w-[320px] sm:max-w-none sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)] shrink-0 snap-start bg-white rounded-2xl border border-stone-200 hover:border-[#e11d48] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 p-3.5 sm:p-4 flex flex-col justify-between group">
+    <div className="w-[84vw] max-w-[320px] sm:max-w-none sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)] shrink-0 snap-start bg-white rounded-2xl border border-stone-200 hover:border-[#f9690e] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 p-3.5 sm:p-4 flex flex-col justify-between group">
       <div>
         {/* Image & Badges Container */}
         <div className="relative rounded-xl bg-stone-50 border border-stone-100 aspect-square flex items-center justify-center mb-4 overflow-hidden group/img">
           {/* Top Left Badges */}
           <div className="absolute top-2.5 left-2.5 z-10 flex flex-col items-start gap-1 pointer-events-none">
             {product.discountLabel ? (
-              <span className="px-2.5 py-1 bg-[#e11d48] text-white font-extrabold text-[10px] rounded-md uppercase tracking-wider shadow-xs">
+              <span className="px-2.5 py-1 bg-[#f9690e] text-white font-extrabold text-[10px] rounded-md uppercase tracking-wider shadow-xs">
                 {product.discountLabel}
               </span>
             ) : null}
@@ -119,8 +119,8 @@ export default function ProductCarouselCard({
               onClick={(e) => onToggleWishlist(e, product)}
               className={`w-8 h-8 rounded-full flex items-center justify-center transition-all shadow-md cursor-pointer ${
                 isWishlisted
-                  ? 'bg-[#e11d48] text-white shadow-rose-500/30 ring-2 ring-rose-300'
-                  : 'bg-white/95 text-stone-700 hover:bg-[#e11d48] hover:text-white border border-stone-200/80 hover:border-[#e11d48]'
+                  ? 'bg-[#f9690e] text-white shadow-orange-500/30 ring-2 ring-orange-300'
+                  : 'bg-white/95 text-stone-700 hover:bg-[#f9690e] hover:text-white border border-stone-200/80 hover:border-[#f9690e]'
               }`}
               title={isWishlisted ? t('remove_wishlist') : t('add_wishlist')}
               aria-label={isWishlisted ? t('remove_wishlist') : t('add_wishlist')}
@@ -143,7 +143,7 @@ export default function ProductCarouselCard({
             <button
               type="button"
               onClick={(e) => onOpenQuickView(e, product)}
-              className="w-8 h-8 rounded-full bg-white/95 text-stone-700 hover:bg-[#e11d48] hover:text-white border border-stone-200/80 hover:border-[#e11d48] flex items-center justify-center transition-all shadow-md cursor-pointer"
+              className="w-8 h-8 rounded-full bg-white/95 text-stone-700 hover:bg-[#f9690e] hover:text-white border border-stone-200/80 hover:border-[#f9690e] flex items-center justify-center transition-all shadow-md cursor-pointer"
               title={t('quick_view')}
               aria-label={t('quick_view')}
             >
@@ -177,7 +177,7 @@ export default function ProductCarouselCard({
               <React.Fragment key={cat.slug || idx}>
                 <Link
                   href={localizePath(`/${cat.slug}`, locale)}
-                  className="hover:text-[#e11d48] hover:underline transition-colors"
+                  className="hover:text-[#f9690e] hover:underline transition-colors"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {cat.name}
@@ -190,7 +190,7 @@ export default function ProductCarouselCard({
           ) : product.categorySlug ? (
             <Link
               href={localizePath(`/${product.categorySlug}`, locale)}
-              className="hover:text-[#e11d48] hover:underline transition-colors"
+              className="hover:text-[#f9690e] hover:underline transition-colors"
               onClick={(e) => e.stopPropagation()}
             >
               {product.categoryName || 'High-Tech'}
@@ -201,7 +201,7 @@ export default function ProductCarouselCard({
         </div>
 
         <Link href={productHref}>
-          <h4 className="font-bold text-stone-900 text-sm mt-1 line-clamp-2 min-h-[40px] group-hover:text-[#e11d48] transition-colors">
+          <h4 className="font-bold text-stone-900 text-sm mt-1 line-clamp-2 min-h-[40px] group-hover:text-[#f9690e] transition-colors">
             {product.title}
           </h4>
         </Link>
@@ -223,7 +223,7 @@ export default function ProductCarouselCard({
         <button
           type="button"
           onClick={() => onAddToCart(product)}
-          className="px-2.5 sm:px-3 py-2 bg-stone-900 hover:bg-[#e11d48] text-white rounded-xl text-[11px] sm:text-xs font-bold transition-all shadow-xs active:scale-95 cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap"
+          className="px-2.5 sm:px-3 py-2 bg-stone-900 hover:bg-[#f9690e] text-white rounded-xl text-[11px] sm:text-xs font-bold transition-all shadow-xs active:scale-95 cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap"
           title={t('add_title', { title: product.title })}
         >
           <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

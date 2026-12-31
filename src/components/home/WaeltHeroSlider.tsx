@@ -256,8 +256,8 @@ export default function WaeltHeroSlider({ config, isPreview, sectionId }: WaeltH
                 onClick={() => setActiveSlide(idx)}
                 aria-label={t('go_to_slide', { num: idx + 1 })}
                 aria-current={isActive ? 'true' : 'false'}
-                className={`w-3 h-3 rounded-full border-[1.5px] border-[#e11d48] transition-all cursor-pointer ${
-                  isActive ? 'bg-[#e11d48]' : 'bg-transparent hover:bg-[#e11d48]/25'
+                className={`w-3 h-3 rounded-full border-[1.5px] border-[#f9690e] transition-all cursor-pointer ${
+                  isActive ? 'bg-[#f9690e]' : 'bg-transparent hover:bg-[#f9690e]/25'
                 }`}
               />
             );

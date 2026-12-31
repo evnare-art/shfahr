@@ -113,7 +113,7 @@ export default async function Hero({ config, isPreview, sectionId }: { config?: 
         {settings.HERO_1_SUBTITLE && (
           <span
             className={getBadgeClasses('HERO_1')}
-            style={getBadgeStyle('HERO_1', 'HERO_1_SUBTITLE_COLOR', '#e11d48')}
+            style={getBadgeStyle('HERO_1', 'HERO_1_SUBTITLE_COLOR', '#f9690e')}
             dangerouslySetInnerHTML={{ __html: basicSanitizeHtml(settings.HERO_1_SUBTITLE) }}
           />
         )}

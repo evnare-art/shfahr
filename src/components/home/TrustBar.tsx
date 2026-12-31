@@ -10,8 +10,8 @@ export default function TrustBar() {
     {
       title: t('p1_title'),
       subtitle: t('p1_sub'),
-      accentBg: 'bg-rose-50',
-      accentText: 'text-[#e11d48]',
+      accentBg: 'bg-orange-50',
+      accentText: 'text-[#f9690e]',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
@@ -58,8 +58,8 @@ export default function TrustBar() {
     {
       title: t('p4_title'),
       subtitle: t('p4_sub'),
-      accentBg: 'bg-rose-50',
-      accentText: 'text-[#e11d48]',
+      accentBg: 'bg-orange-50',
+      accentText: 'text-[#f9690e]',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
@@ -82,7 +82,7 @@ export default function TrustBar() {
         {TRUST_PILLARS.map((pillar) => (
           <div
             key={pillar.title}
-            className="flex items-center gap-3 rounded-xl border border-stone-200/90 bg-stone-50/60 hover:bg-white hover:border-[#e11d48]/35 hover:shadow-sm px-3.5 py-3 transition-all"
+            className="flex items-center gap-3 rounded-xl border border-stone-200/90 bg-stone-50/60 hover:bg-white hover:border-[#f9690e]/35 hover:shadow-sm px-3.5 py-3 transition-all"
           >
             <div
               className={`w-10 h-10 rounded-xl ${pillar.accentBg} ${pillar.accentText} flex items-center justify-center shrink-0 border border-stone-200/60`}

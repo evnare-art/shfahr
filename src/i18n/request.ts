@@ -24,13 +24,8 @@ export default getRequestConfig(async () => {
     cookieLocale = undefined;
   }
 
-  // Prioritize URL prefix header (x-locale) then cookie on storefront routes
-  let locale: string | null = null;
-  if (!isAdminRoute && (headerLocale === 'fr' || headerLocale === 'de')) {
-    locale = headerLocale;
-  } else if (!isAdminRoute && (cookieLocale === 'fr' || cookieLocale === 'de')) {
-    locale = cookieLocale;
-  }
+  // Storefront is 100% German (de)
+  let locale: string | null = !isAdminRoute ? 'de' : null;
 
   if (!locale) {
     // Fetch settings from DB

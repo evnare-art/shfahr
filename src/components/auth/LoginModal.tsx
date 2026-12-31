@@ -44,7 +44,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
         {/* Close button */}
         <button 
           onClick={onClose}
-          className="absolute -top-3 -right-3 bg-white text-gray-500 hover:text-[#e11d48] rounded-full p-1 shadow-md w-8 h-8 flex items-center justify-center border border-gray-100 transition-colors"
+          className="absolute -top-3 -right-3 bg-white text-gray-500 hover:text-[#f9690e] rounded-full p-1 shadow-md w-8 h-8 flex items-center justify-center border border-gray-100 transition-colors"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -100,7 +100,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             </div>
 
             <div className="text-sm">
-              <Link href={localizePath('/contact', locale)} onClick={onClose} className="font-medium text-[#e11d48] hover:text-[#be123c]">
+              <Link href={localizePath('/contact', locale)} onClick={onClose} className="font-medium text-[#f9690e] hover:text-[#ea580c]">
                 {t('lost_password')}
               </Link>
             </div>
@@ -110,14 +110,14 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             <button
               type="submit"
               disabled={isPending}
-              className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#e11d48] hover:bg-[#be123c] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e11d48] disabled:opacity-50"
+              className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#f9690e] hover:bg-[#ea580c] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#f9690e] disabled:opacity-50"
             >
               {isPending ? t('login_loading') : t('login_button')}
             </button>
             <Link
               href={localizePath('/login', locale)}
               onClick={onClose}
-              className="w-full flex justify-center py-3 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e11d48]"
+              className="w-full flex justify-center py-3 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#f9690e]"
             >
               {t('create_account')}
             </Link>

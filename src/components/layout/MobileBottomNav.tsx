@@ -60,7 +60,7 @@ export default function MobileBottomNav({
         href={localizePath('/', locale)} 
         aria-label={t('home')}
         className={`flex flex-col items-center justify-center py-1 px-2 min-w-[56px] transition-colors ${
-          cleanPath === '/' ? 'text-red-500 font-bold' : 'hover:text-white'
+          cleanPath === '/' ? 'text-orange-500 font-bold' : 'hover:text-white'
         }`}
       >
         <svg className="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -87,7 +87,7 @@ export default function MobileBottomNav({
         href={localizePath('/shop', locale)} 
         aria-label={t('shop_aria')}
         className={`flex flex-col items-center justify-center py-1 px-2 min-w-[56px] transition-colors ${
-          cleanPath.startsWith('/shop') || cleanPath.startsWith('/product-category') ? 'text-red-500 font-bold' : 'hover:text-white'
+          cleanPath.startsWith('/shop') || cleanPath.startsWith('/product-category') ? 'text-orange-500 font-bold' : 'hover:text-white'
         }`}
       >
         <svg className="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -108,7 +108,7 @@ export default function MobileBottomNav({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
           </svg>
           {mounted && cartItems > 0 && (
-            <span className="absolute -top-1.5 -right-2.5 bg-red-600 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-stone-950 shadow-sm animate-pulse">
+            <span className="absolute -top-1.5 -right-2.5 bg-orange-600 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-stone-950 shadow-sm animate-pulse">
               {cartItems > 99 ? '99+' : cartItems}
             </span>
           )}
@@ -122,7 +122,7 @@ export default function MobileBottomNav({
         onClick={handleAccountClick}
         aria-label={t('my_account')}
         className={`flex flex-col items-center justify-center py-1 px-2 min-w-[56px] transition-colors cursor-pointer ${
-          cleanPath.startsWith('/account') || cleanPath.startsWith('/admin') ? 'text-red-500 font-bold' : 'hover:text-white'
+          cleanPath.startsWith('/account') || cleanPath.startsWith('/admin') ? 'text-orange-500 font-bold' : 'hover:text-white'
         }`}
       >
         <svg className="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

@@ -35,7 +35,7 @@ export default function BackToTop() {
       onClick={scrollToTop}
       aria-label={t('back_to_top')}
       title={t('back_to_top')}
-      className="fixed bottom-40 lg:bottom-24 right-[30px] z-40 w-11 h-11 rounded-2xl bg-gradient-to-br from-[#1C1917] to-[#292524] hover:from-[#e11d48] hover:to-[#be123c] text-white ring-2 ring-white shadow-[0_10px_22px_-6px_rgba(28,25,23,0.45)] hover:shadow-[0_10px_22px_-6px_rgba(225,29,72,0.45)] transition-all duration-200 hover:-translate-y-0.5 flex items-center justify-center cursor-pointer group"
+      className="fixed bottom-40 lg:bottom-24 right-[30px] z-40 w-11 h-11 rounded-2xl bg-gradient-to-br from-[#1C1917] to-[#292524] hover:from-[#f9690e] hover:to-[#ea580c] text-white ring-2 ring-white shadow-[0_10px_22px_-6px_rgba(28,25,23,0.45)] hover:shadow-[0_10px_22px_-6px_rgba(225,29,72,0.45)] transition-all duration-200 hover:-translate-y-0.5 flex items-center justify-center cursor-pointer group"
     >
       <svg
         className="w-5 h-5 transition-transform duration-200 group-hover:-translate-y-0.5"

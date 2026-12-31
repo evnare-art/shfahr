@@ -55,7 +55,7 @@ export default function Newsletter({ config }: { config?: any }) {
           {/* Left Side: Text */}
           <div className="flex-1 text-center md:text-left">
             <h2
-              className="font-extrabold text-stone-900 mb-2 [&>span]:text-[#e11d48] text-[length:var(--sz-m)] md:text-[length:var(--sz-t)] lg:text-[length:var(--sz-d)]"
+              className="font-extrabold text-stone-900 mb-2 [&>span]:text-[#f9690e] text-[length:var(--sz-m)] md:text-[length:var(--sz-t)] lg:text-[length:var(--sz-d)]"
               style={getResponsiveVars('title', { m: '22px', t: '24px', d: '26px' })}
               dangerouslySetInnerHTML={{ __html: sanitizedTitle || '' }}
             />
@@ -70,7 +70,7 @@ export default function Newsletter({ config }: { config?: any }) {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col w-full gap-2">
-                <div className="flex w-full shadow-xs rounded-xl overflow-hidden border border-stone-300 focus-within:border-[#e11d48] bg-white transition-colors">
+                <div className="flex w-full shadow-xs rounded-xl overflow-hidden border border-stone-300 focus-within:border-[#f9690e] bg-white transition-colors">
                   <input
                     type="email"
                     name="email"
@@ -81,13 +81,13 @@ export default function Newsletter({ config }: { config?: any }) {
                   <button
                     type="submit"
                     disabled={status === 'loading'}
-                    className="bg-[#e11d48] hover:bg-rose-700 text-white font-bold px-6 sm:px-8 h-12 transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap text-xs sm:text-sm uppercase tracking-wider"
+                    className="bg-[#f9690e] hover:bg-orange-700 text-white font-bold px-6 sm:px-8 h-12 transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap text-xs sm:text-sm uppercase tracking-wider"
                   >
                     {status === 'loading' ? '...' : t('subscribe')}
                   </button>
                 </div>
                 {status === 'error' && (
-                  <div className="text-[#e11d48] text-xs font-medium mt-1">{message}</div>
+                  <div className="text-[#f9690e] text-xs font-medium mt-1">{message}</div>
                 )}
               </form>
             )}

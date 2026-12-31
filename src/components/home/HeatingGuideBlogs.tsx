@@ -30,7 +30,7 @@ function getArticleTopicIcon(slug?: string, title?: string) {
 
   if (s.includes('macbook') || s.includes('notebook') || s.includes('ordinateur') || s.includes('laptop')) {
     return (
-      <svg className="w-12 h-12 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-12 h-12 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -43,7 +43,7 @@ function getArticleTopicIcon(slug?: string, title?: string) {
 
   if (s.includes('tablette') || s.includes('ipad') || s.includes('tab')) {
     return (
-      <svg className="w-12 h-12 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-12 h-12 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -56,7 +56,7 @@ function getArticleTopicIcon(slug?: string, title?: string) {
 
   if (s.includes('montre') || s.includes('watch')) {
     return (
-      <svg className="w-12 h-12 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-12 h-12 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -68,7 +68,7 @@ function getArticleTopicIcon(slug?: string, title?: string) {
   }
 
   return (
-    <svg className="w-12 h-12 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="w-12 h-12 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -114,7 +114,7 @@ export default async function HeatingGuideBlogs() {
         {/* Header Section */}
         <div className="flex items-end justify-between gap-3 mb-6 sm:mb-8">
           <div className="min-w-0">
-            <span className="text-[#e11d48] font-bold text-[11px] sm:text-xs uppercase tracking-[0.14em] block">
+            <span className="text-[#f9690e] font-bold text-[11px] sm:text-xs uppercase tracking-[0.14em] block">
               {t('eyebrow')}
             </span>
             <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-stone-900 tracking-tight leading-tight mt-0.5">
@@ -123,7 +123,7 @@ export default async function HeatingGuideBlogs() {
           </div>
           <Link
             href="/blog"
-            className="text-xs sm:text-sm font-bold text-[#e11d48] hover:text-rose-700 flex items-center gap-1 shrink-0 transition-colors group pb-0.5 whitespace-nowrap"
+            className="text-xs sm:text-sm font-bold text-[#f9690e] hover:text-orange-700 flex items-center gap-1 shrink-0 transition-colors group pb-0.5 whitespace-nowrap"
           >
             <span>{t('view_all')}</span>
             <span className="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
@@ -141,7 +141,7 @@ export default async function HeatingGuideBlogs() {
             return (
               <article
                 key={art.id}
-                className="bg-stone-50 rounded-2xl border border-stone-200 overflow-hidden hover:border-[#e11d48]/50 hover:shadow-lg hover:-translate-y-1 transition-all group flex flex-col justify-between"
+                className="bg-stone-50 rounded-2xl border border-stone-200 overflow-hidden hover:border-[#f9690e]/50 hover:shadow-lg hover:-translate-y-1 transition-all group flex flex-col justify-between"
               >
                 <div>
                   <Link href={`/blog/${art.slug}`} className="block h-44 relative overflow-hidden">
@@ -170,11 +170,11 @@ export default async function HeatingGuideBlogs() {
                   </Link>
 
                   <div className="p-5">
-                    <span className="text-[11px] font-bold text-[#e11d48] uppercase tracking-wider block">
+                    <span className="text-[11px] font-bold text-[#f9690e] uppercase tracking-wider block">
                       {cleanCategory}
                     </span>
                     <Link href={`/blog/${art.slug}`}>
-                      <h3 className="font-bold text-stone-900 text-base mt-1 group-hover:text-[#e11d48] transition-colors line-clamp-2">
+                      <h3 className="font-bold text-stone-900 text-base mt-1 group-hover:text-[#f9690e] transition-colors line-clamp-2">
                         {cleanTitle}
                       </h3>
                     </Link>
@@ -189,7 +189,7 @@ export default async function HeatingGuideBlogs() {
                 <div className="px-5 pb-5 pt-0">
                   <Link
                     href={`/blog/${art.slug}`}
-                    className="inline-flex items-center text-xs font-bold text-stone-900 hover:text-[#e11d48] transition-colors gap-1"
+                    className="inline-flex items-center text-xs font-bold text-stone-900 hover:text-[#f9690e] transition-colors gap-1"
                   >
                     <span>{t('read_article')}</span>
                     <span>&rarr;</span>

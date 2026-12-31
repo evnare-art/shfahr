@@ -52,7 +52,7 @@ export default function WelcomeCouponBanner({
   const ctaText = pickText(config?.ctaText, "Profiter de l'offre", t('cta'));
   const ctaLink = config?.ctaLink || '/shop';
   const showCta = config?.showCta !== false;
-  const accentColor = config?.accentColor || '#e11d48';
+  const accentColor = config?.accentColor || '#f9690e';
   const bgColor = config?.bgColor || '#f4f4f5';
 
   useEffect(() => {

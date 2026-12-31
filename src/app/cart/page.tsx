@@ -57,7 +57,7 @@ export default function CartPage() {
                   </svg>
                   {t('empty_cart')}
                 </div>
-                <Link href={localizePath('/shop', locale)} className="inline-block bg-[#e11d48] hover:bg-[#be123c] text-white font-medium px-6 py-2.5 rounded transition">
+                <Link href={localizePath('/shop', locale)} className="inline-block bg-[#f9690e] hover:bg-[#ea580c] text-white font-medium px-6 py-2.5 rounded transition">
                   {t('back_to_shop')}
                 </Link>
               </div>
@@ -104,7 +104,7 @@ export default function CartPage() {
 
                       {/* Title */}
                       <div className="text-center md:text-left min-w-0">
-                        <Link href={localizePath(`/produit/${item.productId}`, locale)} className="text-gray-800 hover:text-[#e11d48] font-medium text-sm">
+                        <Link href={localizePath(`/produit/${item.productId}`, locale)} className="text-gray-800 hover:text-[#f9690e] font-medium text-sm">
                           {item.title}
                         </Link>
                         {item.attributes && Object.keys(item.attributes).length > 0 && (
@@ -203,7 +203,7 @@ export default function CartPage() {
                             value="free" 
                             checked={shippingMethod === 'free'}
                             onChange={() => setShippingMethod('free')}
-                            className="shrink-0 accent-[#e11d48]"
+                            className="shrink-0 accent-[#f9690e]"
                           />
                           <span>{t('free_shipping')}</span>
                         </span>
@@ -216,7 +216,7 @@ export default function CartPage() {
                             value="standard" 
                             checked={shippingMethod === 'standard'}
                             onChange={() => setShippingMethod('standard')}
-                            className="shrink-0 accent-[#e11d48]"
+                            className="shrink-0 accent-[#f9690e]"
                           />
                           <span>{t('standard_shipping').replace(/:\s*$/, '')}</span>
                         </span>
@@ -230,7 +230,7 @@ export default function CartPage() {
                             value="express" 
                             checked={shippingMethod === 'express'}
                             onChange={() => setShippingMethod('express')}
-                            className="shrink-0 accent-[#e11d48]"
+                            className="shrink-0 accent-[#f9690e]"
                           />
                           <span>{t('express_shipping').replace(/:\s*$/, '')}</span>
                         </span>

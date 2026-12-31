@@ -112,13 +112,13 @@ export default function PromoProductsSection({
     <section
       id="promotions"
       aria-label={t('aria_label')}
-      className="py-12 sm:py-14 bg-gradient-to-b from-rose-50/55 via-white to-white border-t border-stone-200 relative"
+      className="py-12 sm:py-14 bg-gradient-to-b from-orange-50/55 via-white to-white border-t border-stone-200 relative"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
-            <span className="text-[#e11d48] font-extrabold text-xs uppercase tracking-[0.14em] block">
+            <span className="text-[#f9690e] font-extrabold text-xs uppercase tracking-[0.14em] block">
               {t('eyebrow')}
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight mt-1">
@@ -129,7 +129,7 @@ export default function PromoProductsSection({
           <div className="flex items-center gap-3">
             <Link
               href="/sale"
-              className="text-xs sm:text-sm font-bold text-[#e11d48] hover:text-rose-700 flex items-center gap-1 shrink-0 transition-colors group whitespace-nowrap"
+              className="text-xs sm:text-sm font-bold text-[#f9690e] hover:text-orange-700 flex items-center gap-1 shrink-0 transition-colors group whitespace-nowrap"
             >
               <span>{t('view_all')}</span>
               <span className="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
@@ -144,7 +144,7 @@ export default function PromoProductsSection({
                   aria-label={t('prev')}
                   className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all cursor-pointer ${
                     canScrollLeft
-                      ? 'bg-white border-stone-300 text-stone-800 hover:bg-[#e11d48] hover:text-white hover:border-[#e11d48] shadow-xs'
+                      ? 'bg-white border-stone-300 text-stone-800 hover:bg-[#f9690e] hover:text-white hover:border-[#f9690e] shadow-xs'
                       : 'bg-stone-100 border-stone-200 text-stone-300 cursor-not-allowed'
                   }`}
                 >
@@ -160,7 +160,7 @@ export default function PromoProductsSection({
                   aria-label={t('next')}
                   className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all cursor-pointer ${
                     canScrollRight
-                      ? 'bg-white border-stone-300 text-stone-800 hover:bg-[#e11d48] hover:text-white hover:border-[#e11d48] shadow-xs'
+                      ? 'bg-white border-stone-300 text-stone-800 hover:bg-[#f9690e] hover:text-white hover:border-[#f9690e] shadow-xs'
                       : 'bg-stone-100 border-stone-200 text-stone-300 cursor-not-allowed'
                   }`}
                 >
@@ -180,7 +180,7 @@ export default function PromoProductsSection({
               type="button"
               onClick={() => scroll('left')}
               aria-label={t('prev')}
-              className="hidden lg:flex absolute -left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-stone-900 shadow-xl border border-stone-200 items-center justify-center hover:bg-[#e11d48] hover:text-white hover:border-[#e11d48] transition-all cursor-pointer"
+              className="hidden lg:flex absolute -left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-stone-900 shadow-xl border border-stone-200 items-center justify-center hover:bg-[#f9690e] hover:text-white hover:border-[#f9690e] transition-all cursor-pointer"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
@@ -193,7 +193,7 @@ export default function PromoProductsSection({
               type="button"
               onClick={() => scroll('right')}
               aria-label={t('next')}
-              className="hidden lg:flex absolute -right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-stone-900 shadow-xl border border-stone-200 items-center justify-center hover:bg-[#e11d48] hover:text-white hover:border-[#e11d48] transition-all cursor-pointer"
+              className="hidden lg:flex absolute -right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-stone-900 shadow-xl border border-stone-200 items-center justify-center hover:bg-[#f9690e] hover:text-white hover:border-[#f9690e] transition-all cursor-pointer"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />

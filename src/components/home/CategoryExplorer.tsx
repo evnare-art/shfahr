@@ -22,7 +22,7 @@ export default async function CategoryExplorer({ categories = [] }: CategoryExpl
     >
       <div className="flex items-end justify-between gap-3 mb-6 sm:mb-8">
         <div className="min-w-0">
-          <span className="text-[#e11d48] font-bold text-[11px] sm:text-xs uppercase tracking-[0.14em] block">
+          <span className="text-[#f9690e] font-bold text-[11px] sm:text-xs uppercase tracking-[0.14em] block">
             {t('eyebrow')}
           </span>
           <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-stone-900 tracking-tight leading-tight mt-0.5">
@@ -31,7 +31,7 @@ export default async function CategoryExplorer({ categories = [] }: CategoryExpl
         </div>
         <Link
           href="/shop"
-          className="text-xs sm:text-sm font-bold text-[#e11d48] hover:text-rose-700 flex items-center gap-1 shrink-0 transition-colors group pb-0.5 whitespace-nowrap"
+          className="text-xs sm:text-sm font-bold text-[#f9690e] hover:text-orange-700 flex items-center gap-1 shrink-0 transition-colors group pb-0.5 whitespace-nowrap"
         >
           <span>{t('view_all')}</span>
           <span className="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
@@ -43,10 +43,10 @@ export default async function CategoryExplorer({ categories = [] }: CategoryExpl
           <Link
             key={cat.id}
             href={cat.href}
-            className="group relative bg-white rounded-2xl border border-stone-200/90 p-4 sm:p-5 hover:border-[#e11d48] hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col items-center text-center overflow-hidden"
+            className="group relative bg-white rounded-2xl border border-stone-200/90 p-4 sm:p-5 hover:border-[#f9690e] hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col items-center text-center overflow-hidden"
           >
             {/* Real Product Image Container */}
-            <div className="relative w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-xl bg-stone-50 border border-stone-100 flex items-center justify-center p-2 mb-2.5 sm:mb-3 group-hover:bg-rose-50/40 group-hover:border-rose-200 transition-colors overflow-hidden">
+            <div className="relative w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-xl bg-stone-50 border border-stone-100 flex items-center justify-center p-2 mb-2.5 sm:mb-3 group-hover:bg-orange-50/40 group-hover:border-orange-200 transition-colors overflow-hidden">
               {cat.image ? (
                 <Image
                   src={cat.image}
@@ -59,7 +59,7 @@ export default async function CategoryExplorer({ categories = [] }: CategoryExpl
                 />
               ) : (
                 <svg
-                  className="w-8 h-8 text-stone-400 group-hover:text-[#e11d48] transition-colors"
+                  className="w-8 h-8 text-stone-400 group-hover:text-[#f9690e] transition-colors"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -75,7 +75,7 @@ export default async function CategoryExplorer({ categories = [] }: CategoryExpl
             </div>
 
             {/* Title & Description */}
-            <h3 className="font-bold text-stone-900 text-xs sm:text-sm group-hover:text-[#e11d48] transition-colors line-clamp-1">
+            <h3 className="font-bold text-stone-900 text-xs sm:text-sm group-hover:text-[#f9690e] transition-colors line-clamp-1">
               {cat.name}
             </h3>
             <p className="text-[11px] text-stone-500 mt-0.5 line-clamp-1">{cat.desc}</p>

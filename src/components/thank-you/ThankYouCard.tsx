@@ -31,7 +31,7 @@ export default function ThankYouCard({
     }
   };
 
-  const accentColor = content.accentColor || '#e11d48';
+  const accentColor = content.accentColor || '#f9690e';
   const cardBgColor = content.cardBgColor || '#faf7f4';
   const copiedLabel = locale === 'de' ? 'Code kopiert!' : 'Code copié !';
   const copyAria = locale === 'de' ? 'Gutscheincode kopieren' : 'Copier le code promo';

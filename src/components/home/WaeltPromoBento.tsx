@@ -36,7 +36,7 @@ export default function WaeltPromoBento({ config }: WaeltPromoBentoProps) {
     return val;
   };
 
-  const accentColor = config?.accentColor || '#e11d48';
+  const accentColor = config?.accentColor || '#f9690e';
 
   const watchImage = config?.watchImage || '/promo-smartwatch.png';
   const watchBadge = pickText(config?.watchBadge, 'AUX PRIX JUSTES !', t('watch_badge'));
@@ -69,7 +69,7 @@ export default function WaeltPromoBento({ config }: WaeltPromoBentoProps) {
           <Link
             href={watchLink}
             aria-label={`Smartwatch — ${watchBadge}`}
-            className="group relative block rounded-2xl overflow-hidden border border-stone-200/90 bg-[#e5e5e5] aspect-[270/371] max-w-sm mx-auto w-full lg:max-w-none lg:aspect-auto lg:h-full shadow-xs hover:shadow-xl hover:border-[#e11d48]/50 transition-all duration-300"
+            className="group relative block rounded-2xl overflow-hidden border border-stone-200/90 bg-[#e5e5e5] aspect-[270/371] max-w-sm mx-auto w-full lg:max-w-none lg:aspect-auto lg:h-full shadow-xs hover:shadow-xl hover:border-[#f9690e]/50 transition-all duration-300"
           >
             <Image
               src={watchImage}
@@ -98,7 +98,7 @@ export default function WaeltPromoBento({ config }: WaeltPromoBentoProps) {
             <Link
               href={laptopLink}
               aria-label={t('laptop_alt')}
-              className="group relative block rounded-2xl overflow-hidden border border-stone-200/90 bg-[#f6f6f7] aspect-[460/251] w-full shadow-xs hover:shadow-xl hover:border-[#e11d48]/50 transition-all duration-300"
+              className="group relative block rounded-2xl overflow-hidden border border-stone-200/90 bg-[#f6f6f7] aspect-[460/251] w-full shadow-xs hover:shadow-xl hover:border-[#f9690e]/50 transition-all duration-300"
             >
               <Image
                 src={laptopImage}
@@ -132,7 +132,7 @@ export default function WaeltPromoBento({ config }: WaeltPromoBentoProps) {
             <Link
               href={phoneLink}
               aria-label={t('phone_alt')}
-              className="group relative block rounded-2xl overflow-hidden border border-stone-200/90 bg-[#eaeaea] aspect-[460/251] w-full shadow-xs hover:shadow-xl hover:border-[#e11d48]/50 transition-all duration-300"
+              className="group relative block rounded-2xl overflow-hidden border border-stone-200/90 bg-[#eaeaea] aspect-[460/251] w-full shadow-xs hover:shadow-xl hover:border-[#f9690e]/50 transition-all duration-300"
             >
               <Image
                 src={phoneImage}

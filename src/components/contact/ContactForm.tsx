@@ -102,7 +102,7 @@ export default function ContactForm({ phonePlaceholder }: { phonePlaceholder?: s
         <button 
           type="submit" 
           disabled={status === 'loading'}
-          className="bg-[#e11d48] hover:bg-[#be123c] text-white font-bold py-3 px-8 rounded transition-colors mt-2 disabled:opacity-50"
+          className="bg-[#f9690e] hover:bg-[#ea580c] text-white font-bold py-3 px-8 rounded transition-colors mt-2 disabled:opacity-50"
         >
           {status === 'loading' ? t('sending') : t('send_btn')}
         </button>

@@ -26,7 +26,7 @@ export default async function AccountDashboard() {
           <h2 className="text-xl sm:text-2xl font-bold text-stone-900">
             {t.rich('hello_simple', {
               username,
-              str: (chunks) => <span className="text-red-600">{chunks}</span>,
+              str: (chunks) => <span className="text-orange-600">{chunks}</span>,
             })}
           </h2>
           <p className="text-xs sm:text-sm text-stone-500 mt-0.5">
@@ -42,22 +42,22 @@ export default async function AccountDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <Link
           href="/account/orders"
-          className="p-4 rounded-xl border border-stone-200 hover:border-red-400 bg-stone-50/70 hover:bg-white hover:shadow-md transition-all group cursor-pointer flex sm:flex-col items-center sm:items-start gap-3"
+          className="p-4 rounded-xl border border-stone-200 hover:border-orange-400 bg-stone-50/70 hover:bg-white hover:shadow-md transition-all group cursor-pointer flex sm:flex-col items-center sm:items-start gap-3"
         >
-          <div className="w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+          <div className="w-10 h-10 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
             </svg>
           </div>
           <div>
-            <h3 className="font-bold text-sm text-stone-900 group-hover:text-red-600 transition-colors">{t('card_orders_title')}</h3>
+            <h3 className="font-bold text-sm text-stone-900 group-hover:text-orange-600 transition-colors">{t('card_orders_title')}</h3>
             <p className="text-xs text-stone-500 mt-0.5">{t('card_orders_desc')}</p>
           </div>
         </Link>
 
         <Link
           href="/account/addresses"
-          className="p-4 rounded-xl border border-stone-200 hover:border-red-400 bg-stone-50/70 hover:bg-white hover:shadow-md transition-all group cursor-pointer flex sm:flex-col items-center sm:items-start gap-3"
+          className="p-4 rounded-xl border border-stone-200 hover:border-orange-400 bg-stone-50/70 hover:bg-white hover:shadow-md transition-all group cursor-pointer flex sm:flex-col items-center sm:items-start gap-3"
         >
           <div className="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -65,14 +65,14 @@ export default async function AccountDashboard() {
             </svg>
           </div>
           <div>
-            <h3 className="font-bold text-sm text-stone-900 group-hover:text-red-600 transition-colors">{t('card_addresses_title')}</h3>
+            <h3 className="font-bold text-sm text-stone-900 group-hover:text-orange-600 transition-colors">{t('card_addresses_title')}</h3>
             <p className="text-xs text-stone-500 mt-0.5">{t('card_addresses_desc')}</p>
           </div>
         </Link>
 
         <Link
           href="/account/details"
-          className="p-4 rounded-xl border border-stone-200 hover:border-red-400 bg-stone-50/70 hover:bg-white hover:shadow-md transition-all group cursor-pointer flex sm:flex-col items-center sm:items-start gap-3"
+          className="p-4 rounded-xl border border-stone-200 hover:border-orange-400 bg-stone-50/70 hover:bg-white hover:shadow-md transition-all group cursor-pointer flex sm:flex-col items-center sm:items-start gap-3"
         >
           <div className="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -80,7 +80,7 @@ export default async function AccountDashboard() {
             </svg>
           </div>
           <div>
-            <h3 className="font-bold text-sm text-stone-900 group-hover:text-red-600 transition-colors">{t('card_details_title')}</h3>
+            <h3 className="font-bold text-sm text-stone-900 group-hover:text-orange-600 transition-colors">{t('card_details_title')}</h3>
             <p className="text-xs text-stone-500 mt-0.5">{t('card_details_desc')}</p>
           </div>
         </Link>
@@ -90,17 +90,17 @@ export default async function AccountDashboard() {
         <p>
           {t.rich('dashboard_desc', {
             orders_link: (chunks) => (
-              <Link href="/account/orders" className="text-red-600 hover:underline font-bold">
+              <Link href="/account/orders" className="text-orange-600 hover:underline font-bold">
                 {chunks}
               </Link>
             ),
             addresses_link: (chunks) => (
-              <Link href="/account/addresses" className="text-red-600 hover:underline font-bold">
+              <Link href="/account/addresses" className="text-orange-600 hover:underline font-bold">
                 {chunks}
               </Link>
             ),
             details_link: (chunks) => (
-              <Link href="/account/details" className="text-red-600 hover:underline font-bold">
+              <Link href="/account/details" className="text-orange-600 hover:underline font-bold">
                 {chunks}
               </Link>
             ),

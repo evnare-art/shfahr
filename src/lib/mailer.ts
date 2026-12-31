@@ -375,7 +375,7 @@ function renderOrderAddressesHtml(
             <div style="margin-top: 8px; color: #475569;">
               ${billingName}<br/>
               ${billingAddressHtml}<br/>
-              ${b.phone ? `<span style="color: #e11d48;">${telLabel} : ${escapeHtml(b.phone)}</span><br/>` : ''}
+              ${b.phone ? `<span style="color: #f9690e;">${telLabel} : ${escapeHtml(b.phone)}</span><br/>` : ''}
               ${includeEmail && b.email ? `<a href="mailto:${escapeHtml(b.email)}" style="color: #2563eb; text-decoration: underline;">${escapeHtml(b.email)}</a>` : ''}
             </div>
           </td>
@@ -384,7 +384,7 @@ function renderOrderAddressesHtml(
             <div style="margin-top: 8px; color: #475569;">
               ${shippingName}<br/>
               ${shippingAddressHtml}<br/>
-              ${s.phone ? `<span style="color: #e11d48;">${telLabel} : ${escapeHtml(s.phone)}</span>` : ''}
+              ${s.phone ? `<span style="color: #f9690e;">${telLabel} : ${escapeHtml(s.phone)}</span>` : ''}
             </div>
           </td>
         </tr>
@@ -518,7 +518,7 @@ export async function sendClientOrderConfirmation(
           .replace(/\{orderId\}/g, `<strong>${orderId}</strong>`)
           .replace(
             /\{email\}/g,
-            `<a href="mailto:${safeEmail}" style="color: #be123c; text-decoration: underline;">${safeEmail}</a>`
+            `<a href="mailto:${safeEmail}" style="color: #ea580c; text-decoration: underline;">${safeEmail}</a>`
           )
           .replace(/\n/g, '<br/>');
       };
@@ -544,11 +544,11 @@ export async function sendClientOrderConfirmation(
           .join('');
 
         bankDetailsHtml = `
-        <div style="background-color: #fff1f2; border: 1px solid #fecdd3; border-radius: 8px; padding: 20px; margin: 24px 0;">
-          ${bankConfig.title ? `<h4 style="margin-top: 0; margin-bottom: 10px; color: #be123c; font-size: 15px; font-weight: bold;">💳 ${escapeHtml(bankConfig.title)}</h4>` : ''}
+        <div style="background-color: #fff7ed; border: 1px solid #fecdd3; border-radius: 8px; padding: 20px; margin: 24px 0;">
+          ${bankConfig.title ? `<h4 style="margin-top: 0; margin-bottom: 10px; color: #ea580c; font-size: 15px; font-weight: bold;">💳 ${escapeHtml(bankConfig.title)}</h4>` : ''}
           ${bankConfig.introText ? `<p style="font-size: 13px; color: #334155; margin-bottom: 12px; line-height: 1.5;">${renderRichBankHtml(bankConfig.introText)}</p>` : ''}
           ${rowsHtml ? `<table style="width: 100%; font-size: 13px; color: #1e293b; line-height: 1.6; margin-bottom: 10px;">${rowsHtml}</table>` : ''}
-          ${bankConfig.footerNote ? `<p style="font-size: 12px; color: #9f1239; margin-top: 10px; margin-bottom: 0; line-height: 1.5;">${renderRichBankHtml(bankConfig.footerNote)}</p>` : ''}
+          ${bankConfig.footerNote ? `<p style="font-size: 12px; color: #c2410c; margin-top: 10px; margin-bottom: 0; line-height: 1.5;">${renderRichBankHtml(bankConfig.footerNote)}</p>` : ''}
         </div>`;
       }
     }
@@ -570,7 +570,7 @@ export async function sendClientOrderConfirmation(
             total: 'Gesamtbetrag:',
             payment: 'Zahlungsart:',
             closing1: 'Nochmals vielen Dank für Ihr Vertrauen in unser Team!',
-            closing2: `Bei Fragen zu Ihrer Bestellung oder Lieferung erreichen Sie uns jederzeit unter <a href="mailto:${escapeHtml(ctx.storeEmail)}" style="color: #e11d48; font-weight: bold; text-decoration: none;">${escapeHtml(ctx.storeEmail)}</a>.`,
+            closing2: `Bei Fragen zu Ihrer Bestellung oder Lieferung erreichen Sie uns jederzeit unter <a href="mailto:${escapeHtml(ctx.storeEmail)}" style="color: #f9690e; font-weight: bold; text-decoration: none;">${escapeHtml(ctx.storeEmail)}</a>.`,
             subject: `Bestellbestätigung #${orderId} - ${ctx.storeName}`,
             pdfFilename: `rechnung-${orderId}.pdf`,
           }
@@ -587,7 +587,7 @@ export async function sendClientOrderConfirmation(
             total: 'Total :',
             payment: 'Mode de paiement :',
             closing1: 'Merci encore pour votre confiance !',
-            closing2: `Si vous avez besoin d'aide ou avez des questions concernant votre livraison, contactez-nous à <a href="mailto:${escapeHtml(ctx.storeEmail)}" style="color: #e11d48; font-weight: bold; text-decoration: none;">${escapeHtml(ctx.storeEmail)}</a>.`,
+            closing2: `Si vous avez besoin d'aide ou avez des questions concernant votre livraison, contactez-nous à <a href="mailto:${escapeHtml(ctx.storeEmail)}" style="color: #f9690e; font-weight: bold; text-decoration: none;">${escapeHtml(ctx.storeEmail)}</a>.`,
             subject: `Confirmation de commande #${orderId} - ${ctx.storeName}`,
             pdfFilename: `facture-${orderId}.pdf`,
           };
@@ -602,7 +602,7 @@ export async function sendClientOrderConfirmation(
           ${copy.intro}
         </p>
 
-        <h3 style="font-size: 15px; font-weight: bold; margin-top: 28px; margin-bottom: 12px; color: #0f172a; border-bottom: 2px solid #e11d48; padding-bottom: 6px;">
+        <h3 style="font-size: 15px; font-weight: bold; margin-top: 28px; margin-bottom: 12px; color: #0f172a; border-bottom: 2px solid #f9690e; padding-bottom: 6px;">
           ${copy.summaryTitle}
         </h3>
 
@@ -634,7 +634,7 @@ export async function sendClientOrderConfirmation(
               <td>${copy.shipping}</td>
               <td style="text-align: right; color: #0f172a;">${shippingCostStr}</td>
             </tr>
-            <tr style="color: #e11d48; font-size: 16px; border-top: 1px solid #e2e8f0;">
+            <tr style="color: #f9690e; font-size: 16px; border-top: 1px solid #e2e8f0;">
               <td><strong>${copy.total}</strong></td>
               <td style="text-align: right;"><strong>${formatMoney(order.total)}</strong></td>
             </tr>
@@ -760,7 +760,7 @@ export async function sendAdminOrderNotification(
           (langue client : <strong>${orderLocale.toUpperCase()}</strong>).
         </p>
 
-        <h3 style="font-size: 15px; font-weight: bold; margin-top: 26px; margin-bottom: 12px; color: #0f172a; border-bottom: 2px solid #e11d48; padding-bottom: 6px;">
+        <h3 style="font-size: 15px; font-weight: bold; margin-top: 26px; margin-bottom: 12px; color: #0f172a; border-bottom: 2px solid #f9690e; padding-bottom: 6px;">
           Récapitulatif de la commande #${orderId}
         </h3>
 
@@ -787,7 +787,7 @@ export async function sendAdminOrderNotification(
               <td>Livraison : ${shippingMethod}</td>
               <td style="text-align: right; color: #0f172a;">${shippingCostStr}</td>
             </tr>
-            <tr style="color: #e11d48; font-size: 16px; border-top: 1px solid #e2e8f0;">
+            <tr style="color: #f9690e; font-size: 16px; border-top: 1px solid #e2e8f0;">
               <td><strong>Total de la vente :</strong></td>
               <td style="text-align: right;"><strong>${formatMoney(order.total)}</strong></td>
             </tr>
@@ -801,7 +801,7 @@ export async function sendAdminOrderNotification(
         ${addressesHtml}
 
         <div style="text-align: center; margin-top: 32px; margin-bottom: 20px;">
-          <a href="${SITE_URL}/admin/orders/${order.id}" style="background-color: #e11d48; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 13px; display: inline-block;">
+          <a href="${SITE_URL}/admin/orders/${order.id}" style="background-color: #f9690e; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 13px; display: inline-block;">
             Gérer la commande dans l'admin
           </a>
         </div>
@@ -924,7 +924,7 @@ export async function sendOrderStatusUpdate(
         locale === 'de'
           ? `Ihre Bestellung <strong>#${orderId}</strong> befindet sich derzeit in Bearbeitung und wird sorgfältig für den Versand vorbereitet.`
           : `Votre commande <strong>#${orderId}</strong> est actuellement en cours de préparation par notre équipe.`;
-      color = '#e11d48';
+      color = '#f9690e';
       subject =
         locale === 'de'
           ? `Ihre Bestellung #${orderId} wird vorbereitet ⚙️ - ${ctx.storeName}`
@@ -967,7 +967,7 @@ export async function sendOrderStatusUpdate(
             shipping: `Versandkosten: ${shippingMethod}`,
             total: 'Gesamtbetrag:',
             payment: 'Zahlungsart:',
-            support: `Bei weiteren Fragen erreichen Sie uns jederzeit per E-Mail unter <a href="mailto:${escapeHtml(ctx.storeEmail)}" style="color: #e11d48; text-decoration: none; font-weight: bold;">${escapeHtml(ctx.storeEmail)}</a>.`,
+            support: `Bei weiteren Fragen erreichen Sie uns jederzeit per E-Mail unter <a href="mailto:${escapeHtml(ctx.storeEmail)}" style="color: #f9690e; text-decoration: none; font-weight: bold;">${escapeHtml(ctx.storeEmail)}</a>.`,
           }
         : {
             hello: `Bonjour ${greetingName},`,
@@ -979,7 +979,7 @@ export async function sendOrderStatusUpdate(
             shipping: `Livraison : ${shippingMethod}`,
             total: 'Total :',
             payment: 'Mode de paiement :',
-            support: `Pour toute question complémentaire, contactez-nous par e-mail à <a href="mailto:${escapeHtml(ctx.storeEmail)}" style="color: #e11d48; text-decoration: none; font-weight: bold;">${escapeHtml(ctx.storeEmail)}</a>.`,
+            support: `Pour toute question complémentaire, contactez-nous par e-mail à <a href="mailto:${escapeHtml(ctx.storeEmail)}" style="color: #f9690e; text-decoration: none; font-weight: bold;">${escapeHtml(ctx.storeEmail)}</a>.`,
           };
 
     const html = `
@@ -989,7 +989,7 @@ export async function sendOrderStatusUpdate(
         <p style="font-size: 14px; color: #475569;">${copy.hello}</p>
         <p style="font-size: 14px; color: #475569;">${message}</p>
 
-        <h3 style="font-size: 15px; font-weight: bold; margin-top: 28px; margin-bottom: 12px; color: #0f172a; border-bottom: 2px solid #e11d48; padding-bottom: 6px;">
+        <h3 style="font-size: 15px; font-weight: bold; margin-top: 28px; margin-bottom: 12px; color: #0f172a; border-bottom: 2px solid #f9690e; padding-bottom: 6px;">
           ${copy.summaryTitle}
         </h3>
 
@@ -1015,7 +1015,7 @@ export async function sendOrderStatusUpdate(
               <td>${copy.shipping}</td>
               <td style="text-align: right; color: #0f172a;">${shippingCostStr}</td>
             </tr>
-            <tr style="color: #e11d48; font-size: 16px; border-top: 1px solid #e2e8f0;">
+            <tr style="color: #f9690e; font-size: 16px; border-top: 1px solid #e2e8f0;">
               <td><strong>${copy.total}</strong></td>
               <td style="text-align: right;"><strong>${formatMoney(order.total)}</strong></td>
             </tr>
@@ -1137,7 +1137,7 @@ export async function sendAbandonedCartRecoveryEmail(
             colQty: 'Menge',
             colPrice: 'Preis',
             cta: 'Bestellung jetzt abschliessen',
-            support: `Bei Fragen zu Produkten oder zur Lieferung erreichen Sie uns gerne unter <a href="mailto:${escapeHtml(ctx.storeEmail)}" style="color: #e11d48; font-weight: bold; text-decoration: none;">${escapeHtml(ctx.storeEmail)}</a>.`,
+            support: `Bei Fragen zu Produkten oder zur Lieferung erreichen Sie uns gerne unter <a href="mailto:${escapeHtml(ctx.storeEmail)}" style="color: #f9690e; font-weight: bold; text-decoration: none;">${escapeHtml(ctx.storeEmail)}</a>.`,
             subject: `Ihre Artikel warten im Warenkorb! - ${ctx.storeName}`,
           }
         : {
@@ -1151,7 +1151,7 @@ export async function sendAbandonedCartRecoveryEmail(
             colQty: 'Qté',
             colPrice: 'Prix',
             cta: 'Finaliser ma commande maintenant',
-            support: `Pour toute question sur nos produits ou la livraison, contactez-nous à <a href="mailto:${escapeHtml(ctx.storeEmail)}" style="color: #e11d48; font-weight: bold; text-decoration: none;">${escapeHtml(ctx.storeEmail)}</a>.`,
+            support: `Pour toute question sur nos produits ou la livraison, contactez-nous à <a href="mailto:${escapeHtml(ctx.storeEmail)}" style="color: #f9690e; font-weight: bold; text-decoration: none;">${escapeHtml(ctx.storeEmail)}</a>.`,
             subject: `Vos articles sont toujours dans votre panier ! - ${ctx.storeName}`,
           };
 
@@ -1162,11 +1162,11 @@ export async function sendAbandonedCartRecoveryEmail(
         <p style="font-size: 14px; color: #475569;">${copy.hello}</p>
         <p style="font-size: 14px; color: #475569;">${copy.intro}</p>
 
-        <div style="background-color: #fff1f2; border: 1px dashed #e11d48; border-radius: 8px; padding: 16px; margin: 22px 0; text-align: center;">
-          <p style="margin: 0; font-size: 14px; color: #be123c;">${copy.couponText}</p>
+        <div style="background-color: #fff7ed; border: 1px dashed #f9690e; border-radius: 8px; padding: 16px; margin: 22px 0; text-align: center;">
+          <p style="margin: 0; font-size: 14px; color: #ea580c;">${copy.couponText}</p>
         </div>
 
-        <h3 style="font-size: 15px; font-weight: bold; margin-top: 26px; margin-bottom: 12px; color: #0f172a; border-bottom: 2px solid #e11d48; padding-bottom: 6px;">
+        <h3 style="font-size: 15px; font-weight: bold; margin-top: 26px; margin-bottom: 12px; color: #0f172a; border-bottom: 2px solid #f9690e; padding-bottom: 6px;">
           ${copy.itemsTitle}
         </h3>
 
@@ -1182,7 +1182,7 @@ export async function sendAbandonedCartRecoveryEmail(
         </table>
 
         <div style="margin-top: 32px; text-align: center;">
-          <a href="${checkoutUrl}" style="background-color: #e11d48; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block;">
+          <a href="${checkoutUrl}" style="background-color: #f9690e; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block;">
             ${copy.cta}
           </a>
         </div>
@@ -1256,7 +1256,7 @@ export async function sendReviewRequestEmail(
                 </table>
               </td>
               <td style="padding: 14px 0; text-align: right; vertical-align: middle;">
-                <a href="${cleanStoreUrl}/${locale}/produit/${productSlug}" style="background-color: #e11d48; color: white; padding: 8px 16px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 12px; display: inline-block;">
+                <a href="${cleanStoreUrl}/${locale}/produit/${productSlug}" style="background-color: #f9690e; color: white; padding: 8px 16px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 12px; display: inline-block;">
                   ${ctaLabel}
                 </a>
               </td>
@@ -1295,7 +1295,7 @@ export async function sendReviewRequestEmail(
         <p style="font-size: 14px; color: #475569;">${copy.p1}</p>
         <p style="font-size: 14px; color: #475569;">${copy.p2}</p>
 
-        <h3 style="font-size: 15px; font-weight: bold; margin-top: 28px; margin-bottom: 12px; color: #0f172a; border-bottom: 2px solid #e11d48; padding-bottom: 6px;">
+        <h3 style="font-size: 15px; font-weight: bold; margin-top: 28px; margin-bottom: 12px; color: #0f172a; border-bottom: 2px solid #f9690e; padding-bottom: 6px;">
           ${copy.section}
         </h3>
 
@@ -1365,7 +1365,7 @@ export async function sendLowStockAlertEmail(
         </div>
 
         <p style="margin-top: 28px; text-align: center; margin-bottom: 28px;">
-          <a href="${storeUrl}/admin/products/${productId}/edit" style="background-color: #e11d48; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 13px; display: inline-block;">
+          <a href="${storeUrl}/admin/products/${productId}/edit" style="background-color: #f9690e; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 13px; display: inline-block;">
             Mettre à jour le stock dans l’admin
           </a>
         </p>
@@ -1438,7 +1438,7 @@ export async function sendAdminNewChatMessageEmail(
         </table>
 
         <p style="margin-top: 28px; text-align: center; margin-bottom: 28px;">
-          <a href="${storeUrl}/admin/chat" style="background-color: #e11d48; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 13px; display: inline-block;">
+          <a href="${storeUrl}/admin/chat" style="background-color: #f9690e; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 13px; display: inline-block;">
             Répondre dans le chat administrateur
           </a>
         </p>
@@ -1511,7 +1511,7 @@ export async function sendNewsletterDoubleOptInEmail(
         <h1 style="font-size: 22px; color: #0f172a; margin-top: 0; margin-bottom: 14px;">${copy.heading}</h1>
         <p style="font-size: 14px; color: #475569; margin-bottom: 24px;">${copy.body}</p>
         <p style="text-align: center; margin: 30px 0;">
-          <a href="${confirmUrl}" style="background-color: #e11d48; color: #ffffff; padding: 13px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block;">
+          <a href="${confirmUrl}" style="background-color: #f9690e; color: #ffffff; padding: 13px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block;">
             ${copy.cta}
           </a>
         </p>
@@ -1598,8 +1598,8 @@ export async function sendNewsletterWelcomeEmail(
         <p style="font-size: 14px; color: #475569; margin-bottom: 14px;">${copy.p1}</p>
         <p style="font-size: 14px; color: #475569; margin-bottom: 24px;">${copy.p2}</p>
 
-        <div style="background-color: #faf7f4; border: 2px dashed #e11d48; padding: 22px; text-align: center; border-radius: 10px; margin-bottom: 22px;">
-          <p style="margin: 0; font-size: 12px; color: #be123c; text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">
+        <div style="background-color: #faf7f4; border: 2px dashed #f9690e; padding: 22px; text-align: center; border-radius: 10px; margin-bottom: 22px;">
+          <p style="margin: 0; font-size: 12px; color: #ea580c; text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">
             ${copy.codeTitle}
           </p>
           <p style="margin: 10px 0 0 0; font-size: 26px; font-weight: 800; color: #0f172a; letter-spacing: 3px; font-family: monospace;">
@@ -1609,7 +1609,7 @@ export async function sendNewsletterWelcomeEmail(
 
         <p style="font-size: 13px; color: #64748b; margin-bottom: 24px; text-align: center;">${copy.helper}</p>
 
-        <h3 style="font-size: 15px; font-weight: bold; margin-bottom: 12px; color: #0f172a; border-bottom: 2px solid #e11d48; padding-bottom: 6px;">
+        <h3 style="font-size: 15px; font-weight: bold; margin-bottom: 12px; color: #0f172a; border-bottom: 2px solid #f9690e; padding-bottom: 6px;">
           ${copy.perksTitle}
         </h3>
         <ul style="font-size: 13px; color: #475569; padding-left: 20px; margin-bottom: 24px; line-height: 1.8;">
@@ -1617,13 +1617,13 @@ export async function sendNewsletterWelcomeEmail(
         </ul>
 
         <div style="text-align: center; margin: 32px 0;">
-          <a href="https://hambike.com/${locale}/shop" style="background-color: #e11d48; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block;">
+          <a href="https://hambike.com/${locale}/shop" style="background-color: #f9690e; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block;">
             ${copy.cta}
           </a>
         </div>
 
         <div style="text-align: center; margin-top: 32px; margin-bottom: 22px; font-size: 13px; color: #475569;">
-          <p style="font-weight: bold; color: #e11d48; margin-bottom: 4px;">${copy.team}</p>
+          <p style="font-weight: bold; color: #f9690e; margin-bottom: 4px;">${copy.team}</p>
           <p style="margin-top: 0; font-size: 12px; color: #64748b;">${copy.contactLabel} : ${escapeHtml(ctx.storeEmail)}</p>
         </div>
 
@@ -1679,7 +1679,7 @@ export async function sendAdminNewsletterNotificationEmail({
           <tr>
             <td style="padding: 12px; font-size: 13px; font-weight: bold; width: 120px; color: #64748b;">E-mail :</td>
             <td style="padding: 12px; font-size: 13px;">
-              <a href="mailto:${escapeHtml(email)}" style="color: #e11d48; text-decoration: none; font-weight: 600;">${escapeHtml(email)}</a>
+              <a href="mailto:${escapeHtml(email)}" style="color: #f9690e; text-decoration: none; font-weight: 600;">${escapeHtml(email)}</a>
             </td>
           </tr>
           <tr style="border-top: 1px solid #e2e8f0;">
@@ -1758,7 +1758,7 @@ export async function sendAdminContactNotificationEmail({
           </tr>
           <tr style="border-top: 1px solid #e2e8f0;">
             <td style="padding: 10px 12px; font-size: 13px; font-weight: bold; color: #64748b;">E-mail :</td>
-            <td style="padding: 10px 12px; font-size: 13px;"><a href="mailto:${escapeHtml(email)}" style="color: #e11d48;">${escapeHtml(email)}</a></td>
+            <td style="padding: 10px 12px; font-size: 13px;"><a href="mailto:${escapeHtml(email)}" style="color: #f9690e;">${escapeHtml(email)}</a></td>
           </tr>
           ${phone ? `
           <tr style="border-top: 1px solid #e2e8f0;">
@@ -1885,7 +1885,7 @@ export async function sendAdminAlertEmail({
 
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #1e293b;">
-        <div style="background-color: #e11d48; color: white; padding: 12px 20px; border-radius: 6px 6px 0 0; font-size: 16px; font-weight: bold;">
+        <div style="background-color: #f9690e; color: white; padding: 12px 20px; border-radius: 6px 6px 0 0; font-size: 16px; font-weight: bold;">
           ⚠️ Supervision Boutique : ${escapeHtml(title)}
         </div>
         <div style="border: 1px solid #e2e8f0; border-top: none; padding: 20px; border-radius: 0 0 6px 6px; background: white;">
@@ -1959,7 +1959,7 @@ export async function sendAccountConfirmationEmail(
         <p style="font-size: 14px; color: #475569; margin-bottom: 10px;">${copy.hello}</p>
         <p style="font-size: 14px; color: #475569; margin-bottom: 24px;">${copy.body}</p>
         <p style="text-align: center; margin: 30px 0;">
-          <a href="${confirmUrl}" style="background-color: #e11d48; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block;">
+          <a href="${confirmUrl}" style="background-color: #f9690e; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block;">
             ${copy.cta}
           </a>
         </p>
@@ -2010,7 +2010,7 @@ export async function sendAccountWelcomeEmail(
             hello: `Hallo ${safeName},`,
             body: 'Ihr Kundenkonto wurde erfolgreich bestätigt. Sie können sich jetzt anmelden, Ihre Bestellungen verfolgen, Rechnungen herunterladen und Ihre Lieferadressen verwalten.',
             cta: 'Zu meinem Konto',
-            support: `Bei Fragen hilft Ihnen unser Kundenservice jederzeit unter <a href="mailto:${escapeHtml(ctx.storeEmail)}" style="color: #e11d48; font-weight: bold; text-decoration: none;">${escapeHtml(ctx.storeEmail)}</a> weiter.`,
+            support: `Bei Fragen hilft Ihnen unser Kundenservice jederzeit unter <a href="mailto:${escapeHtml(ctx.storeEmail)}" style="color: #f9690e; font-weight: bold; text-decoration: none;">${escapeHtml(ctx.storeEmail)}</a> weiter.`,
             subject: `Willkommen bei ${ctx.storeName} – Ihr Konto ist aktiv!`,
           }
         : {
@@ -2018,7 +2018,7 @@ export async function sendAccountWelcomeEmail(
             hello: `Bonjour ${safeName},`,
             body: 'Votre compte client est désormais activé. Vous pouvez vous connecter à tout moment pour suivre vos commandes, télécharger vos factures et gérer vos adresses de livraison.',
             cta: 'Accéder à mon compte',
-            support: `Pour toute question, notre service client reste à votre disposition à l’adresse <a href="mailto:${escapeHtml(ctx.storeEmail)}" style="color: #e11d48; font-weight: bold; text-decoration: none;">${escapeHtml(ctx.storeEmail)}</a>.`,
+            support: `Pour toute question, notre service client reste à votre disposition à l’adresse <a href="mailto:${escapeHtml(ctx.storeEmail)}" style="color: #f9690e; font-weight: bold; text-decoration: none;">${escapeHtml(ctx.storeEmail)}</a>.`,
             subject: `Bienvenue chez ${ctx.storeName} – Votre compte est activé !`,
           };
 
@@ -2029,7 +2029,7 @@ export async function sendAccountWelcomeEmail(
         <p style="font-size: 14px; color: #475569;">${copy.hello}</p>
         <p style="font-size: 14px; color: #475569;">${copy.body}</p>
         <p style="text-align: center; margin: 30px 0;">
-          <a href="${loginUrl}" style="background-color: #e11d48; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block;">
+          <a href="${loginUrl}" style="background-color: #f9690e; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block;">
             ${copy.cta}
           </a>
         </p>
@@ -2091,7 +2091,7 @@ export async function sendAdminNewAccountNotificationEmail({
           </tr>
           <tr style="border-top: 1px solid #e2e8f0;">
             <td style="padding: 10px 12px; font-size: 13px; font-weight: bold; color: #64748b;">E-mail :</td>
-            <td style="padding: 10px 12px; font-size: 13px;"><a href="mailto:${escapeHtml(email)}" style="color: #e11d48; text-decoration: none; font-weight: 600;">${escapeHtml(email)}</a></td>
+            <td style="padding: 10px 12px; font-size: 13px;"><a href="mailto:${escapeHtml(email)}" style="color: #f9690e; text-decoration: none; font-weight: 600;">${escapeHtml(email)}</a></td>
           </tr>
           <tr style="border-top: 1px solid #e2e8f0;">
             <td style="padding: 10px 12px; font-size: 13px; font-weight: bold; color: #64748b;">Langue :</td>

@@ -291,7 +291,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     adminDashboardText: settingsMap.ADMIN_DASHBOARD_TEXT,
     topBarBgColor: settingsMap.TOP_BAR_BG_COLOR || '#ffffff',
     topBarTextColor: settingsMap.TOP_BAR_TEXT_COLOR || '#4b5563',
-    footerBgColor: settingsMap.FOOTER_BG_COLOR || '#1C1917',
+    footerBgColor: settingsMap.FOOTER_BG_COLOR || '#111111',
     footerTextColor: settingsMap.FOOTER_TEXT_COLOR || '#d1d5db',
     footerHeadingColor: settingsMap.FOOTER_HEADING_COLOR || '#ffffff',
     footerAddress1: settingsMap.FOOTER_ADDRESS_1 ?? 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
@@ -326,8 +326,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     searchBorderColor: settingsMap.SEARCH_BORDER_COLOR || '#d1d5db',
     searchPlaceholder: cleanSearchPlaceholder,
     searchBtnText: settingsMap.SEARCH_BTN_TEXT || tHeader('search_button'),
-    searchBtnBgColor: settingsMap.SEARCH_BTN_BG_COLOR || '#c2410c',
-    searchBtnTextColor: settingsMap.SEARCH_BTN_TEXT_COLOR || '#111827',
+    searchBtnBgColor: settingsMap.SEARCH_BTN_BG_COLOR || '#f9690e',
+    searchBtnTextColor: settingsMap.SEARCH_BTN_TEXT_COLOR || '#ffffff',
     showNew: newProductsCount > 0,
     showHot: hotProductsCount >= 3,
     showSale: saleProductsCount > 0,
@@ -368,7 +368,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       ? settingsMap.MOBILE_CONTACT_WEBSITE
       : '',
     mobileHeaderBorderColor: settingsMap.MOBILE_HEADER_BORDER_COLOR || '#d1d5db',
-    allCategoriesBgColor: settingsMap.ALL_CATEGORIES_BG_COLOR || '#111827', // text-gray-900 by default
+    allCategoriesBgColor: settingsMap.ALL_CATEGORIES_BG_COLOR || '#111111', // text-gray-900 by default
     allCategoriesTextColor: settingsMap.ALL_CATEGORIES_TEXT_COLOR || '#ffffff', // text-white
     contactSlug: contactSlug,
   };
@@ -384,13 +384,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <head>
         <link rel="alternate" type="application/rss+xml" title={`${storeName} - Blog RSS`} href="/rss.xml" />
-        {settingsMap.FAVICON_IMAGE && (
-          <>
-            <link rel="icon" href={settingsMap.FAVICON_IMAGE} />
-            <link rel="shortcut icon" href={settingsMap.FAVICON_IMAGE} />
-            <link rel="apple-touch-icon" href={settingsMap.FAVICON_IMAGE} />
-          </>
-        )}
+        <link rel="icon" href={settingsMap.FAVICON_IMAGE || '/logo-ham-bike.png'} />
+        <link rel="shortcut icon" href={settingsMap.FAVICON_IMAGE || '/logo-ham-bike.png'} />
+        <link rel="apple-touch-icon" href={settingsMap.FAVICON_IMAGE || '/logo-ham-bike.png'} />
         {globalFont !== 'Inter' && (
           <>
             <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -415,7 +411,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               "@context": "https://schema.org",
               "@type": "LocalBusiness",
               "name": storeName,
-              "image": settingsMap.HEADER_LOGO_IMAGE || '/logo.jpg',
+              "image": settingsMap.HEADER_LOGO_IMAGE || '/logo-ham-bike.png',
               "url": SITE_URL,
               "telephone": settingsMap.FOOTER_SUPPORT_PHONE ?? settingsMap.HEADER_SUPPORT_PHONE,
               "email": settingsMap.FOOTER_SUPPORT_EMAIL ?? settingsMap.HEADER_SUPPORT_EMAIL ?? "info@hambike.com",
@@ -430,7 +426,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             })
           }}
         />
-        <ThemeProvider themeColor={settingsMap.THEME_COLOR || '#c2410c'} />
+        <ThemeProvider themeColor={settingsMap.THEME_COLOR || '#f9690e'} />
         <ZoomController />
         <NextIntlClientProvider messages={messages} locale={locale} key={locale}>
           <PostHogProvider>
@@ -441,7 +437,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <DeferredWidgets 
                   chatEnabled={settingsMap.CHAT_ENABLED !== 'false'} 
                   chatStoreName={settingsMap.CHAT_STORE_NAME || settingsMap.STORE_NAME || 'HAM BIKE'} 
-                  chatStoreIcon={settingsMap.CHAT_STORE_ICON || settingsMap.HEADER_LOGO_IMAGE || settingsMap.FAVICON_IMAGE || '/logo.png'} 
+                  chatStoreIcon={settingsMap.CHAT_STORE_ICON || settingsMap.HEADER_LOGO_IMAGE || settingsMap.FAVICON_IMAGE || '/logo-ham-bike.png'} 
                 />
               </StoreLayout>
             </CurrencyProvider>

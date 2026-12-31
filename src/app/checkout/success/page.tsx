@@ -35,7 +35,7 @@ export default async function CheckoutSuccessPage({
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
         <h1 className="text-3xl font-bold text-gray-900 mb-4">{t('order_not_found')}</h1>
-        <Link href={localizePath('/shop', locale)} className="inline-block bg-[#e11d48] hover:bg-[#be123c] text-white font-bold py-3 px-8 rounded transition-colors">
+        <Link href={localizePath('/shop', locale)} className="inline-block bg-[#f9690e] hover:bg-[#ea580c] text-white font-bold py-3 px-8 rounded transition-colors">
           {tCart('back_to_shop')}
         </Link>
       </div>
@@ -51,7 +51,7 @@ export default async function CheckoutSuccessPage({
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
         <h1 className="text-3xl font-bold text-gray-900 mb-4">{t('order_not_found')}</h1>
-        <Link href={localizePath('/shop', locale)} className="inline-block bg-[#e11d48] hover:bg-[#be123c] text-white font-bold py-3 px-8 rounded transition-colors">
+        <Link href={localizePath('/shop', locale)} className="inline-block bg-[#f9690e] hover:bg-[#ea580c] text-white font-bold py-3 px-8 rounded transition-colors">
           {tCart('back_to_shop')}
         </Link>
       </div>
@@ -272,8 +272,8 @@ export default async function CheckoutSuccessPage({
       </div>
 
       {order.paymentMethod === 'BANK_TRANSFER' && bankConfig.enabledInEmail && (
-        <div className="mt-8 bg-[#fff1f2] border border-[#fecdd3] rounded-lg p-6">
-          <h3 className="font-bold text-[#be123c] mb-2">
+        <div className="mt-8 bg-[#fff7ed] border border-[#fecdd3] rounded-lg p-6">
+          <h3 className="font-bold text-[#ea580c] mb-2">
             💳 {bankConfig.title || t('bank_transfer_instructions_title')}
           </h3>
           {bankConfig.introText && (
@@ -300,7 +300,7 @@ export default async function CheckoutSuccessPage({
             </div>
           )}
           {bankConfig.footerNote && (
-            <p className="text-xs text-[#9f1239] whitespace-pre-line">
+            <p className="text-xs text-[#c2410c] whitespace-pre-line">
               {formatBankTransferPlainText(bankConfig.footerNote, {
                 orderId: orderCode,
                 email: supportEmail,
@@ -311,7 +311,7 @@ export default async function CheckoutSuccessPage({
       )}
       
       <div className="mt-8 text-center">
-        <Link href={localizePath('/shop', locale)} className="inline-block bg-[#e11d48] hover:bg-[#be123c] text-white font-bold py-3 px-8 rounded transition-colors">
+        <Link href={localizePath('/shop', locale)} className="inline-block bg-[#f9690e] hover:bg-[#ea580c] text-white font-bold py-3 px-8 rounded transition-colors">
           {tCart('back_to_shop')}
         </Link>
       </div>

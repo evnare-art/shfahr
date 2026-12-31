@@ -18,7 +18,6 @@ const NotificationBell = dynamic(() => import('@/components/layout/NotificationB
 import { useTranslations, useLocale } from 'next-intl';
 import Price from '@/components/Price';
 import { getUserRole } from '@/actions/auth';
-import LanguageSwitcher from '@/components/layout/LanguageSwitcher';
 import CurrencySwitcher from '@/components/layout/CurrencySwitcher';
 import { localizeCategoryName } from '@/lib/catalogTranslation';
 import { localizePath } from '@/lib/i18nRouting';
@@ -275,7 +274,6 @@ export default function Header({
           )}
           <div className="flex items-center gap-2">
             <CurrencySwitcher variant="topbar" />
-            <LanguageSwitcher variant="topbar" />
           </div>
         </div>
       </div>
@@ -285,33 +283,14 @@ export default function Header({
         {/* Logo */}
         <div className="flex-shrink-0 flex items-center">
           <Link href={localizePath('/', locale)} className="flex items-center">
-            {logoImage && logoImage !== '/logo.png' && logoImage !== '/logo.jpg' ? (
-              <Image 
-                src={logoImage} 
-                alt="HAM BIKE" 
-                width={260} 
-                height={75} 
-                className="object-contain custom-logo-height w-auto max-w-[220px] md:max-w-[280px]" 
-                priority 
-              />
-            ) : (
-              <div className="flex items-center gap-3 group">
-                <div className="relative h-11 w-auto shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform">
-                  <Image
-                    src="/logo-flame.png"
-                    alt="HAM BIKE"
-                    width={51}
-                    height={82}
-                    className="h-10 w-auto object-contain"
-                    priority
-                  />
-                </div>
-                <div>
-                  <span className="font-extrabold text-lg sm:text-xl tracking-tight text-stone-900 block leading-tight">HAM</span>
-                  <span className="text-[11px] font-bold tracking-wider text-[#e11d48] uppercase block">BIKE</span>
-                </div>
-              </div>
-            )}
+            <Image
+              src={logoImage && logoImage !== '/logo.png' && logoImage !== '/logo.jpg' ? logoImage : '/logo-ham-bike.png'}
+              alt="HAM BIKE"
+              width={240}
+              height={72}
+              className="object-contain custom-logo-height h-11 sm:h-12 md:h-14 w-auto max-w-[190px] sm:max-w-[230px] md:max-w-[260px]"
+              priority
+            />
           </Link>
         </div>
 
@@ -330,7 +309,7 @@ export default function Header({
             <button 
               type="submit" 
               aria-label="Search"
-              className="bg-[#e11d48] hover:bg-[#be123c] text-white w-12 h-full flex items-center justify-center transition-colors rounded-r-md cursor-pointer flex-shrink-0"
+              className="bg-[#f9690e] hover:bg-[#ea580c] text-white w-12 h-full flex items-center justify-center transition-colors rounded-r-md cursor-pointer flex-shrink-0"
             >
               {isSearching ? (
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -372,7 +351,7 @@ export default function Header({
                           <div className="flex-1 min-w-0">
                             <h4 className="text-sm font-semibold text-gray-900 truncate">{product.title}</h4>
                             <div className="flex items-center gap-2 mt-0.5">
-                              <Price amount={product.price} showTax={false} className="text-[#e11d48] font-bold text-sm" />
+                              <Price amount={product.price} showTax={false} className="text-[#f9690e] font-bold text-sm" />
                               {product.compareAtPrice && product.compareAtPrice > product.price && (
                                 <Price amount={product.compareAtPrice} showTax={false} className="text-gray-400 line-through text-xs" />
                               )}
@@ -423,7 +402,7 @@ export default function Header({
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
             </svg>
             {mounted && wishlistItems > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-[#e11d48] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
+              <span className="absolute -top-1.5 -right-1.5 bg-[#f9690e] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
                 {wishlistItems}
               </span>
             )}
@@ -432,7 +411,7 @@ export default function Header({
           {/* Red Cart Box with White Badge */}
           <div 
             onClick={() => cartStore.setIsOpen(true)}
-            className="relative flex items-center bg-[#e11d48] hover:bg-[#be123c] text-white rounded-md px-3 sm:px-4 py-2 cursor-pointer transition shadow-sm h-10 sm:h-11 select-none shrink-0"
+            className="relative flex items-center bg-[#f9690e] hover:bg-[#ea580c] text-white rounded-md px-3 sm:px-4 py-2 cursor-pointer transition shadow-sm h-10 sm:h-11 select-none shrink-0"
           >
             {/* Counter Bubble */}
             <span className="absolute -top-2 left-4 sm:left-5 bg-stone-900 text-white text-[11px] sm:text-xs font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
@@ -461,11 +440,11 @@ export default function Header({
                 />
                 
                 {/* Les 5 fentes verticales blanches caractéristiques */}
-                <rect x="18" y="34" width="3.5" height="18" rx="1.75" fill="#e11d48" />
-                <rect x="25" y="34" width="3.5" height="18" rx="1.75" fill="#e11d48" />
-                <rect x="32" y="34" width="3.5" height="18" rx="1.75" fill="#e11d48" />
-                <rect x="39" y="34" width="3.5" height="18" rx="1.75" fill="#e11d48" />
-                <rect x="46" y="34" width="3.5" height="18" rx="1.75" fill="#e11d48" />
+                <rect x="18" y="34" width="3.5" height="18" rx="1.75" fill="#f9690e" />
+                <rect x="25" y="34" width="3.5" height="18" rx="1.75" fill="#f9690e" />
+                <rect x="32" y="34" width="3.5" height="18" rx="1.75" fill="#f9690e" />
+                <rect x="39" y="34" width="3.5" height="18" rx="1.75" fill="#f9690e" />
+                <rect x="46" y="34" width="3.5" height="18" rx="1.75" fill="#f9690e" />
               </svg>
             </div>
 
@@ -478,9 +457,8 @@ export default function Header({
             </div>
           </div>
 
-          {/* Mobile Compact Currency & FR/DE Switchers */}
+          {/* Mobile Compact Currency Switcher */}
           <CurrencySwitcher variant="compact" />
-          <LanguageSwitcher variant="compact" />
 
           {/* Mobile menu toggle */}
           <button 
@@ -494,7 +472,7 @@ export default function Header({
       </div>
 
       {/* Red Navigation Bar (Bottom Bar) */}
-      <div className="hidden lg:block bg-[#e11d48] w-full shadow-inner">
+      <div className="hidden lg:block bg-[#f9690e] w-full shadow-inner">
         <div className="max-w-7xl mx-auto px-4 w-full flex items-center h-12">
           
           {/* ALL CATEGORIES BUTTON (Black block on the left) */}
@@ -521,7 +499,7 @@ export default function Header({
                     <Link 
                       key={cat.id} 
                       href={localizePath(`/${cat.slug || cat.id}`, locale)}
-                      className={`flex items-center justify-between px-5 py-2.5 hover:bg-rose-50 hover:text-[#e11d48] transition ${!cat.parentId ? 'font-bold text-stone-900 text-xs bg-stone-50/60' : 'text-stone-600 pl-8 text-xs'}`}
+                      className={`flex items-center justify-between px-5 py-2.5 hover:bg-orange-50 hover:text-[#f9690e] transition ${!cat.parentId ? 'font-bold text-stone-900 text-xs bg-stone-50/60' : 'text-stone-600 pl-8 text-xs'}`}
                       onClick={() => setIsBottomCategoryOpen(false)}
                     >
                       <span>{cat.name}</span>
@@ -540,7 +518,7 @@ export default function Header({
                     <Link
                       key={idx}
                       href={localizePath(`/${cat.slug}`, locale)}
-                      className="flex items-center justify-between px-5 py-2.5 hover:bg-rose-50 hover:text-[#e11d48] text-stone-800 text-xs font-semibold transition"
+                      className="flex items-center justify-between px-5 py-2.5 hover:bg-orange-50 hover:text-[#f9690e] text-stone-800 text-xs font-semibold transition"
                       onClick={() => setIsBottomCategoryOpen(false)}
                     >
                       <span className="flex items-center gap-2.5">

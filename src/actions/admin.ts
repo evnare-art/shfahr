@@ -948,7 +948,7 @@ export async function testSmtpConnection(targetEmail: string) {
       subject: 'Test de configuration SMTP - HAM BIKE',
       html: `
         <div style="font-family: Arial, sans-serif; padding: 25px; color: #1e293b; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #e11d48; margin-top: 0;">Test de transmission SMTP réussi !</h2>
+          <h2 style="color: #f9690e; margin-top: 0;">Test de transmission SMTP réussi !</h2>
           <p>Ce message confirme que votre serveur SMTP et l’envoi d’e-mails transactionnels pour <strong>HAM BIKE</strong> fonctionnent correctement.</p>
           <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
           <small style="color: #64748b;">Envoyé depuis l’administration HAM BIKE le ${new Date().toLocaleString('fr-CH', { timeZone: 'Europe/Zurich' })}</small>

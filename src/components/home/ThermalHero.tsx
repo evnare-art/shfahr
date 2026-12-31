@@ -269,7 +269,7 @@ export default function ThermalHero({ config, showcaseProducts, isPreview, secti
       {/* Main Hero Background Image & Lighting */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
         {/* Glow ambient effects */}
-        <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-red-600/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-orange-600/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-10 left-1/3 w-80 h-80 bg-orange-600/15 rounded-full blur-3xl pointer-events-none" />
 
         {/* User Background Image with controllable opacity */}
@@ -294,10 +294,10 @@ export default function ThermalHero({ config, showcaseProducts, isPreview, secti
           {/* Left Column: Headlines & Call to Actions */}
           <div className={`${isShowcaseVisible ? 'lg:col-span-7' : 'w-full'} space-y-6`}>
             {campaignBadge && (
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 bg-red-950/70 border border-red-600/40 rounded-full text-xs backdrop-blur-md shadow-sm">
+              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 bg-red-950/70 border border-orange-600/40 rounded-full text-xs backdrop-blur-md shadow-sm">
                 <span className="relative flex h-2.5 w-2.5 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500" />
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-500 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange-500" />
                 </span>
                 <span className="text-white font-bold tracking-wide animate-pulse">
                   {campaignBadge}
@@ -308,7 +308,7 @@ export default function ThermalHero({ config, showcaseProducts, isPreview, secti
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-white drop-shadow-md">
               {titlePrefix && <>{titlePrefix}<br /></>}
               {titleGradient && (
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-orange-400 to-amber-300">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-orange-400 to-amber-300">
                   {titleGradient}
                 </span>
               )}
@@ -325,7 +325,7 @@ export default function ThermalHero({ config, showcaseProducts, isPreview, secti
               {cta1Text && (
                 <Link
                   href={cta1Link}
-                  className="px-7 py-3.5 bg-red-600 hover:bg-red-700 active:scale-95 text-white rounded-xl font-bold text-sm shadow-xl shadow-red-600/30 transition-all flex items-center gap-2 group/btn"
+                  className="px-7 py-3.5 bg-orange-600 hover:bg-orange-700 active:scale-95 text-white rounded-xl font-bold text-sm shadow-xl shadow-orange-600/30 transition-all flex items-center gap-2 group/btn"
                 >
                   <span>{cta1Text}</span>
                   <svg className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -381,7 +381,7 @@ export default function ThermalHero({ config, showcaseProducts, isPreview, secti
                 <div className="flex items-center justify-between mb-3.5">
                   <div className="flex items-center gap-2">
                     {currentItem.badge && (
-                      <span className="px-3 py-1 bg-red-600 text-white font-black text-[11px] uppercase tracking-wider rounded-full shadow-lg shadow-red-600/40 border border-red-500">
+                      <span className="px-3 py-1 bg-orange-600 text-white font-black text-[11px] uppercase tracking-wider rounded-full shadow-lg shadow-orange-600/40 border border-orange-500">
                         {currentItem.badge}
                       </span>
                     )}
@@ -397,7 +397,7 @@ export default function ThermalHero({ config, showcaseProducts, isPreview, secti
                         type="button"
                         onClick={handlePrev}
                         title="Artigo anterior"
-                        className="w-7 h-7 rounded-full bg-stone-800 hover:bg-red-600 border border-stone-700 text-stone-300 hover:text-white flex items-center justify-center transition-all cursor-pointer"
+                        className="w-7 h-7 rounded-full bg-stone-800 hover:bg-orange-600 border border-stone-700 text-stone-300 hover:text-white flex items-center justify-center transition-all cursor-pointer"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
@@ -407,7 +407,7 @@ export default function ThermalHero({ config, showcaseProducts, isPreview, secti
                         type="button"
                         onClick={handleNext}
                         title="Próximo artigo"
-                        className="w-7 h-7 rounded-full bg-stone-800 hover:bg-red-600 border border-stone-700 text-stone-300 hover:text-white flex items-center justify-center transition-all cursor-pointer"
+                        className="w-7 h-7 rounded-full bg-stone-800 hover:bg-orange-600 border border-stone-700 text-stone-300 hover:text-white flex items-center justify-center transition-all cursor-pointer"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
@@ -481,7 +481,7 @@ export default function ThermalHero({ config, showcaseProducts, isPreview, secti
                   </div>
 
                   <div className="flex items-baseline gap-3 pt-1">
-                    <span className="text-red-400 font-extrabold text-2xl sm:text-3xl">
+                    <span className="text-orange-400 font-extrabold text-2xl sm:text-3xl">
                       {currentItem.price.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' })}
                     </span>
                     {currentItem.compareAtPrice && currentItem.compareAtPrice > currentItem.price && (
@@ -511,7 +511,7 @@ export default function ThermalHero({ config, showcaseProducts, isPreview, secti
                             setIsAnimating(false);
                           }, 150);
                         }}
-                        className={`h-1.5 rounded-full transition-all cursor-pointer ${idx === currentIndex ? 'w-6 bg-red-500' : 'w-1.5 bg-stone-700 hover:bg-stone-500'
+                        className={`h-1.5 rounded-full transition-all cursor-pointer ${idx === currentIndex ? 'w-6 bg-orange-500' : 'w-1.5 bg-stone-700 hover:bg-stone-500'
                           }`}
                         title={`Ir para produto ${idx + 1}`}
                       />
@@ -524,7 +524,7 @@ export default function ThermalHero({ config, showcaseProducts, isPreview, secti
                   onClick={handleAddToCart}
                   className={`w-full mt-3.5 py-3.5 px-4 font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer ${added
                       ? 'bg-emerald-600 text-white'
-                      : 'bg-red-600 hover:bg-red-700 active:scale-98 text-white shadow-red-600/30'
+                      : 'bg-orange-600 hover:bg-orange-700 active:scale-98 text-white shadow-orange-600/30'
                     }`}
                 >
                   {added ? (

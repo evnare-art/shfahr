@@ -354,7 +354,7 @@ export default function LandingForm({ initialSettings, categories }: { initialSe
       return (
         <div className="p-4 bg-stone-50 border border-stone-200 rounded-xl text-xs text-stone-600 space-y-3">
           <div className="flex items-center gap-2 text-stone-900 font-bold text-sm">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#e11d48] shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#f9690e] shrink-0" />
             <span>{section.name}</span>
           </div>
           <p className="leading-relaxed">

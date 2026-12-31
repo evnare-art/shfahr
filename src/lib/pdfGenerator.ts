@@ -396,14 +396,14 @@ function generateHeader(
       });
     } catch {
       doc
-        .fillColor('#e11d48')
+        .fillColor('#f9690e')
         .fontSize(18)
         .font('Helvetica-Bold')
         .text(storeName, 50, headerTop + 10);
     }
   } else {
     doc
-      .fillColor('#e11d48')
+      .fillColor('#f9690e')
       .fontSize(18)
       .font('Helvetica-Bold')
       .text(storeName, 50, headerTop + 10);
@@ -477,7 +477,7 @@ function generateCustomerInformation(
     .fillColor('#64748b')
     .text(labels.paymentMethod, 50, top + 30)
     .font('Helvetica-Bold')
-    .fillColor('#e11d48')
+    .fillColor('#f9690e')
     .text(pdfSafeText(paymentLabel), 155, top + 30)
 
     .font('Helvetica')
@@ -627,7 +627,7 @@ function generateInvoiceTable(
 
   totalsY += 20;
   generateHr(doc, totalsY - 4);
-  doc.font('Helvetica-Bold').fontSize(11).fillColor('#e11d48');
+  doc.font('Helvetica-Bold').fontSize(11).fillColor('#f9690e');
   doc.text(labels.invoiceTotal, 300, totalsY, { width: 140, align: 'right' });
   doc.text(formatMoney(orderTotal), 450, totalsY, { width: 100, align: 'right' });
   doc.font('Helvetica');

@@ -78,7 +78,7 @@ export default function WishlistDrawer({ isOpen, onClose }: WishlistDrawerProps)
               <svg className="w-6 h-6 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
               </svg>
-              <span className="absolute -top-1 -right-2 bg-[#e11d48] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[1.25rem] text-center">
+              <span className="absolute -top-1 -right-2 bg-[#f9690e] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[1.25rem] text-center">
                 {items.length}
               </span>
             </div>
@@ -113,7 +113,7 @@ export default function WishlistDrawer({ isOpen, onClose }: WishlistDrawerProps)
             <>
               {isLoading && products.length === 0 ? (
                 <div className="flex justify-center items-center py-10">
-                  <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#e11d48]"></div>
+                  <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#f9690e]"></div>
                 </div>
               ) : (
                 products.map((item) => (
@@ -129,12 +129,12 @@ export default function WishlistDrawer({ isOpen, onClose }: WishlistDrawerProps)
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col justify-between">
                       <div className="flex justify-between items-start gap-2">
-                        <Link href={localizePath(`/produit/${item.slug}`, locale)} onClick={onClose} className="font-semibold text-gray-900 truncate hover:text-[#e11d48]">
+                        <Link href={localizePath(`/produit/${item.slug}`, locale)} onClick={onClose} className="font-semibold text-gray-900 truncate hover:text-[#f9690e]">
                           {item.title}
                         </Link>
                         <button 
                           onClick={() => toggleItem(item.id)}
-                          className="text-gray-500 hover:text-red-500 p-1 flex-shrink-0"
+                          className="text-gray-500 hover:text-orange-500 p-1 flex-shrink-0"
                           title={t('remove')}
                           aria-label={t('remove')}
                         >

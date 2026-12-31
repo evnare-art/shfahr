@@ -83,8 +83,15 @@ export async function middleware(request: NextRequest) {
     if (isExcludedFromLocaleRouting(pathnameWithoutLocale)) {
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = pathnameWithoutLocale;
-      const redirectResponse = NextResponse.redirect(redirectUrl);
-      return redirectResponse;
+      return NextResponse.redirect(redirectUrl);
+    }
+
+    // Storefront is 100% German: redirect any /fr URL to /de
+    if (urlLocale !== 'de') {
+      const deRedirectUrl = request.nextUrl.clone();
+      deRedirectUrl.pathname =
+        pathnameWithoutLocale === '/' ? '/de' : `/de${pathnameWithoutLocale}`;
+      return NextResponse.redirect(deRedirectUrl, 301);
     }
 
     if (
@@ -156,7 +163,7 @@ export async function middleware(request: NextRequest) {
     }
 
     const usePermanentRedirect =
-      rawPathname !== '/' && !isUnauthenticatedAccount && preferred === 'fr';
+      rawPathname !== '/' && !isUnauthenticatedAccount && preferred === 'de';
 
     const redirectResponse = NextResponse.redirect(
       redirectUrl,

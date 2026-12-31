@@ -188,7 +188,7 @@ export default function FeaturedProductTabs({
         {/* Header & Category Filter Tabs */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
           <div>
-            <span className="text-[#e11d48] font-extrabold text-xs uppercase tracking-[0.14em] block">
+            <span className="text-[#f9690e] font-extrabold text-xs uppercase tracking-[0.14em] block">
               {t('eyebrow')}
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight mt-1">
@@ -208,7 +208,7 @@ export default function FeaturedProductTabs({
                     onClick={() => handleTabChange(tab.id)}
                     className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       isActive
-                        ? 'bg-[#e11d48] text-white shadow-xs'
+                        ? 'bg-[#f9690e] text-white shadow-xs'
                         : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50'
                     }`}
                   >
@@ -228,7 +228,7 @@ export default function FeaturedProductTabs({
                   aria-label={t('prev')}
                   className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all cursor-pointer ${
                     canScrollLeft
-                      ? 'bg-white border-stone-300 text-stone-800 hover:bg-[#e11d48] hover:text-white hover:border-[#e11d48] shadow-xs'
+                      ? 'bg-white border-stone-300 text-stone-800 hover:bg-[#f9690e] hover:text-white hover:border-[#f9690e] shadow-xs'
                       : 'bg-stone-100 border-stone-200 text-stone-300 cursor-not-allowed'
                   }`}
                 >
@@ -244,7 +244,7 @@ export default function FeaturedProductTabs({
                   aria-label={t('next')}
                   className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all cursor-pointer ${
                     canScrollRight
-                      ? 'bg-white border-stone-300 text-stone-800 hover:bg-[#e11d48] hover:text-white hover:border-[#e11d48] shadow-xs'
+                      ? 'bg-white border-stone-300 text-stone-800 hover:bg-[#f9690e] hover:text-white hover:border-[#f9690e] shadow-xs'
                       : 'bg-stone-100 border-stone-200 text-stone-300 cursor-not-allowed'
                   }`}
                 >
@@ -265,7 +265,7 @@ export default function FeaturedProductTabs({
             </p>
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2 rounded-full bg-[#e11d48] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:opacity-90 transition"
+              className="inline-flex items-center gap-2 rounded-full bg-[#f9690e] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:opacity-90 transition"
             >
               <span>{t('view_shop')}</span>
               <span>&rarr;</span>
@@ -279,7 +279,7 @@ export default function FeaturedProductTabs({
                 type="button"
                 onClick={() => scroll('left')}
                 aria-label={t('prev')}
-                className="hidden lg:flex absolute -left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-stone-900 shadow-xl border border-stone-200 items-center justify-center hover:bg-[#e11d48] hover:text-white hover:border-[#e11d48] transition-all cursor-pointer"
+                className="hidden lg:flex absolute -left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-stone-900 shadow-xl border border-stone-200 items-center justify-center hover:bg-[#f9690e] hover:text-white hover:border-[#f9690e] transition-all cursor-pointer"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
@@ -293,7 +293,7 @@ export default function FeaturedProductTabs({
                 type="button"
                 onClick={() => scroll('right')}
                 aria-label={t('next')}
-                className="hidden lg:flex absolute -right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-stone-900 shadow-xl border border-stone-200 items-center justify-center hover:bg-[#e11d48] hover:text-white hover:border-[#e11d48] transition-all cursor-pointer"
+                className="hidden lg:flex absolute -right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-stone-900 shadow-xl border border-stone-200 items-center justify-center hover:bg-[#f9690e] hover:text-white hover:border-[#f9690e] transition-all cursor-pointer"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
@@ -361,7 +361,7 @@ export default function FeaturedProductTabs({
         <div className="mt-7 flex justify-center sm:justify-end">
           <Link
             href={activeFooterLink.href}
-            className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-5 py-2 text-xs font-bold uppercase tracking-wider text-stone-800 hover:border-[#e11d48] hover:text-[#e11d48] transition-colors shadow-xs group"
+            className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-5 py-2 text-xs font-bold uppercase tracking-wider text-stone-800 hover:border-[#f9690e] hover:text-[#f9690e] transition-colors shadow-xs group"
           >
             <span>{activeFooterLink.label}</span>
             <span className="group-hover:translate-x-0.5 transition-transform">&rarr;</span>

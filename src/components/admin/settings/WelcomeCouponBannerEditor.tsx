@@ -41,7 +41,7 @@ const DEFAULT_VALUES: Required<
   showCta: true,
   ctaText: "Profiter de l'offre",
   ctaLink: '/shop',
-  accentColor: '#e11d48',
+  accentColor: '#f9690e',
   bgColor: '#f4f4f5',
 };
 

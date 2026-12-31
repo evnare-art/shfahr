@@ -47,7 +47,7 @@ export const DEFAULT_THANK_YOU_CONFIG: Record<'fr' | 'de', ThankYouContent> = {
       'Merci de faire partie de notre communauté. Notre équipe reste à votre écoute pour toute question concernant nos produits et services !',
     signOff: 'Avec nos meilleures salutations',
     teamName: 'Votre équipe HAM BIKE',
-    accentColor: '#e11d48',
+    accentColor: '#f9690e',
     cardBgColor: '#faf7f4',
   },
   de: {
@@ -71,7 +71,7 @@ export const DEFAULT_THANK_YOU_CONFIG: Record<'fr' | 'de', ThankYouContent> = {
       'Vielen Dank, dass Sie Teil unserer Community sind. Bei allen Fragen rund um unsere Produkte sind wir jederzeit gerne für Sie da!',
     signOff: 'Herzliche Grüsse',
     teamName: 'Ihr Team von HAM BIKE',
-    accentColor: '#e11d48',
+    accentColor: '#f9690e',
     cardBgColor: '#faf7f4',
   },
 };

@@ -245,7 +245,7 @@ export default function CheckoutClient({ settings, zones }: CheckoutClientProps)
   if (!isMounted || isRedirecting) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-24 text-center">
-        <div className="w-12 h-12 border-4 border-[#e11d48] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <div className="w-12 h-12 border-4 border-[#f9690e] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
         <p className="text-stone-700 font-medium text-sm">
           {isRedirecting
             ? locale === 'de'
@@ -284,7 +284,7 @@ export default function CheckoutClient({ settings, zones }: CheckoutClientProps)
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-md mx-auto">
             <Link
               href={localizePath('/shop', locale)}
-              className="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#e11d48] hover:bg-[#be123c] text-white font-bold rounded-xl shadow-lg shadow-[#e11d48]/25 transition-all text-sm group"
+              className="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#f9690e] hover:bg-[#ea580c] text-white font-bold rounded-xl shadow-lg shadow-[#f9690e]/25 transition-all text-sm group"
             >
               <span>{t('browse_shop')}</span>
               <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -295,7 +295,7 @@ export default function CheckoutClient({ settings, zones }: CheckoutClientProps)
 
           <div className="mt-8 pt-6 border-t border-stone-100 text-xs text-stone-700 flex items-center justify-center gap-2">
             <span>{t('need_help')}</span>
-            <Link href={localizePath('/contact', locale)} className="text-[#e11d48] font-semibold hover:underline">
+            <Link href={localizePath('/contact', locale)} className="text-[#f9690e] font-semibold hover:underline">
               {t('contact_support')}
             </Link>
           </div>
@@ -390,7 +390,7 @@ export default function CheckoutClient({ settings, zones }: CheckoutClientProps)
           )}
           
           <div className="bg-gray-50 p-4 rounded text-sm text-gray-700">
-            {t('already_customer')} <Link href={localizePath('/login', locale)} className="text-[#e11d48] hover:underline font-medium">{t('click_to_login')}</Link>
+            {t('already_customer')} <Link href={localizePath('/login', locale)} className="text-[#f9690e] hover:underline font-medium">{t('click_to_login')}</Link>
           </div>
 
           <h2 className="text-2xl font-bold text-gray-900 mb-6">{t('billing_details')}</h2>
@@ -741,7 +741,7 @@ export default function CheckoutClient({ settings, zones }: CheckoutClientProps)
             </div>
 
             <div className="text-xs text-gray-500 mb-6">
-              {t('privacy_policy_msg_1')}<Link href={localizePath('/privacy', locale)} className="text-[#e11d48] hover:underline">{t('privacy_policy_link')}</Link>{t('privacy_policy_msg_2')}
+              {t('privacy_policy_msg_1')}<Link href={localizePath('/privacy', locale)} className="text-[#f9690e] hover:underline">{t('privacy_policy_link')}</Link>{t('privacy_policy_msg_2')}
             </div>
 
             <button 

@@ -13,17 +13,17 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  /* Dynamic Theme Colors mapping */
-  --color-orange-50: color-mix(in srgb, var(--theme-primary, #c2410c), white 90%);
-  --color-orange-100: color-mix(in srgb, var(--theme-primary, #c2410c), white 80%);
-  --color-orange-200: color-mix(in srgb, var(--theme-primary, #c2410c), white 60%);
-  --color-orange-300: color-mix(in srgb, var(--theme-primary, #c2410c), white 40%);
-  --color-orange-400: color-mix(in srgb, var(--theme-primary, #c2410c), white 20%);
-  --color-orange-500: var(--theme-primary, #c2410c);
-  --color-orange-600: color-mix(in srgb, var(--theme-primary, #c2410c), black 10%);
-  --color-orange-700: color-mix(in srgb, var(--theme-primary, #c2410c), black 20%);
-  --color-orange-800: color-mix(in srgb, var(--theme-primary, #c2410c), black 30%);
-  --color-orange-900: color-mix(in srgb, var(--theme-primary, #c2410c), black 40%);
+  /* Dynamic Theme Colors mapping (HAM BIKE Orange #f9690e) */
+  --color-orange-50: color-mix(in srgb, var(--theme-primary, #f9690e), white 90%);
+  --color-orange-100: color-mix(in srgb, var(--theme-primary, #f9690e), white 80%);
+  --color-orange-200: color-mix(in srgb, var(--theme-primary, #f9690e), white 60%);
+  --color-orange-300: color-mix(in srgb, var(--theme-primary, #f9690e), white 40%);
+  --color-orange-400: color-mix(in srgb, var(--theme-primary, #f9690e), white 20%);
+  --color-orange-500: var(--theme-primary, #f9690e);
+  --color-orange-600: color-mix(in srgb, var(--theme-primary, #f9690e), black 10%);
+  --color-orange-700: color-mix(in srgb, var(--theme-primary, #f9690e), black 20%);
+  --color-orange-800: color-mix(in srgb, var(--theme-primary, #f9690e), black 30%);
+  --color-orange-900: color-mix(in srgb, var(--theme-primary, #f9690e), black 40%);
 }
 
 @media (prefers-color-scheme: dark) {

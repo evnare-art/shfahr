@@ -171,7 +171,7 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
           onClick={() => setIsOpen(true)}
           aria-label={t('open_chat')}
           title={t('open_chat')}
-          className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-[#e11d48] to-[#be123c] hover:from-[#be123c] hover:to-[#9f1239] text-white shadow-[0_10px_25px_-5px_rgba(225,29,72,0.45)] ring-2 ring-white transition-all duration-200 hover:-translate-y-0.5 hover:scale-105 flex items-center justify-center cursor-pointer group"
+          className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-[#f9690e] to-[#ea580c] hover:from-[#ea580c] hover:to-[#c2410c] text-white shadow-[0_10px_25px_-5px_rgba(225,29,72,0.45)] ring-2 ring-white transition-all duration-200 hover:-translate-y-0.5 hover:scale-105 flex items-center justify-center cursor-pointer group"
         >
           <span
             aria-hidden="true"
@@ -198,13 +198,13 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
           style={{ height: '500px', maxHeight: '80vh' }}
         >
           {/* Header */}
-          <div className="bg-gradient-to-r from-[#1C1917] via-[#1C1917] to-[#9f1239] p-4 text-white flex justify-between items-center">
+          <div className="bg-gradient-to-r from-[#1C1917] via-[#1C1917] to-[#c2410c] p-4 text-white flex justify-between items-center">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center overflow-hidden border-2 border-rose-300/60 shrink-0">
+              <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center overflow-hidden border-2 border-orange-300/60 shrink-0">
                 {storeIcon ? (
                   <img src={storeIcon} alt={storeName || 'Store'} className="w-full h-full object-contain" />
                 ) : (
-                  <span className="text-[#e11d48] font-bold text-xl">{storeName.charAt(0)}</span>
+                  <span className="text-[#f9690e] font-bold text-xl">{storeName.charAt(0)}</span>
                 )}
               </div>
               <div>
@@ -239,7 +239,7 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
                   placeholder={t('your_name')}
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
-                  className="w-full px-4 py-2 border border-stone-300 bg-white rounded-lg focus:ring-2 focus:ring-[#e11d48]/30 focus:border-[#e11d48] outline-none text-sm"
+                  className="w-full px-4 py-2 border border-stone-300 bg-white rounded-lg focus:ring-2 focus:ring-[#f9690e]/30 focus:border-[#f9690e] outline-none text-sm"
                 />
                 <input
                   type="email"
@@ -247,11 +247,11 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
                   placeholder={t('your_email')}
                   value={guestEmail}
                   onChange={(e) => setGuestEmail(e.target.value)}
-                  className="w-full px-4 py-2 border border-stone-300 bg-white rounded-lg focus:ring-2 focus:ring-[#e11d48]/30 focus:border-[#e11d48] outline-none text-sm"
+                  className="w-full px-4 py-2 border border-stone-300 bg-white rounded-lg focus:ring-2 focus:ring-[#f9690e]/30 focus:border-[#f9690e] outline-none text-sm"
                 />
                 <button
                   type="submit"
-                  className="w-full bg-[#e11d48] hover:bg-[#be123c] text-white font-semibold py-2.5 rounded-lg transition mt-2 cursor-pointer shadow-sm"
+                  className="w-full bg-[#f9690e] hover:bg-[#ea580c] text-white font-semibold py-2.5 rounded-lg transition mt-2 cursor-pointer shadow-sm"
                 >
                   {t('start_chat')}
                 </button>
@@ -273,7 +273,7 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
                       <div
                         className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm shadow-sm ${
                           isCustomer
-                            ? 'bg-[#e11d48] text-white rounded-br-sm'
+                            ? 'bg-[#f9690e] text-white rounded-br-sm'
                             : 'bg-white text-stone-800 border border-stone-200/80 rounded-bl-sm'
                         }`}
                       >
@@ -296,13 +296,13 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     placeholder={t('your_message')}
-                    className="flex-1 bg-stone-50 border border-stone-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#e11d48]/40 focus:border-[#e11d48] transition"
+                    className="flex-1 bg-stone-50 border border-stone-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#f9690e]/40 focus:border-[#f9690e] transition"
                   />
                   <button
                     type="submit"
                     disabled={!newMessage.trim()}
                     aria-label={t('send_message')}
-                    className="bg-[#e11d48] hover:bg-[#be123c] text-white p-2.5 rounded-full disabled:opacity-50 disabled:hover:bg-[#e11d48] transition flex items-center justify-center cursor-pointer shrink-0"
+                    className="bg-[#f9690e] hover:bg-[#ea580c] text-white p-2.5 rounded-full disabled:opacity-50 disabled:hover:bg-[#f9690e] transition flex items-center justify-center cursor-pointer shrink-0"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path

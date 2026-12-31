@@ -262,8 +262,8 @@ export default function PaymentsForm({
               role="switch"
               aria-checked={enableStripe}
               onClick={() => setEnableStripe(!enableStripe)}
-              className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#e11d48] focus:ring-offset-2 ${
-                enableStripe ? 'bg-[#e11d48]' : 'bg-gray-200'
+              className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#f9690e] focus:ring-offset-2 ${
+                enableStripe ? 'bg-[#f9690e]' : 'bg-gray-200'
               }`}
             >
               <span
@@ -316,8 +316,8 @@ export default function PaymentsForm({
               role="switch"
               aria-checked={enablePaypal}
               onClick={() => setEnablePaypal(!enablePaypal)}
-              className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#e11d48] focus:ring-offset-2 ${
-                enablePaypal ? 'bg-[#e11d48]' : 'bg-gray-200'
+              className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#f9690e] focus:ring-offset-2 ${
+                enablePaypal ? 'bg-[#f9690e]' : 'bg-gray-200'
               }`}
             >
               <span
@@ -376,8 +376,8 @@ export default function PaymentsForm({
               role="switch"
               aria-checked={enableBankTransfer}
               onClick={() => setEnableBankTransfer(!enableBankTransfer)}
-              className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#e11d48] focus:ring-offset-2 ${
-                enableBankTransfer ? 'bg-[#e11d48]' : 'bg-gray-200'
+              className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#f9690e] focus:ring-offset-2 ${
+                enableBankTransfer ? 'bg-[#f9690e]' : 'bg-gray-200'
               }`}
             >
               <span
@@ -404,7 +404,7 @@ export default function PaymentsForm({
               onClick={() => setActiveLang('fr')}
               className={`px-4 py-2 text-sm font-semibold rounded-md transition-colors ${
                 activeLang === 'fr'
-                  ? 'bg-[#e11d48] text-white shadow-xs'
+                  ? 'bg-[#f9690e] text-white shadow-xs'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
@@ -415,7 +415,7 @@ export default function PaymentsForm({
               onClick={() => setActiveLang('de')}
               className={`px-4 py-2 text-sm font-semibold rounded-md transition-colors ${
                 activeLang === 'de'
-                  ? 'bg-[#e11d48] text-white shadow-xs'
+                  ? 'bg-[#f9690e] text-white shadow-xs'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
@@ -447,7 +447,7 @@ export default function PaymentsForm({
             type="checkbox"
             checked={activeBank.enabledInEmail}
             onChange={(e) => updateBankProp('enabledInEmail', e.target.checked)}
-            className="h-4 w-4 rounded border-gray-300 accent-[#e11d48]"
+            className="h-4 w-4 rounded border-gray-300 accent-[#f9690e]"
           />
           <span>
             Afficher ce bloc d&apos;informations dans l&apos;e-mail de confirmation et la page de commande réussie ({activeLang.toUpperCase()})
@@ -464,7 +464,7 @@ export default function PaymentsForm({
               rows={2}
               value={activeBank.checkoutMessage}
               onChange={(e) => updateBankProp('checkoutMessage', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-sm focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-sm focus:border-[#f9690e] outline-none"
             />
           </div>
 
@@ -476,7 +476,7 @@ export default function PaymentsForm({
               type="text"
               value={activeBank.title}
               onChange={(e) => updateBankProp('title', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-sm focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-sm focus:border-[#f9690e] outline-none"
             />
           </div>
 
@@ -488,7 +488,7 @@ export default function PaymentsForm({
               rows={2}
               value={activeBank.introText}
               onChange={(e) => updateBankProp('introText', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-sm focus:border-[#e11d48] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-sm focus:border-[#f9690e] outline-none"
             />
             <p className="text-[11px] text-gray-500 mt-1">
               Variables disponibles : <code className="font-mono bg-gray-200/70 px-1 rounded">{'{orderId}'}</code> (numéro de commande) et <code className="font-mono bg-gray-200/70 px-1 rounded">{'{email}'}</code> (adresse e-mail de contact).
@@ -510,7 +510,7 @@ export default function PaymentsForm({
             <button
               type="button"
               onClick={addFieldRow}
-              className="px-3 py-1.5 bg-[#e11d48] hover:bg-[#be123c] text-white text-xs font-semibold rounded-md transition-colors whitespace-nowrap"
+              className="px-3 py-1.5 bg-[#f9690e] hover:bg-[#ea580c] text-white text-xs font-semibold rounded-md transition-colors whitespace-nowrap"
             >
               + Ajouter une ligne
             </button>
@@ -534,7 +534,7 @@ export default function PaymentsForm({
                       updateFieldRow(idx, { label: e.target.value })
                     }
                     placeholder="Libellé (ex. IBAN)"
-                    className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm bg-white focus:border-[#e11d48] outline-none"
+                    className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm bg-white focus:border-[#f9690e] outline-none"
                   />
                   <input
                     type="text"
@@ -543,7 +543,7 @@ export default function PaymentsForm({
                       updateFieldRow(idx, { value: e.target.value })
                     }
                     placeholder="Valeur (ex. CH93 0076 2011 ...)"
-                    className={`w-full px-3 py-1.5 border border-gray-300 rounded text-sm bg-white focus:border-[#e11d48] outline-none ${
+                    className={`w-full px-3 py-1.5 border border-gray-300 rounded text-sm bg-white focus:border-[#f9690e] outline-none ${
                       field.monospace ? 'font-mono' : ''
                     }`}
                   />
@@ -558,7 +558,7 @@ export default function PaymentsForm({
                         onChange={(e) =>
                           updateFieldRow(idx, { monospace: e.target.checked })
                         }
-                        className="accent-[#e11d48]"
+                        className="accent-[#f9690e]"
                       />
                       <span>Mono</span>
                     </label>
@@ -604,7 +604,7 @@ export default function PaymentsForm({
             rows={2}
             value={activeBank.footerNote}
             onChange={(e) => updateBankProp('footerNote', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-sm focus:border-[#e11d48] outline-none"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-sm focus:border-[#f9690e] outline-none"
           />
         </div>
 
@@ -614,7 +614,7 @@ export default function PaymentsForm({
             <span className="text-xs font-bold uppercase tracking-wider text-gray-700">
               Aperçu en direct (E-mail client — {activeLang.toUpperCase()})
             </span>
-            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-[#be123c] border border-rose-200">
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-[#ea580c] border border-rose-200">
               Live Preview
             </span>
           </div>
@@ -624,9 +624,9 @@ export default function PaymentsForm({
               Bloc masqué pour la version {activeLang.toUpperCase()}.
             </div>
           ) : (
-            <div className="bg-[#fff1f2] border border-[#fecdd3] rounded-lg p-5 text-left">
+            <div className="bg-[#fff7ed] border border-[#fecdd3] rounded-lg p-5 text-left">
               {activeBank.title && (
-                <h4 className="text-[15px] font-bold text-[#be123c] mb-2.5">
+                <h4 className="text-[15px] font-bold text-[#ea580c] mb-2.5">
                   💳 {activeBank.title}
                 </h4>
               )}
@@ -667,7 +667,7 @@ export default function PaymentsForm({
                 </div>
               )}
               {activeBank.footerNote && (
-                <p className="text-xs text-[#9f1239] leading-relaxed whitespace-pre-line">
+                <p className="text-xs text-[#c2410c] leading-relaxed whitespace-pre-line">
                   {formatBankTransferPlainText(activeBank.footerNote, {
                     orderId: 'AEE2E4',
                     email: supportEmail,
@@ -683,7 +683,7 @@ export default function PaymentsForm({
         <button
           type="submit"
           disabled={isLoading}
-          className="px-6 py-2.5 bg-[#e11d48] hover:bg-[#be123c] text-white rounded-md disabled:bg-gray-400 text-sm font-semibold transition-colors cursor-pointer"
+          className="px-6 py-2.5 bg-[#f9690e] hover:bg-[#ea580c] text-white rounded-md disabled:bg-gray-400 text-sm font-semibold transition-colors cursor-pointer"
         >
           {isLoading
             ? tSettings('saving')

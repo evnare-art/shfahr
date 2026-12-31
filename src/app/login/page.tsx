@@ -157,7 +157,7 @@ function LoginPageContent() {
                 <input
                   id="remember_me"
                   type="checkbox"
-                  className="h-4 w-4 accent-[#e11d48] border-gray-300 rounded focus:ring-[#e11d48]"
+                  className="h-4 w-4 accent-[#f9690e] border-gray-300 rounded focus:ring-[#f9690e]"
                 />
                 <label htmlFor="remember_me" className="ml-2 block text-sm text-gray-700">
                   {t('remember_me')}
@@ -168,7 +168,7 @@ function LoginPageContent() {
                 <button
                   type="submit"
                   disabled={isPendingLogin}
-                  className="w-1/2 min-w-[140px] py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#e11d48] hover:bg-[#be123c] focus:outline-none disabled:opacity-50 transition-colors"
+                  className="w-1/2 min-w-[140px] py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#f9690e] hover:bg-[#ea580c] focus:outline-none disabled:opacity-50 transition-colors"
                 >
                   {isPendingLogin ? t('logging_in') : t('log_in_btn')}
                 </button>
@@ -176,7 +176,7 @@ function LoginPageContent() {
             </form>
 
             <div className="mt-6 flex justify-end">
-              <Link href={localizePath('/contact', locale)} className="text-sm font-medium text-[#e11d48] hover:text-[#be123c]">
+              <Link href={localizePath('/contact', locale)} className="text-sm font-medium text-[#f9690e] hover:text-[#ea580c]">
                 {t('lost_password')}
               </Link>
             </div>
@@ -240,7 +240,7 @@ function LoginPageContent() {
                 <button
                   type="submit"
                   disabled={isPendingRegister}
-                  className="w-1/2 min-w-[140px] py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#e11d48] hover:bg-[#be123c] focus:outline-none disabled:opacity-50 transition-colors"
+                  className="w-1/2 min-w-[140px] py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#f9690e] hover:bg-[#ea580c] focus:outline-none disabled:opacity-50 transition-colors"
                 >
                   {isPendingRegister ? t('registering') : t('register_btn')}
                 </button>

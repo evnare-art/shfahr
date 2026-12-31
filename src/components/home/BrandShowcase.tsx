@@ -23,7 +23,7 @@ export default async function BrandShowcase({ brands = [] }: BrandShowcaseProps)
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between gap-3 mb-6 sm:mb-8">
           <div className="min-w-0">
-            <span className="text-[#e11d48] font-bold text-[11px] sm:text-xs uppercase tracking-[0.14em] block">
+            <span className="text-[#f9690e] font-bold text-[11px] sm:text-xs uppercase tracking-[0.14em] block">
               {t('eyebrow')}
             </span>
             <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-stone-900 tracking-tight leading-tight mt-0.5">
@@ -33,7 +33,7 @@ export default async function BrandShowcase({ brands = [] }: BrandShowcaseProps)
 
           <Link
             href="/shop"
-            className="text-xs sm:text-sm font-bold text-[#e11d48] hover:text-rose-700 flex items-center gap-1 shrink-0 transition-colors group pb-0.5 whitespace-nowrap"
+            className="text-xs sm:text-sm font-bold text-[#f9690e] hover:text-orange-700 flex items-center gap-1 shrink-0 transition-colors group pb-0.5 whitespace-nowrap"
           >
             <span>{t('view_all')}</span>
             <span className="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
@@ -45,9 +45,9 @@ export default async function BrandShowcase({ brands = [] }: BrandShowcaseProps)
             <Link
               key={brand.id}
               href={brand.href}
-              className="group rounded-xl border border-stone-200/90 bg-stone-50/70 hover:bg-white py-4 px-3.5 flex flex-col items-center text-center transition-all duration-200 hover:border-[#e11d48] hover:shadow-lg hover:-translate-y-0.5"
+              className="group rounded-xl border border-stone-200/90 bg-stone-50/70 hover:bg-white py-4 px-3.5 flex flex-col items-center text-center transition-all duration-200 hover:border-[#f9690e] hover:shadow-lg hover:-translate-y-0.5"
             >
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white border border-stone-200/80 flex items-center justify-center p-1.5 mb-2.5 overflow-hidden group-hover:border-rose-200 transition-colors">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white border border-stone-200/80 flex items-center justify-center p-1.5 mb-2.5 overflow-hidden group-hover:border-orange-200 transition-colors">
                 {brand.image ? (
                   <Image
                     src={brand.image}
@@ -59,13 +59,13 @@ export default async function BrandShowcase({ brands = [] }: BrandShowcaseProps)
                     loading="lazy"
                   />
                 ) : (
-                  <span className="text-sm font-black tracking-tight text-stone-700 group-hover:text-[#e11d48]">
+                  <span className="text-sm font-black tracking-tight text-stone-700 group-hover:text-[#f9690e]">
                     {brand.name.slice(0, 2).toUpperCase()}
                   </span>
                 )}
               </div>
 
-              <h3 className="text-xs sm:text-sm font-extrabold text-stone-900 group-hover:text-[#e11d48] transition-colors line-clamp-1">
+              <h3 className="text-xs sm:text-sm font-extrabold text-stone-900 group-hover:text-[#f9690e] transition-colors line-clamp-1">
                 {brand.name}
               </h3>
             </Link>

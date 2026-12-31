@@ -84,22 +84,16 @@ export default function Footer({
           <div className="lg:col-span-1 space-y-4">
             <div className="flex items-center">
               {footerLogoImage && footerLogoImage !== '/logo.png' && footerLogoImage !== '/logo.jpg' ? (
-                <Image src={footerLogoImage} alt="Footer Logo" width={200} height={48} className="max-h-12 w-auto object-contain" />
+                <Image src={footerLogoImage} alt="HAM BIKE" width={200} height={48} className="max-h-12 w-auto object-contain" />
               ) : (
-                <div className="flex items-center gap-2.5">
-                  <div className="relative h-9 w-auto shrink-0 flex items-center justify-center">
-                    <Image
-                      src="/logo-flame.png"
-                      alt="HAM BIKE"
-                      width={51}
-                      height={82}
-                      className="h-8 w-auto object-contain"
-                    />
-                  </div>
-                  <div>
-                    <span className="font-extrabold text-base tracking-tight text-white block leading-tight">HAM</span>
-                    <span className="text-[10px] font-bold tracking-wider text-red-500 uppercase block">BIKE</span>
-                  </div>
+                <div className="inline-flex items-center bg-white rounded-xl px-3 py-1.5 shadow-sm">
+                  <Image
+                    src="/logo-ham-bike.png"
+                    alt="HAM BIKE"
+                    width={180}
+                    height={54}
+                    className="h-10 w-auto object-contain"
+                  />
                 </div>
               )}
             </div>
@@ -111,20 +105,20 @@ export default function Footer({
             <div className="space-y-2.5 text-xs sm:text-sm text-stone-300 pt-2 border-t border-stone-800">
               {footerShowAddress && footerAddress1 && (
                 <div className="flex items-start">
-                  <svg className="w-4 h-4 mr-2.5 mt-0.5 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.243-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                  <svg className="w-4 h-4 mr-2.5 mt-0.5 text-orange-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.243-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                   <p>{footerAddress1}</p>
                 </div>
               )}
               {footerShowEmail && supportEmail && (
                 <div className="flex items-start">
-                  <svg className="w-4 h-4 mr-2.5 mt-0.5 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-                  <a href={`mailto:${supportEmail}`} className="hover:text-red-400 transition truncate">{supportEmail}</a>
+                  <svg className="w-4 h-4 mr-2.5 mt-0.5 text-orange-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                  <a href={`mailto:${supportEmail}`} className="hover:text-orange-400 transition truncate">{supportEmail}</a>
                 </div>
               )}
               {footerShowPhone && supportPhone && (
                 <div className="flex items-start">
-                  <svg className="w-4 h-4 mr-2.5 mt-0.5 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
-                  <a href={`tel:${supportPhone.replace(/\s+/g, '')}`} className="hover:text-red-400 transition">{supportPhone}</a>
+                  <svg className="w-4 h-4 mr-2.5 mt-0.5 text-orange-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                  <a href={`tel:${supportPhone.replace(/\s+/g, '')}`} className="hover:text-orange-400 transition">{supportPhone}</a>
                 </div>
               )}
             </div>
@@ -149,7 +143,7 @@ export default function Footer({
                 <ul className={`space-y-3 text-xs sm:text-sm text-stone-300 ${openSection === `col-${idx}` ? 'block pb-3' : 'hidden md:block'}`}>
                   {col.links.map((link, linkIdx) => (
                     <li key={linkIdx}>
-                      <Link href={localizePath(link.url, locale)} className="hover:text-red-400 transition">
+                      <Link href={localizePath(link.url, locale)} className="hover:text-orange-400 transition">
                         {link.label}
                       </Link>
                     </li>
@@ -174,12 +168,12 @@ export default function Footer({
                 </button>
                 <h3 className="hidden md:block font-bold text-base mb-5" style={{ color: footerHeadingColor }}>{t('info_assistance')}</h3>
                 <ul className={`space-y-3 text-xs sm:text-sm text-stone-300 ${openSection === 'legal' ? 'block pb-3' : 'hidden md:block'}`}>
-                  <li><Link href={localizePath('/order-tracking', locale)} className="hover:text-red-400 transition">{t('track_order')}</Link></li>
-                  <li><Link href={localizePath('/politique-de-retour-et-remboursement', locale)} className="hover:text-red-400 transition">{t('return_policy')}</Link></li>
-                  <li><Link href={localizePath('/politique-dexpedition', locale)} className="hover:text-red-400 transition">{t('shipping_policy')}</Link></li>
-                  <li><Link href={localizePath('/conditions-generales-de-vente-cgv', locale)} className="hover:text-red-400 transition">{t('terms')}</Link></li>
-                  <li><Link href={localizePath('/politique-de-confidentialite', locale)} className="hover:text-red-400 transition">{t('privacy')}</Link></li>
-                  <li><Link href={localizePath(`/${contactSlug}`, locale)} className="hover:text-red-400 transition">{t('contact_us')}</Link></li>
+                  <li><Link href={localizePath('/order-tracking', locale)} className="hover:text-orange-400 transition">{t('track_order')}</Link></li>
+                  <li><Link href={localizePath('/politique-de-retour-et-remboursement', locale)} className="hover:text-orange-400 transition">{t('return_policy')}</Link></li>
+                  <li><Link href={localizePath('/politique-dexpedition', locale)} className="hover:text-orange-400 transition">{t('shipping_policy')}</Link></li>
+                  <li><Link href={localizePath('/conditions-generales-de-vente-cgv', locale)} className="hover:text-orange-400 transition">{t('terms')}</Link></li>
+                  <li><Link href={localizePath('/politique-de-confidentialite', locale)} className="hover:text-orange-400 transition">{t('privacy')}</Link></li>
+                  <li><Link href={localizePath(`/${contactSlug}`, locale)} className="hover:text-orange-400 transition">{t('contact_us')}</Link></li>
                 </ul>
               </div>
 
@@ -198,11 +192,11 @@ export default function Footer({
                 </button>
                 <h3 className="hidden md:block font-bold text-base mb-5" style={{ color: footerHeadingColor }}>{t('my_account')}</h3>
                 <ul className={`space-y-3 text-xs sm:text-sm text-stone-300 ${openSection === 'account' ? 'block pb-3' : 'hidden md:block'}`}>
-                  <li><Link href={localizePath('/account', locale)} className="hover:text-red-400 transition">{t('client_space')}</Link></li>
-                  <li><Link href={localizePath('/cart', locale)} className="hover:text-red-400 transition">{t('view_cart')}</Link></li>
-                  <li><Link href={localizePath('/account/orders', locale)} className="hover:text-red-400 transition">{t('order_history')}</Link></li>
-                  <li><Link href={localizePath('/checkout', locale)} className="hover:text-red-400 transition">{t('checkout')}</Link></li>
-                  <li><Link href={localizePath('/wishlist', locale)} className="hover:text-red-400 transition">{t('wishlist')}</Link></li>
+                  <li><Link href={localizePath('/account', locale)} className="hover:text-orange-400 transition">{t('client_space')}</Link></li>
+                  <li><Link href={localizePath('/cart', locale)} className="hover:text-orange-400 transition">{t('view_cart')}</Link></li>
+                  <li><Link href={localizePath('/account/orders', locale)} className="hover:text-orange-400 transition">{t('order_history')}</Link></li>
+                  <li><Link href={localizePath('/checkout', locale)} className="hover:text-orange-400 transition">{t('checkout')}</Link></li>
+                  <li><Link href={localizePath('/wishlist', locale)} className="hover:text-orange-400 transition">{t('wishlist')}</Link></li>
                 </ul>
               </div>
 
@@ -224,18 +218,18 @@ export default function Footer({
                   {categories && categories.length > 0 ? (
                     categories.slice(0, 7).map((cat) => (
                       <li key={cat.id}>
-                        <Link href={localizePath(`/${cat.slug || cat.id}`, locale)} className="hover:text-red-400 transition">
+                        <Link href={localizePath(`/${cat.slug || cat.id}`, locale)} className="hover:text-orange-400 transition">
                           {cat.name}
                         </Link>
                       </li>
                     ))
                   ) : (
                     <>
-                      <li><Link href={localizePath('/smartphones', locale)} className="hover:text-red-400 transition">Smartphones</Link></li>
-                      <li><Link href={localizePath('/smartwatches-montres-de-sport', locale)} className="hover:text-red-400 transition">{localizeCategoryName('Smartwatches & Montres de sport', 'smartwatches-montres-de-sport', locale)}</Link></li>
-                      <li><Link href={localizePath('/ordinateur-portable', locale)} className="hover:text-red-400 transition">{localizeCategoryName('Ordinateurs Portables', 'ordinateur-portable', locale)}</Link></li>
-                      <li><Link href={localizePath('/macbook', locale)} className="hover:text-red-400 transition">MacBook</Link></li>
-                      <li><Link href={localizePath('/tablette-2', locale)} className="hover:text-red-400 transition">{localizeCategoryName('Tablettes', 'tablette-2', locale)}</Link></li>
+                      <li><Link href={localizePath('/smartphones', locale)} className="hover:text-orange-400 transition">Smartphones</Link></li>
+                      <li><Link href={localizePath('/smartwatches-montres-de-sport', locale)} className="hover:text-orange-400 transition">{localizeCategoryName('Smartwatches & Montres de sport', 'smartwatches-montres-de-sport', locale)}</Link></li>
+                      <li><Link href={localizePath('/ordinateur-portable', locale)} className="hover:text-orange-400 transition">{localizeCategoryName('Ordinateurs Portables', 'ordinateur-portable', locale)}</Link></li>
+                      <li><Link href={localizePath('/macbook', locale)} className="hover:text-orange-400 transition">MacBook</Link></li>
+                      <li><Link href={localizePath('/tablette-2', locale)} className="hover:text-orange-400 transition">{localizeCategoryName('Tablettes', 'tablette-2', locale)}</Link></li>
                     </>
                   )}
                 </ul>

@@ -46,12 +46,12 @@ export default function NewsletterFooterForm({ placeholder }: Props) {
           placeholder={placeholder || t('default_newsletter_placeholder')}
           required
           disabled={isPending}
-          className="flex-grow px-4 py-3 rounded-l-md bg-gray-50 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#e11d48]/40 disabled:opacity-60"
+          className="flex-grow px-4 py-3 rounded-l-md bg-gray-50 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#f9690e]/40 disabled:opacity-60"
         />
         <button
           type="submit"
           disabled={isPending}
-          className="bg-[#e11d48] hover:bg-rose-700 text-white px-4 py-3 rounded-r-md transition-colors flex items-center justify-center disabled:opacity-60 cursor-pointer"
+          className="bg-[#f9690e] hover:bg-orange-700 text-white px-4 py-3 rounded-r-md transition-colors flex items-center justify-center disabled:opacity-60 cursor-pointer"
           aria-label={t('newsletter_submit_aria')}
         >
           {isPending ? (
@@ -67,7 +67,7 @@ export default function NewsletterFooterForm({ placeholder }: Props) {
         </button>
       </form>
       {error && (
-        <p className="mt-2 text-xs text-red-300 font-medium">{error}</p>
+        <p className="mt-2 text-xs text-orange-300 font-medium">{error}</p>
       )}
     </div>
   );
