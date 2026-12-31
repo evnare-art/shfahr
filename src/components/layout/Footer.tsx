@@ -43,7 +43,7 @@ type FooterProps = {
 
 export default function Footer({ 
   supportPhone = '+41 44 000 00 00', 
-  supportEmail = 'info@waeltishop.com',
+  supportEmail = 'info@hambike.com',
   footerBgColor = '#1C1917',
   footerTextColor = '#ffffff',
   footerHeadingColor = '#ffffff',
@@ -51,7 +51,7 @@ export default function Footer({
   footerNewsletterTitle = 'Notre Newsletter',
   footerNewsletterText = 'Inscrivez-vous pour recevoir nos offres exclusives et actualités High-Tech en avant-première.',
   footerNewsletterPlaceholder = 'Votre adresse e-mail...',
-  footerCopyright = '© 2026 WÄLTI SHOP. Tous droits réservés.',
+  footerCopyright = '© 2026 HAM BIKE. Tous droits réservés.',
   footerColumns = [],
   categories = [],
   footerLogoImage = '',
@@ -90,15 +90,15 @@ export default function Footer({
                   <div className="relative h-9 w-auto shrink-0 flex items-center justify-center">
                     <Image
                       src="/logo-flame.png"
-                      alt="WÄLTI SHOP"
+                      alt="HAM BIKE"
                       width={51}
                       height={82}
                       className="h-8 w-auto object-contain"
                     />
                   </div>
                   <div>
-                    <span className="font-extrabold text-base tracking-tight text-white block leading-tight">WÄLTI</span>
-                    <span className="text-[10px] font-bold tracking-wider text-red-500 uppercase block">SHOP</span>
+                    <span className="font-extrabold text-base tracking-tight text-white block leading-tight">HAM</span>
+                    <span className="text-[10px] font-bold tracking-wider text-red-500 uppercase block">BIKE</span>
                   </div>
                 </div>
               )}

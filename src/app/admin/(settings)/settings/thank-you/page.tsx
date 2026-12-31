@@ -2,7 +2,7 @@ import { getSettings } from '@/actions/settings';
 import ThankYouPageForm from '@/components/admin/settings/ThankYouPageForm';
 
 export const metadata = {
-  title: 'Page Thank You | WÄLTI SHOP Admin',
+  title: 'Page Thank You | HAM BIKE Admin',
 };
 
 export default async function ThankYouSettingsPage() {

@@ -9,7 +9,7 @@ import { localizeProduct, localizeCategoryName } from '@/lib/catalogTranslation'
 import { localizePath, buildHreflangLanguages } from '@/lib/i18nRouting';
 import { getCachedSettings, getCachedShopSidebarData, PRODUCT_CARD_SELECT } from '@/lib/cache';
 
-const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "WÄLTI SHOP";
+const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "HAM BIKE";
 
 const isUuid = (str: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(str);
@@ -21,7 +21,7 @@ export async function generateMetadata({
 }) {
   const params = await searchParams;
   const locale = await getLocale();
-  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "WÄLTI SHOP";
+  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "HAM BIKE";
   
   // Extract category
   const categoryParams = params.category;
@@ -60,8 +60,8 @@ export async function generateMetadata({
     title: `${locale === 'de' ? 'Shop' : 'Boutique'} | ${storeName}`,
     description:
       locale === 'de'
-        ? 'Entdecken Sie unser großes Sortiment an Smartphones, Smartwatches, Laptops und Tablets bei WÄLTI SHOP.'
-        : 'Découvrez notre vaste catalogue de smartphones, montres connectées, ordinateurs portables et tablettes sur WÄLTI SHOP.',
+        ? 'Entdecken Sie unser großes Sortiment an Smartphones, Smartwatches, Laptops und Tablets bei HAM BIKE.'
+        : 'Découvrez notre vaste catalogue de smartphones, montres connectées, ordinateurs portables et tablettes sur HAM BIKE.',
     alternates: {
       canonical: localizePath('/shop', locale),
       languages: buildHreflangLanguages('/shop'),

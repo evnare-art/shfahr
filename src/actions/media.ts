@@ -348,7 +348,7 @@ export async function uploadMediaAction(formData: FormData) {
 
     const secureUrl = await new Promise<string>((resolve, reject) => {
       cloudinary.uploader
-        .upload_stream({ folder: 'waeltishop/media' }, (error, result) => {
+        .upload_stream({ folder: 'hambike/media' }, (error, result) => {
           if (error || !result) reject(error);
           else resolve(result.secure_url);
         })
@@ -413,7 +413,7 @@ export async function uploadMultipleMediaAction(formData: FormData) {
 
         const secureUrl = await new Promise<string>((resolve, reject) => {
           cloudinary.uploader
-            .upload_stream({ folder: 'waeltishop/media' }, (error, result) => {
+            .upload_stream({ folder: 'hambike/media' }, (error, result) => {
               if (error || !result) reject(error);
               else resolve(result.secure_url);
             })

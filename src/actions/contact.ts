@@ -79,7 +79,7 @@ export async function submitContactMessage(formData: FormData) {
         ? contactSettings.formRecipient
         : fallbackAdminEmail;
 
-    // Send notification to admin (info@waeltishop.com) & confirmation to customer in FR/DE
+    // Send notification to admin (info@hambike.com) & confirmation to customer in FR/DE
     try {
       await Promise.all([
         sendAdminContactNotificationEmail({
@@ -188,8 +188,7 @@ export async function submitNewsletter(formData: FormData) {
 
     const secret =
       process.env.NEWSLETTER_SECRET ||
-      process.env.NEXTAUTH_SECRET ||
-      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.AUTH_SECRET ||
       process.env.CRON_SECRET ||
       process.env.DATABASE_URL ||
       'fallback-newsletter-key';

@@ -12,7 +12,7 @@ export default async (req: Request) => {
   const baseUrl = (
     Netlify.env.get("URL") ||
     Netlify.env.get("NEXT_PUBLIC_SITE_URL") ||
-    "https://waeltishop.com"
+    "https://hambike.com"
   ).replace(/\/+$/, "");
 
   const endpoint = `${baseUrl}/api/cron/review-requests`;

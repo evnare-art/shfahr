@@ -1,5 +1,5 @@
 import prisma from '@/lib/prisma';
-import { createClient } from '@/utils/supabase/server';
+import { getCurrentUser } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getTranslations, getLocale } from 'next-intl/server';
@@ -8,8 +8,7 @@ import Price from '@/components/Price';
 export const dynamic = 'force-dynamic';
 
 export default async function OrdersPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   
   const t = await getTranslations('AccountOrders');
   const locale = await getLocale();

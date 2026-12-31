@@ -2,7 +2,7 @@ import { getSettings } from '@/actions/settings';
 import SmtpForm from '@/components/admin/settings/SmtpForm';
 
 export const metadata = {
-  title: 'Email server (SMTP) Settings | WÄLTI SHOP Admin',
+  title: 'Email server (SMTP) Settings | HAM BIKE Admin',
 };
 
 export default async function SmtpSettingsPage() {

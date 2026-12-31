@@ -55,7 +55,7 @@ function ProductCardImage({
           />
         </svg>
         <span className="text-[11px] font-bold tracking-wider text-stone-500 uppercase line-clamp-1">
-          {categoryName || 'WÄLTI SHOP'}
+          {categoryName || 'HAM BIKE'}
         </span>
       </div>
     );

@@ -1,9 +1,9 @@
 'use server';
 
-import { createClient } from '@/utils/supabase/server';
 import { revalidatePath } from 'next/cache';
 import prisma from '@/lib/prisma';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { getCurrentUser, hashPassword } from '@/lib/session';
 
 export async function updateAccountDetails(formData: FormData) {
   const ip = await getClientIp();
@@ -19,19 +19,22 @@ export async function updateAccountDetails(formData: FormData) {
   const newPassword = String(formData.get('newPassword') || '');
   const confirmPassword = String(formData.get('confirmPassword') || '');
 
-  const supabase = await createClient();
-  const { data: { user }, error } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
-  if (error || !user) {
+  if (!user) {
     return { error: 'You must be logged in.' };
   }
 
-  const updates: any = {
-    data: {
-      firstName,
-      lastName,
-      displayName,
-    }
+  const updateData: {
+    firstName: string;
+    lastName: string;
+    displayName: string;
+    email?: string;
+    passwordHash?: string;
+  } = {
+    firstName,
+    lastName,
+    displayName,
   };
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -39,7 +42,11 @@ export async function updateAccountDetails(formData: FormData) {
     if (!emailRegex.test(email) || email.length > 254) {
       return { error: 'Adresse e-mail invalide.' };
     }
-    updates.email = email;
+    const existing = await prisma.user.findUnique({ where: { email } });
+    if (existing && existing.id !== user.id) {
+      return { error: 'Cette adresse e-mail est déjà utilisée.' };
+    }
+    updateData.email = email;
   }
 
   if (newPassword || confirmPassword) {
@@ -49,26 +56,17 @@ export async function updateAccountDetails(formData: FormData) {
     if (!newPassword || newPassword.length < 8) {
       return { error: 'Password must be at least 8 characters long.' };
     }
-    updates.password = newPassword;
+    updateData.passwordHash = hashPassword(newPassword);
   }
 
-  const { error: updateError } = await supabase.auth.updateUser(updates);
-
-  if (updateError) {
-    console.warn('[Account] Supabase updateUser error:', updateError.message);
+  try {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: updateData,
+    });
+  } catch (e) {
+    console.error('[Account] Error updating user in Neon:', e);
     return { error: 'Erreur lors de la mise à jour du compte. Veuillez vérifier vos informations.' };
-  }
-
-  // Sync Prisma user if email was changed
-  if (email && email !== user.email) {
-    try {
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { email }
-      });
-    } catch (e) {
-      console.error('[Account] Error syncing email to Prisma:', e);
-    }
   }
 
   revalidatePath('/account/details');

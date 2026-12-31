@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { createClient } from '@/utils/supabase/server';
+import { getCurrentUser } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import LogoutLink from '@/components/auth/LogoutLink';
 import { getTranslations } from 'next-intl/server';
@@ -7,8 +7,7 @@ import { getTranslations } from 'next-intl/server';
 export const dynamic = 'force-dynamic';
 
 export default async function AccountDashboard() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   if (!user) {
     redirect('/login');
@@ -16,8 +15,7 @@ export default async function AccountDashboard() {
 
   const t = await getTranslations('Account');
 
-  // Get username from user metadata if it exists, otherwise use email
-  const username = user.user_metadata?.username || user.email?.split('@')[0] || "Client";
+  const username = user.displayName || user.username || user.email?.split('@')[0] || "Client";
 
   return (
     <div className="bg-white p-5 sm:p-8 rounded-2xl shadow-sm border border-stone-200 h-full space-y-6">

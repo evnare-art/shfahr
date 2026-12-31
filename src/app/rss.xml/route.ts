@@ -5,10 +5,10 @@ import { getCachedSettings } from '@/lib/cache';
 export const revalidate = 3600;
 
 export async function GET() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://waeltishop.com';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hambike.com';
   
   const settingsMap = await getCachedSettings();
-  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "WÄLTI SHOP";
+  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "HAM BIKE";
   const rssBeforeContent = settingsMap.RSS_BEFORE_CONTENT || '';
   const rssAfterContent = settingsMap.RSS_AFTER_CONTENT || 'Der Artikel {post_link} erschien zuerst auf {blog_link}.';
 

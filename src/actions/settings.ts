@@ -3,7 +3,7 @@
 import prisma from '@/lib/prisma';
 import { revalidatePath, updateTag } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
-import { createClient } from '@/utils/supabase/server';
+import { getCurrentUser } from '@/lib/session';
 
 const SENSITIVE_KEYS = new Set([
   'STRIPE_SECRET_KEY',
@@ -21,25 +21,13 @@ const SENSITIVE_KEYS = new Set([
 export async function getSettings() {
   const settings = await prisma.setting.findMany();
   const settingsMap: Record<string, string> = {};
-  
+
   let isAdmin = false;
   try {
-    const { requireAdmin } = await import('@/lib/auth');
-    await requireAdmin();
-    isAdmin = true;
+    const user = await getCurrentUser();
+    isAdmin = user?.role === 'ADMIN';
   } catch {
-    try {
-      const supabase = await createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        const dbUser = await prisma.user.findUnique({ where: { id: user.id } });
-        if (dbUser?.role === 'ADMIN') {
-          isAdmin = true;
-        }
-      }
-    } catch {
-      isAdmin = false;
-    }
+    isAdmin = false;
   }
 
   // Liste des clés secrètes à ne jamais exposer au public
@@ -81,7 +69,7 @@ export async function updateSettingsBatch(settingsMap: Record<string, string>) {
         create: { key, value }
       });
     });
-    
+
     await prisma.$transaction(transactions);
     revalidatePath('/', 'layout');
     updateTag('settings');

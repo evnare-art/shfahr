@@ -784,7 +784,7 @@ export function localizeStorefrontSetting(
 
   if (key === 'FOOTER_DESCRIPTION') {
     if (/satisfaction client est notre priorité|Wälti-Computer|boutique suisse dédiée/i.test(clean)) {
-      return 'Bei WÄLTI SHOP steht Ihre Zufriedenheit an erster Stelle. Wir bieten hochwertige Smartphones, Smartwatches, Laptops und Tablets führender Marken mit schneller Lieferung und erstklassigem Kundenservice.';
+      return 'Bei HAM BIKE steht Ihre Zufriedenheit an erster Stelle. Wir bieten hochwertige Smartphones, Smartwatches, Laptops und Tablets führender Marken mit schneller Lieferung und erstklassigem Kundenservice.';
     }
   }
 

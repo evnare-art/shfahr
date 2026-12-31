@@ -178,7 +178,7 @@ async function uploadMediaFromUrlToCloudinary(
       }, 25000);
 
       cloudinary.uploader.upload_stream(
-        { folder: 'waeltishop/woocommerce-import', resource_type: 'auto' },
+        { folder: 'hambike/woocommerce-import', resource_type: 'auto' },
         (error, result) => {
           clearTimeout(timer);
           if (error || !result) {
@@ -320,7 +320,7 @@ async function migrateHtmlImagesToCloudinary(
 function extractRankMathSEO(
   metaData: any[],
   item: { name?: string; title?: string; description?: string; short_description?: string; price?: string | number },
-  storeName: string = 'WÄLTI SHOP'
+  storeName: string = 'HAM BIKE'
 ) {
   if (!Array.isArray(metaData)) {
     return { metaTitle: null, metaDescription: null, metaKeywords: null, gtin: null };
@@ -1342,7 +1342,7 @@ async function processAndSaveWcOrders(orders: any[]): Promise<number> {
   let totalImported = 0;
 
   for (const wcOrder of orders) {
-    const customerEmail = wcOrder.billing?.email || `customer-${wcOrder.customer_id || wcOrder.id}@waeltishop.com`;
+    const customerEmail = wcOrder.billing?.email || `customer-${wcOrder.customer_id || wcOrder.id}@hambike.com`;
 
     let user = await prisma.user.findUnique({
       where: { email: customerEmail }

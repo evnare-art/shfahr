@@ -1,6 +1,6 @@
 {
   "Frontend": {
-    "welcome": "Willkommen bei WÄLTI SHOP",
+    "welcome": "Willkommen bei HAM BIKE",
     "shop": "Jetzt einkaufen",
     "cart": "Ihr Warenkorb"
   },
@@ -114,7 +114,7 @@
       "slide2_cta": "ANGEBOTE ANSEHEN"
     },
     "trust_bar": {
-      "aria_label": "Vorteile von WÄLTI SHOP",
+      "aria_label": "Vorteile von HAM BIKE",
       "p1_title": "Schnelle Lieferung in der Schweiz",
       "p1_sub": "Sendungsverfolgung & versichert (CH & Europa)",
       "p2_title": "100% Originalprodukte",
@@ -140,7 +140,7 @@
       "badge": "WILLKOMMENSANGEBOT",
       "discount_pill": "-20 CHF",
       "title_prefix": "ZUM ERSTEN MAL BEI",
-      "title_highlight": "WÄLTI SHOP?",
+      "title_highlight": "HAM BIKE?",
       "subtitle_before": "Nutzen Sie den Code",
       "subtitle_after": "für 20 CHF Rabatt auf Ihren ersten Einkauf",
       "cta": "Angebot nutzen",
@@ -418,7 +418,7 @@
     "need_help": "Hilfe bei Ihrer Bestellung?",
     "company_billing": "Firmenrechnung (Optional)",
     "vat_label": "MwSt.- / UID-Nr. (Schweiz oder Int.)",
-    "calculated_shipping": "Berechneter Versand WÄLTI SHOP",
+    "calculated_shipping": "Berechneter Versand HAM BIKE",
     "free_shipping": "KOSTENLOS",
     "empty_cart_highlight": "mindestens einen Artikel in Ihrem Warenkorb",
     "empty_cart_title": "Ihr Warenkorb ist leer",
@@ -427,7 +427,7 @@
     "contact_support": "Kundenservice kontaktieren",
     "companies_badge": "Unternehmen",
     "company_name_label": "Firmenname",
-    "company_name_placeholder": "z. B. Wälti AG"
+    "company_name_placeholder": "z. B. HAM BIKE AG"
   },
   "AccountAddresses": {
     "addresses_intro": "Die folgenden Adressen werden standardmäßig auf der Checkout-Seite verwendet.",
@@ -474,10 +474,10 @@
     "hello": "Hallo <str>{username}</str> (nicht <str>{username}</str>?)",
     "dashboard_desc": "Von Ihrem Konto-Dashboard aus können Sie Ihre <orders_link>letzten Bestellungen</orders_link> einsehen, Ihre <addresses_link>Versand- und Rechnungsadressen</addresses_link> verwalten und <details_link>Ihr Passwort und Ihre Kontodaten bearbeiten</details_link>.",
     "client_space": "Kundenbereich",
-    "my_account_title": "Mein Konto WÄLTI SHOP",
+    "my_account_title": "Mein Konto HAM BIKE",
     "nav_aria": "Konto-Navigation",
     "hello_simple": "Hallo, <str>{username}</str>!",
-    "welcome_subtitle": "Willkommen in Ihrem persönlichen Bereich bei WÄLTI SHOP.",
+    "welcome_subtitle": "Willkommen in Ihrem persönlichen Bereich bei HAM BIKE.",
     "card_orders_title": "Bestellungen",
     "card_orders_desc": "Verlauf und Sendungsverfolgung ansehen",
     "card_addresses_title": "Adressen",
@@ -605,7 +605,7 @@
     "newsletter_placeholder": "Geben Sie Ihre E-Mail-Adresse ein...",
     "call_us": "Rufen Sie uns jetzt an",
     "email": "E-Mail",
-    "copyright": "© 2026 WÄLTI SHOP Alle Rechte vorbehalten.",
+    "copyright": "© 2026 HAM BIKE Alle Rechte vorbehalten.",
     "info_assistance": "Informationen & Support",
     "track_order": "Bestellung verfolgen",
     "return_policy": "Rückgaberichtlinie",
@@ -625,7 +625,7 @@
     "default_newsletter_title": "Unser Newsletter",
     "default_newsletter_text": "Melden Sie sich an, um exklusive Angebote und High-Tech-Neuheiten vorab zu erhalten.",
     "default_newsletter_placeholder": "Ihre E-Mail-Adresse...",
-    "default_copyright": "© 2026 WÄLTI SHOP. Alle Rechte vorbehalten.",
+    "default_copyright": "© 2026 HAM BIKE. Alle Rechte vorbehalten.",
     "newsletter_submit_aria": "Newsletter abonnieren"
   },
   "Messages": {
@@ -765,7 +765,7 @@
     "logging_in": "Einloggen..."
   },
   "AdminLayout": {
-    "title": "WÄLTI SHOP Admin",
+    "title": "HAM BIKE Admin",
     "dashboard": "Dashboard",
     "products": "Produkte",
     "categories": "Kategorien",
@@ -1857,9 +1857,9 @@
   "LegalPages": {
     "home": "Startseite",
     "legal_info": "Rechtliche Informationen",
-    "official_badge_legal": "Offizielle Bedingungen & Transparenz WÄLTI SHOP",
+    "official_badge_legal": "Offizielle Bedingungen & Transparenz HAM BIKE",
     "official_badge_info": "Offizielle Informationen",
-    "hero_subtitle": "WÄLTI SHOP • Steinstrasse 52, 8106 Adlikon b. Regensdorf • Sichere Bestellungen mit Sendungsverfolgung & schneller Lieferung in der Schweiz & Europa.",
+    "hero_subtitle": "HAM BIKE • Steinstrasse 52, 8106 Adlikon b. Regensdorf • Sichere Bestellungen mit Sendungsverfolgung & schneller Lieferung in der Schweiz & Europa.",
     "nav_returns": "Rückgabe & Erstattung",
     "nav_cgv": "Allgemeine Geschäftsbedingungen (AGB)",
     "nav_privacy": "Datenschutz",
@@ -1869,10 +1869,10 @@
     "nav_legal_notice": "Impressum",
     "support_eyebrow": "Kundenservice & Rechnungsstellung",
     "support_title": "Fragen zu Rücksendungen, Garantien oder Rechnungen?",
-    "support_desc": "Unser WÄLTI SHOP Team steht Ihnen jederzeit zur Verfügung, um alle Fragen zu Ihren Bestellungen schnell zu beantworten.",
+    "support_desc": "Unser HAM BIKE Team steht Ihnen jederzeit zur Verfügung, um alle Fragen zu Ihren Bestellungen schnell zu beantworten.",
     "send_email": "E-Mail senden",
     "contact_page": "Kontaktseite",
-    "copyright": "© {year} WÄLTI SHOP. Alle Rechte vorbehalten.",
+    "copyright": "© {year} HAM BIKE. Alle Rechte vorbehalten.",
     "legal_notice_link": "Impressum",
     "page_not_found": "Seite nicht gefunden",
     "category_meta_desc": "Entdecken Sie unsere Auswahl {category} zu besten Preisen mit schneller Lieferung bei {storeName}."

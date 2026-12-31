@@ -2,7 +2,7 @@ import { getSettings } from '@/actions/settings';
 import RegionalForm from '@/components/admin/settings/RegionalForm';
 
 export const metadata = {
-  title: 'Regional and Currency Settings | WÄLTI SHOP Admin',
+  title: 'Regional and Currency Settings | HAM BIKE Admin',
 };
 
 export default async function RegionalSettingsPage() {

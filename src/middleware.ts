@@ -1,5 +1,4 @@
 import { type NextRequest, NextResponse } from 'next/server'
-import { updateSession } from '@/utils/supabase/middleware'
 import { Ratelimit } from '@upstash/ratelimit'
 import { Redis } from '@upstash/redis'
 import {
@@ -27,11 +26,7 @@ if (redisUrl && redisUrl.startsWith('https://') && redisToken) {
   }
 }
 
-function copyCookies(from: NextResponse, to: NextResponse) {
-  from.cookies.getAll().forEach((cookie) => {
-    to.cookies.set(cookie);
-  });
-}
+const SESSION_COOKIE_NAME = 'hb_session';
 
 export async function middleware(request: NextRequest) {
   const isPrefetch = request.headers.get('purpose') === 'prefetch' || request.headers.get('x-middleware-prefetch') === '1';
@@ -80,16 +75,8 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // 2. Update Supabase session
-  const supabaseResponse = await updateSession(request);
-
-  const hasSession = request.cookies
-    .getAll()
-    .some(
-      (c) =>
-        c.name.startsWith('sb-') &&
-        (c.name.endsWith('-auth-token') || c.name.includes('-auth-token.'))
-    );
+  // 2. Check Neon session cookie
+  const hasSession = Boolean(request.cookies.get(SESSION_COOKIE_NAME)?.value);
 
   // Case A: URL has a managed locale prefix (/fr or /de)
   if (urlLocale !== null) {
@@ -97,7 +84,6 @@ export async function middleware(request: NextRequest) {
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = pathnameWithoutLocale;
       const redirectResponse = NextResponse.redirect(redirectUrl);
-      copyCookies(supabaseResponse, redirectResponse);
       return redirectResponse;
     }
 
@@ -109,7 +95,6 @@ export async function middleware(request: NextRequest) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = `/${urlLocale}/login`;
       const redirectResponse = NextResponse.redirect(loginUrl);
-      copyCookies(supabaseResponse, redirectResponse);
       return redirectResponse;
     }
 
@@ -124,7 +109,6 @@ export async function middleware(request: NextRequest) {
     const rewriteResponse = NextResponse.rewrite(rewriteUrl, {
       request: { headers: requestHeaders },
     });
-    copyCookies(supabaseResponse, rewriteResponse);
 
     if (request.cookies.get(LOCALE_COOKIE_NAME)?.value !== urlLocale) {
       rewriteResponse.cookies.set(LOCALE_COOKIE_NAME, urlLocale, {
@@ -149,7 +133,6 @@ export async function middleware(request: NextRequest) {
     const nextResponse = NextResponse.next({
       request: { headers: requestHeaders },
     });
-    copyCookies(supabaseResponse, nextResponse);
     nextResponse.headers.set('x-pathname', rawPathname);
     return nextResponse;
   }
@@ -179,7 +162,6 @@ export async function middleware(request: NextRequest) {
       redirectUrl,
       usePermanentRedirect ? 301 : 307
     );
-    copyCookies(supabaseResponse, redirectResponse);
     return redirectResponse;
   }
 
@@ -188,7 +170,6 @@ export async function middleware(request: NextRequest) {
   const nextResponse = NextResponse.next({
     request: { headers: requestHeaders },
   });
-  copyCookies(supabaseResponse, nextResponse);
   nextResponse.headers.set('x-pathname', rawPathname);
   return nextResponse;
 }

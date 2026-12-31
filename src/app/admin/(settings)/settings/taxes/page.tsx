@@ -2,7 +2,7 @@ import { getSettings } from '@/actions/settings';
 import TaxesForm from '@/components/admin/settings/TaxesForm';
 
 export const metadata = {
-  title: 'Taxes and VAT Settings | WÄLTI SHOP Admin',
+  title: 'Taxes and VAT Settings | HAM BIKE Admin',
 };
 
 export default async function TaxesSettingsPage() {

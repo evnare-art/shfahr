@@ -173,10 +173,10 @@ export async function generateInvoicePDF(
   const labels = LABELS[locale];
 
   let logoBuffer: Buffer | null = null;
-  let storeName = 'WÄLTI SHOP';
-  let companyName = 'WÄLTI SHOP';
+  let storeName = 'HAM BIKE';
+  let companyName = 'HAM BIKE';
   let companyAddress = 'Steinstrasse 52, 8106 Adlikon b. Regensdorf';
-  let companyEmail = 'info@waeltishop.com';
+  let companyEmail = 'info@hambike.com';
   let vatRate = 8.1;
   let baseCurrencyOptions: CurrencyOptions = defaultCurrencyOptions;
   let baseCurrency = 'CHF';
@@ -262,7 +262,7 @@ export async function generateInvoicePDF(
     // Fallback to defaults
   }
 
-  // Local high-res WÄLTI SHOP PNG fallback
+  // Local high-res HAM BIKE PNG fallback
   if (!logoBuffer) {
     const localLogoPath = path.join(process.cwd(), 'public', 'logo.png');
     try {
@@ -422,7 +422,7 @@ function generateHeader(
     .fontSize(8.5)
     .fillColor('#64748b')
     .text(pdfSafeText(companyAddress), 200, headerTop + 38, { align: 'right' })
-    .text(`${labels.emailLabel} ${companyEmail} | waeltishop.com`, 200, headerTop + 50, {
+    .text(`${labels.emailLabel} ${companyEmail} | hambike.com`, 200, headerTop + 50, {
       align: 'right',
     })
     .moveDown();

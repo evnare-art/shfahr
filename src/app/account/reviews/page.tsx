@@ -1,5 +1,5 @@
 import prisma from '@/lib/prisma';
-import { createClient } from '@/utils/supabase/server';
+import { getCurrentUser } from '@/lib/session';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getTranslations, getLocale } from 'next-intl/server';
@@ -8,8 +8,7 @@ import { localizePath } from '@/lib/i18nRouting';
 export const dynamic = 'force-dynamic';
 
 export default async function AccountReviewsPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   
   if (!user) {
     redirect('/login');

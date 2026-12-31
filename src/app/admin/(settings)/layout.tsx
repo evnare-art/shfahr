@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import prisma from '@/lib/prisma';
-import { createClient } from '@/utils/supabase/server';
+import { getCurrentUser } from '@/lib/session';
 import SettingsSidebar from '@/components/admin/SettingsSidebar';
 
 export const dynamic = 'force-dynamic';
@@ -12,17 +12,10 @@ export default async function SettingsLayout({ children }: { children: React.Rea
     redirect('/admin/setup');
   }
 
-  // 2. Check current session
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  
-  if (!user) {
-    redirect('/admin/login');
-  }
+  // 2. Check current session & role
+  const user = await getCurrentUser();
 
-  // 3. Verify user role
-  const dbUser = await prisma.user.findUnique({ where: { id: user.id } });
-  if (!dbUser || dbUser.role !== 'ADMIN') {
+  if (!user || user.role !== 'ADMIN') {
     redirect('/admin/login');
   }
 

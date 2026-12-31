@@ -108,7 +108,7 @@ export default async function CheckoutSuccessPage({
   const supportEmail =
     settings.CONTACT_EMAIL_DISPLAY ||
     settings.FOOTER_SUPPORT_EMAIL ||
-    'info@waeltishop.com';
+    'info@hambike.com';
   const bankConfig = parseBankTransferConfig(settings, locale);
   const visibleBankFields = bankConfig.fields.filter(
     (f) => f.label.trim() && f.value.trim()

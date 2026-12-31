@@ -97,7 +97,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
   const nextPost = rawNextPost ? localizeArticle(rawNextPost, locale) : null;
 
   const baseUrl = SITE_URL;
-  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || 'WÄLTI SHOP';
+  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || 'HAM BIKE';
 
   const cleanArticleTitle = decodeHtmlEntities(article.title);
   const articleSchema = {

@@ -88,7 +88,7 @@ async function createChatMessage(sessionId: string, sender: ChatSender, content:
   // Create notification
   const { createNotification } = await import('@/lib/notifications');
   if (sender === ChatSender.CUSTOMER) {
-    // Notify Admin via Email (info@waeltishop.com)
+    // Notify Admin via Email (info@hambike.com)
     try {
       const storeUrl = SITE_URL;
       const {

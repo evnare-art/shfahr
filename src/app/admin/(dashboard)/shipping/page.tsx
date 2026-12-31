@@ -3,7 +3,7 @@ import ShippingManager from './ShippingManager';
 import { getTranslations } from 'next-intl/server';
 
 export const metadata = {
-  title: 'Shipping Settings | WÄLTI SHOP Admin',
+  title: 'Shipping Settings | HAM BIKE Admin',
 };
 
 export default async function ShippingPage() {

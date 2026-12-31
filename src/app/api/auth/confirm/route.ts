@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import prisma from '@/lib/prisma';
-import { createAdminClient } from '@/utils/supabase/admin';
 import { normalizeLocale, type AppLocale } from '@/lib/i18nRouting';
 import { SITE_URL } from '@/lib/site';
 import {
@@ -43,8 +42,8 @@ export async function GET(request: Request) {
 
     const secret =
       process.env.AUTH_CONFIRM_SECRET ||
+      process.env.AUTH_SECRET ||
       process.env.NEWSLETTER_SECRET ||
-      process.env.SUPABASE_SERVICE_ROLE_KEY ||
       process.env.DATABASE_URL ||
       'fallback-auth-key';
     const payload = `${userId}|${email}|${expiryStr}|${locale}`;
@@ -63,71 +62,38 @@ export async function GET(request: Request) {
       return NextResponse.redirect(`${SITE_URL}/${locale}/login?confirm_error=invalid`);
     }
 
-    const supabaseAdmin = createAdminClient();
-    if (!supabaseAdmin) {
-      return NextResponse.redirect(`${SITE_URL}/${locale}/login?confirm_error=invalid`);
-    }
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
 
-    const { data: userRes, error: fetchErr } =
-      await supabaseAdmin.auth.admin.getUserById(userId);
-
-    if (fetchErr || !userRes?.user) {
-      return NextResponse.redirect(`${SITE_URL}/${locale}/login?confirm_error=invalid`);
-    }
-
-    const authUser = userRes.user;
-    if ((authUser.email || '').toLowerCase() !== email.toLowerCase()) {
+    if (!user || user.email.toLowerCase() !== email.toLowerCase()) {
       return NextResponse.redirect(`${SITE_URL}/${locale}/login?confirm_error=invalid`);
     }
 
     // Idempotent check: already confirmed -> do not re-send emails
-    if (authUser.email_confirmed_at) {
+    if (user.emailConfirmed || user.emailConfirmedAt) {
       return NextResponse.redirect(
         `${SITE_URL}/${locale}/login?already_confirmed=1`
       );
     }
 
-    const { error: confirmErr } =
-      await supabaseAdmin.auth.admin.updateUserById(userId, {
-        email_confirm: true,
-      });
-
-    if (confirmErr) {
-      console.error('[Auth Confirm] Failed to confirm user:', confirmErr.message);
-      return NextResponse.redirect(`${SITE_URL}/${locale}/login?confirm_error=invalid`);
-    }
-
-    // Ensure customer record exists in Prisma
-    try {
-      const existingPrisma = await prisma.user.findUnique({
-        where: { email: (authUser.email || email).toLowerCase() },
-      });
-      if (!existingPrisma) {
-        await prisma.user.create({
-          data: {
-            id: authUser.id,
-            email: (authUser.email || email).toLowerCase(),
-            role: 'CUSTOMER',
-          },
-        });
-      }
-    } catch (dbErr) {
-      console.error('[Auth Confirm] Prisma sync error:', dbErr);
-    }
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        emailConfirmed: true,
+        emailConfirmedAt: new Date(),
+      },
+    });
 
     const username =
-      String(authUser.user_metadata?.username || '').trim() ||
+      String(user.username || user.displayName || '').trim() ||
       (locale === 'de' ? 'Kundin / Kunde' : 'Client(e)');
     const adminEmail = await getAdminNotificationEmail();
 
     await Promise.all([
-      sendAccountWelcomeEmail(
-        authUser.email || email,
-        username,
-        locale
-      ).catch(console.error),
+      sendAccountWelcomeEmail(user.email, username, locale).catch(console.error),
       sendAdminNewAccountNotificationEmail({
-        email: authUser.email || email,
+        email: user.email,
         username,
         locale,
         adminEmail,

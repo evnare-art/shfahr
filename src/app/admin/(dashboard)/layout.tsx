@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import prisma from '@/lib/prisma';
-import { createClient } from '@/utils/supabase/server';
+import { destroySession, getCurrentUser } from '@/lib/session';
 import NotificationBell from '@/components/layout/NotificationBell';
 import AdminSidebarNav from '@/components/admin/AdminSidebarNav';
 import { getTranslations } from 'next-intl/server';
@@ -16,18 +16,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect('/admin/setup');
   }
 
-  // 2. Check current session
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  
-  if (!user) {
-    redirect('/admin/login');
-  }
+  // 2. Check current session & role
+  const user = await getCurrentUser();
 
-  // 3. Verify user role
-  const dbUser = await prisma.user.findUnique({ where: { id: user.id } });
-  if (!dbUser || dbUser.role !== 'ADMIN') {
-    // Optionally sign out the non-admin user
+  if (!user || user.role !== 'ADMIN') {
     redirect('/admin/login');
   }
 
@@ -73,8 +65,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <span className="text-sm text-gray-500 font-medium">{user.email}</span>
               <form action={async () => {
               'use server';
-              const sb = await createClient();
-              await sb.auth.signOut({ scope: 'global' });
+              await destroySession(true);
               redirect('/');
             }}>
               <button type="submit" className="text-sm bg-red-50 text-red-600 px-3 py-1.5 rounded-md hover:bg-red-100 transition-colors font-medium">

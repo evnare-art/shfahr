@@ -48,8 +48,7 @@ export async function GET(request: Request) {
 
     const secret =
       process.env.NEWSLETTER_SECRET ||
-      process.env.NEXTAUTH_SECRET ||
-      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.AUTH_SECRET ||
       process.env.CRON_SECRET ||
       process.env.DATABASE_URL ||
       'fallback-newsletter-key';
@@ -118,7 +117,7 @@ export async function GET(request: Request) {
 
     const adminEmail = await getAdminNotificationEmail();
 
-    // 1. Notify admin (info@waeltishop.com) & 2. Send localized welcome email to client
+    // 1. Notify admin (info@hambike.com) & 2. Send localized welcome email to client
     await Promise.all([
       sendAdminNewsletterNotificationEmail({
         email: normalizedEmail,

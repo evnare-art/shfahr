@@ -41,7 +41,7 @@ const greatVibes = Great_Vibes({
   subsets: ["latin"],
 });
 
-const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "WÄLTI SHOP";
+const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "HAM BIKE";
 
 export async function generateMetadata(): Promise<Metadata> {
   let rawPathname = '/';
@@ -243,7 +243,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     name: localizeCategoryName(cat.name, cat.slug, locale),
   }));
 
-  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "WÄLTI SHOP";
+  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "HAM BIKE";
 
   const rawFooterCopyright = (settingsMap.FOOTER_COPYRIGHT || '').replace(
     /Todos os direitos reservados\.?/gi,
@@ -283,7 +283,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     announcement: cleanAnnouncement,
     logoImage: settingsMap.HEADER_LOGO_IMAGE && settingsMap.HEADER_LOGO_IMAGE !== '/logo.png' ? settingsMap.HEADER_LOGO_IMAGE : '',
     supportPhone: settingsMap.FOOTER_SUPPORT_PHONE ?? settingsMap.HEADER_SUPPORT_PHONE ?? '+41 44 000 00 00',
-    supportEmail: settingsMap.FOOTER_SUPPORT_EMAIL ?? settingsMap.HEADER_SUPPORT_EMAIL ?? 'info@waeltishop.com',
+    supportEmail: settingsMap.FOOTER_SUPPORT_EMAIL ?? settingsMap.HEADER_SUPPORT_EMAIL ?? 'info@hambike.com',
     menuLinks: menuLinks,
     topBarLinks: topBarLinks,
     loginText: settingsMap.LOGIN_TEXT,
@@ -331,7 +331,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     showNew: newProductsCount > 0,
     showHot: hotProductsCount >= 3,
     showSale: saleProductsCount > 0,
-    mobileAboutTitle: settingsMap.MOBILE_ABOUT_TITLE || 'WÄLTI SHOP',
+    mobileAboutTitle: settingsMap.MOBILE_ABOUT_TITLE || 'HAM BIKE',
     mobileAboutDesc: cleanMobileAboutDesc,
     mobileMenuLinks: (() => {
       try {
@@ -418,7 +418,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               "image": settingsMap.HEADER_LOGO_IMAGE || '/logo.jpg',
               "url": SITE_URL,
               "telephone": settingsMap.FOOTER_SUPPORT_PHONE ?? settingsMap.HEADER_SUPPORT_PHONE,
-              "email": settingsMap.FOOTER_SUPPORT_EMAIL ?? settingsMap.HEADER_SUPPORT_EMAIL ?? "info@waeltishop.com",
+              "email": settingsMap.FOOTER_SUPPORT_EMAIL ?? settingsMap.HEADER_SUPPORT_EMAIL ?? "info@hambike.com",
               "address": {
                 "@type": "PostalAddress",
                 "streetAddress": settingsMap.FOOTER_ADDRESS_1 || "Steinstrasse 52",
@@ -440,7 +440,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 {children}
                 <DeferredWidgets 
                   chatEnabled={settingsMap.CHAT_ENABLED !== 'false'} 
-                  chatStoreName={settingsMap.CHAT_STORE_NAME || settingsMap.STORE_NAME || 'WÄLTI SHOP'} 
+                  chatStoreName={settingsMap.CHAT_STORE_NAME || settingsMap.STORE_NAME || 'HAM BIKE'} 
                   chatStoreIcon={settingsMap.CHAT_STORE_ICON || settingsMap.HEADER_LOGO_IMAGE || settingsMap.FAVICON_IMAGE || '/logo.png'} 
                 />
               </StoreLayout>

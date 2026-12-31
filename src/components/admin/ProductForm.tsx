@@ -629,7 +629,7 @@ export default function ProductForm({ initialData }: { initialData?: any }) {
                   type="text"
                   value={metaTitle}
                   onChange={(e) => setMetaTitle(e.target.value)}
-                  placeholder="ex: iPhone 16 Pro – Smartphone Suisse | WÄLTI SHOP"
+                  placeholder="ex: iPhone 16 Pro – Smartphone Suisse | HAM BIKE"
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-orange-500 focus:border-orange-500 text-sm"
                 />
               </div>
@@ -643,7 +643,7 @@ export default function ProductForm({ initialData }: { initialData?: any }) {
                 <textarea
                   value={metaDescription}
                   onChange={(e) => setMetaDescription(e.target.value)}
-                  placeholder="ex: Commandez iPhone 16 Pro dès CHF 1'099.00 sur WÄLTI SHOP..."
+                  placeholder="ex: Commandez iPhone 16 Pro dès CHF 1'099.00 sur HAM BIKE..."
                   rows={3}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-orange-500 focus:border-orange-500 text-sm"
                 ></textarea>
@@ -666,7 +666,7 @@ export default function ProductForm({ initialData }: { initialData?: any }) {
                   type="text"
                   value={metaTitleDe}
                   onChange={(e) => setMetaTitleDe(e.target.value)}
-                  placeholder="z. B. iPhone 16 Pro – Smartphone kaufen | WÄLTI SHOP"
+                  placeholder="z. B. iPhone 16 Pro – Smartphone kaufen | HAM BIKE"
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-orange-500 focus:border-orange-500 text-sm"
                 />
               </div>
@@ -680,7 +680,7 @@ export default function ProductForm({ initialData }: { initialData?: any }) {
                 <textarea
                   value={metaDescriptionDe}
                   onChange={(e) => setMetaDescriptionDe(e.target.value)}
-                  placeholder="z. B. iPhone 16 Pro ab CHF 1'099.00 bei WÄLTI SHOP kaufen..."
+                  placeholder="z. B. iPhone 16 Pro ab CHF 1'099.00 bei HAM BIKE kaufen..."
                   rows={3}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-orange-500 focus:border-orange-500 text-sm"
                 ></textarea>

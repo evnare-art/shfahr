@@ -12,12 +12,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title:
       locale === 'de'
-        ? 'Vielen Dank für Ihre Anmeldung | WÄLTI SHOP'
-        : 'Merci pour votre inscription | WÄLTI SHOP',
+        ? 'Vielen Dank für Ihre Anmeldung | HAM BIKE'
+        : 'Merci pour votre inscription | HAM BIKE',
     description:
       locale === 'de'
-        ? 'Vielen Dank für Ihre Newsletter-Anmeldung bei WÄLTI SHOP. Entdecken Sie Ihren persönlichen Willkommensrabatt.'
-        : 'Merci pour votre inscription à la newsletter WÄLTI SHOP. Découvrez votre code de bienvenue exclusif.',
+        ? 'Vielen Dank für Ihre Newsletter-Anmeldung bei HAM BIKE. Entdecken Sie Ihren persönlichen Willkommensrabatt.'
+        : 'Merci pour votre inscription à la newsletter HAM BIKE. Découvrez votre code de bienvenue exclusif.',
     robots: {
       index: false,
       follow: true,

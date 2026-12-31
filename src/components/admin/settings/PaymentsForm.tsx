@@ -60,7 +60,7 @@ export default function PaymentsForm({
   const supportEmail =
     initialSettings.CONTACT_EMAIL_DISPLAY ||
     initialSettings.FOOTER_SUPPORT_EMAIL ||
-    'info@waeltishop.com';
+    'info@hambike.com';
 
   const updateBankProp = <K extends keyof BankTransferConfig>(
     key: K,

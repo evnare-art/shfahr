@@ -1,6 +1,6 @@
 {
   "Frontend": {
-    "welcome": "Bienvenido a WÄLTI SHOP",
+    "welcome": "Bienvenido a HAM BIKE",
     "shop": "Comprar ahora",
     "cart": "Tu carrito"
   },
@@ -434,7 +434,7 @@
     "newsletter_placeholder": "Introduce tu correo...",
     "call_us": "Llámanos ahora",
     "email": "Correo",
-    "copyright": "© 2026 WÄLTI SHOP Todos los derechos reservados."
+    "copyright": "© 2026 HAM BIKE Todos los derechos reservados."
   },
   "Messages": {
     "success": "Acción exitosa",
@@ -573,7 +573,7 @@
     "logging_in": "Iniciando sesión..."
   },
   "AdminLayout": {
-    "title": "WÄLTI SHOP Admin",
+    "title": "HAM BIKE Admin",
     "dashboard": "Panel de control",
     "products": "Productos",
     "categories": "Categorías",

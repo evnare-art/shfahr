@@ -24,7 +24,7 @@ import {
 } from '@/lib/bankTransferConfig';
 import { SITE_URL } from '@/lib/site';
 
-export const DEFAULT_ADMIN_EMAIL = 'info@waeltishop.com';
+export const DEFAULT_ADMIN_EMAIL = 'info@hambike.com';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -115,7 +115,7 @@ function formatPaymentMethod(method: string, locale: AppLocale): string {
 }
 
 function renderLogoHtml(logo: string, storeName: string, compact = false): string {
-  const safeUrl = logo && /^https?:\/\//i.test(logo) ? escapeHtml(logo) : 'https://waeltishop.com/logo.png';
+  const safeUrl = logo && /^https?:\/\//i.test(logo) ? escapeHtml(logo) : 'https://hambike.com/logo.png';
   const height = compact ? 40 : 48;
   return `<div style="text-align: left; margin-bottom: ${compact ? 20 : 25}px;"><img src="${safeUrl}" alt="${escapeHtml(storeName)}" style="max-height: ${height}px; width: auto; object-fit: contain;" /></div>`;
 }
@@ -219,7 +219,7 @@ async function getStoreMailContext() {
     settings.STORE_NAME ||
     settings.NEXT_PUBLIC_STORE_NAME ||
     process.env.NEXT_PUBLIC_STORE_NAME ||
-    'WÄLTI SHOP';
+    'HAM BIKE';
   const storeEmail =
     settings.CONTACT_EMAIL_DISPLAY ||
     settings.FOOTER_SUPPORT_EMAIL ||
@@ -228,7 +228,7 @@ async function getStoreMailContext() {
     settings.CONTACT_ADDRESS ||
     settings.FOOTER_ADDRESS_1 ||
     'Steinstrasse 52, 8106 Adlikon b. Regensdorf';
-  const logo = settings.HEADER_LOGO_IMAGE || settings.STYLE2_LOGO || 'https://waeltishop.com/logo.png';
+  const logo = settings.HEADER_LOGO_IMAGE || settings.STYLE2_LOGO || 'https://hambike.com/logo.png';
   const baseCurrency = normalizeCurrency(settings.currency || 'CHF');
   const defaultRate = resolveChfToEurRate(settings.CHF_TO_EUR_RATE);
   const currencyOptions: CurrencyOptions = {
@@ -440,10 +440,10 @@ export async function sendClientOrderConfirmation(
   try {
     const ctx = await getStoreMailContext().catch(() => ({
       settings: {} as Record<string, string>,
-      storeName: 'WÄLTI SHOP',
+      storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://waeltishop.com/logo.png',
+      logo: 'https://hambike.com/logo.png',
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -656,7 +656,7 @@ export async function sendClientOrderConfirmation(
         <div style="border-top: 1px solid #e2e8f0; padding-top: 20px; text-align: center; font-size: 11px; color: #94a3b8; line-height: 1.5;">
           <strong style="color: #64748b;">${escapeHtml(ctx.storeName)}</strong><br/>
           ${escapeHtml(ctx.storeAddress)}<br/>
-          E-mail : ${escapeHtml(ctx.storeEmail)} | <a href="https://waeltishop.com/${locale}" style="color: #94a3b8; text-decoration: none;">waeltishop.com</a>
+          E-mail : ${escapeHtml(ctx.storeEmail)} | <a href="https://hambike.com/${locale}" style="color: #94a3b8; text-decoration: none;">hambike.com</a>
         </div>
       </div>
     `;
@@ -685,7 +685,7 @@ export async function sendClientOrderConfirmation(
   }
 }
 
-// 2. Admin New Order Notification (always in French to info@waeltishop.com)
+// 2. Admin New Order Notification (always in French to info@hambike.com)
 export async function sendAdminOrderNotification(
   order: any,
   adminEmail: string,
@@ -694,10 +694,10 @@ export async function sendAdminOrderNotification(
   try {
     const ctx = await getStoreMailContext().catch(() => ({
       settings: {} as Record<string, string>,
-      storeName: 'WÄLTI SHOP',
+      storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://waeltishop.com/logo.png',
+      logo: 'https://hambike.com/logo.png',
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -838,10 +838,10 @@ export async function sendOrderStatusUpdate(
   try {
     const ctx = await getStoreMailContext().catch(() => ({
       settings: {} as Record<string, string>,
-      storeName: 'WÄLTI SHOP',
+      storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://waeltishop.com/logo.png',
+      logo: 'https://hambike.com/logo.png',
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1057,10 +1057,10 @@ export async function sendAbandonedCartRecoveryEmail(
   try {
     const ctx = await getStoreMailContext().catch(() => ({
       settings: {} as Record<string, string>,
-      storeName: 'WÄLTI SHOP',
+      storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://waeltishop.com/logo.png',
+      logo: 'https://hambike.com/logo.png',
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1215,10 +1215,10 @@ export async function sendReviewRequestEmail(
   try {
     const ctx = await getStoreMailContext().catch(() => ({
       settings: {} as Record<string, string>,
-      storeName: 'WÄLTI SHOP',
+      storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://waeltishop.com/logo.png',
+      logo: 'https://hambike.com/logo.png',
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1320,7 +1320,7 @@ export async function sendReviewRequestEmail(
   }
 }
 
-// 6. Admin Low Stock Alert (French -> info@waeltishop.com)
+// 6. Admin Low Stock Alert (French -> info@hambike.com)
 export async function sendLowStockAlertEmail(
   productTitle: string,
   variationName: string | null,
@@ -1333,10 +1333,10 @@ export async function sendLowStockAlertEmail(
   try {
     const ctx = await getStoreMailContext().catch(() => ({
       settings: {} as Record<string, string>,
-      storeName: 'WÄLTI SHOP',
+      storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://waeltishop.com/logo.png',
+      logo: 'https://hambike.com/logo.png',
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1387,7 +1387,7 @@ export async function sendLowStockAlertEmail(
   }
 }
 
-// 7. Admin New Chat Message Notification (French -> info@waeltishop.com)
+// 7. Admin New Chat Message Notification (French -> info@hambike.com)
 export async function sendAdminNewChatMessageEmail(
   guestName: string,
   guestEmail: string | null,
@@ -1398,10 +1398,10 @@ export async function sendAdminNewChatMessageEmail(
   try {
     const ctx = await getStoreMailContext().catch(() => ({
       settings: {} as Record<string, string>,
-      storeName: 'WÄLTI SHOP',
+      storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://waeltishop.com/logo.png',
+      logo: 'https://hambike.com/logo.png',
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1477,10 +1477,10 @@ export async function sendNewsletterDoubleOptInEmail(
     const locale = normalizeLocale(localeInput);
     const ctx = await getStoreMailContext().catch(() => ({
       settings: {} as Record<string, string>,
-      storeName: 'WÄLTI SHOP',
+      storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://waeltishop.com/logo.png',
+      logo: 'https://hambike.com/logo.png',
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1538,10 +1538,10 @@ export async function sendNewsletterWelcomeEmail(
     const locale = normalizeLocale(localeInput);
     const ctx = await getStoreMailContext().catch(() => ({
       settings: {} as Record<string, string>,
-      storeName: 'WÄLTI SHOP',
+      storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://waeltishop.com/logo.png',
+      logo: 'https://hambike.com/logo.png',
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1558,7 +1558,7 @@ export async function sendNewsletterWelcomeEmail(
       locale === 'de'
         ? {
             heading: `🎁 Willkommen! Sichern Sie sich ${discountLabel}`,
-            p1: 'wir freuen uns sehr, Sie in unserer WÄLTI SHOP Community begrüssen zu dürfen!',
+            p1: 'wir freuen uns sehr, Sie in unserer HAM BIKE Community begrüssen zu dürfen!',
             p2: `Als Dankeschön erhalten Sie <strong>${discountLabel}</strong> auf Ihre nächste Bestellung von Smartphones, Smartwatches, Notebooks oder Tablets.`,
             codeTitle: 'Ihr persönlicher Gutscheincode:',
             helper: 'Geben Sie diesen Code einfach beim Checkout ein!',
@@ -1575,7 +1575,7 @@ export async function sendNewsletterWelcomeEmail(
           }
         : {
             heading: `🎁 Bienvenue ! Profitez de ${discountLabel}`,
-            p1: 'nous sommes ravis de vous accueillir dans la communauté WÄLTI SHOP !',
+            p1: 'nous sommes ravis de vous accueillir dans la communauté HAM BIKE !',
             p2: `Pour vous remercier de votre inscription, bénéficiez de <strong>${discountLabel}</strong> sur votre prochaine commande de smartphones, smartwatches, ordinateurs portables ou tablettes.`,
             codeTitle: 'Votre code promo exclusif :',
             helper: 'Saisissez simplement ce code lors de la validation de votre commande !',
@@ -1617,7 +1617,7 @@ export async function sendNewsletterWelcomeEmail(
         </ul>
 
         <div style="text-align: center; margin: 32px 0;">
-          <a href="https://waeltishop.com/${locale}/shop" style="background-color: #e11d48; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block;">
+          <a href="https://hambike.com/${locale}/shop" style="background-color: #e11d48; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; display: inline-block;">
             ${copy.cta}
           </a>
         </div>
@@ -1640,7 +1640,7 @@ export async function sendNewsletterWelcomeEmail(
   }
 }
 
-// 8C. Admin Newsletter Subscription Notification (French -> info@waeltishop.com)
+// 8C. Admin Newsletter Subscription Notification (French -> info@hambike.com)
 export async function sendAdminNewsletterNotificationEmail({
   email,
   locale,
@@ -1653,10 +1653,10 @@ export async function sendAdminNewsletterNotificationEmail({
   try {
     const ctx = await getStoreMailContext().catch(() => ({
       settings: {} as Record<string, string>,
-      storeName: 'WÄLTI SHOP',
+      storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://waeltishop.com/logo.png',
+      logo: 'https://hambike.com/logo.png',
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1731,10 +1731,10 @@ export async function sendAdminContactNotificationEmail({
   try {
     const ctx = await getStoreMailContext().catch(() => ({
       settings: {} as Record<string, string>,
-      storeName: 'WÄLTI SHOP',
+      storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://waeltishop.com/logo.png',
+      logo: 'https://hambike.com/logo.png',
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1804,10 +1804,10 @@ export async function sendContactConfirmationEmail(
     const locale = normalizeLocale(localeInput);
     const ctx = await getStoreMailContext().catch(() => ({
       settings: {} as Record<string, string>,
-      storeName: 'WÄLTI SHOP',
+      storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://waeltishop.com/logo.png',
+      logo: 'https://hambike.com/logo.png',
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1851,7 +1851,7 @@ export async function sendContactConfirmationEmail(
   }
 }
 
-// 9. Supervision Live Admin Alert Email (French -> info@waeltishop.com)
+// 9. Supervision Live Admin Alert Email (French -> info@hambike.com)
 export async function sendAdminAlertEmail({
   title,
   message,
@@ -1892,7 +1892,7 @@ export async function sendAdminAlertEmail({
           <p style="font-size: 14px; line-height: 1.6; margin-top: 0;">${escapeHtml(message)}</p>
           ${detailsHtml}
           <p style="font-size: 12px; color: #64748b; margin-top: 25px; border-top: 1px solid #f1f5f9; padding-top: 10px;">
-            Alerte automatique générée par le système de surveillance WÄLTI SHOP.
+            Alerte automatique générée par le système de surveillance HAM BIKE.
           </p>
         </div>
       </div>
@@ -1919,10 +1919,10 @@ export async function sendAccountConfirmationEmail(
     const locale = normalizeLocale(localeInput);
     const ctx = await getStoreMailContext().catch(() => ({
       settings: {} as Record<string, string>,
-      storeName: 'WÄLTI SHOP',
+      storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://waeltishop.com/logo.png',
+      logo: 'https://hambike.com/logo.png',
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1988,10 +1988,10 @@ export async function sendAccountWelcomeEmail(
     const locale = normalizeLocale(localeInput);
     const ctx = await getStoreMailContext().catch(() => ({
       settings: {} as Record<string, string>,
-      storeName: 'WÄLTI SHOP',
+      storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://waeltishop.com/logo.png',
+      logo: 'https://hambike.com/logo.png',
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -2047,7 +2047,7 @@ export async function sendAccountWelcomeEmail(
   }
 }
 
-// 10C. Admin New Account Notification Email (French -> info@waeltishop.com)
+// 10C. Admin New Account Notification Email (French -> info@hambike.com)
 export async function sendAdminNewAccountNotificationEmail({
   email,
   username,
@@ -2062,10 +2062,10 @@ export async function sendAdminNewAccountNotificationEmail({
   try {
     const ctx = await getStoreMailContext().catch(() => ({
       settings: {} as Record<string, string>,
-      storeName: 'WÄLTI SHOP',
+      storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://waeltishop.com/logo.png',
+      logo: 'https://hambike.com/logo.png',
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,

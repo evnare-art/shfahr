@@ -4,7 +4,7 @@ import Link from 'next/link';
 import ProductPageClient from '@/components/product/ProductPageClient';
 import Price from '@/components/Price';
 import ProductReviews from '@/components/product/ProductReviews';
-import { createClient } from '@/utils/supabase/server';
+import { getCurrentUser } from '@/lib/session';
 import { getTranslations, getLocale } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import { safeJsonLd } from '@/lib/security';
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     getCachedSettings(),
   ]);
   
-  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "WÄLTI SHOP";
+  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "HAM BIKE";
 
   if (!rawProduct) {
     return {
@@ -165,11 +165,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const productCanonicalUrl = `${SITE_URL}${productLocalizedPath}`;
 
   // Check if logged in
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   const isLoggedIn = !!user;
 
-  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || 'WÄLTI SHOP';
+  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || 'HAM BIKE';
   let rawCurrencyCookie: string | undefined;
   try {
     const cookieStore = await cookies();

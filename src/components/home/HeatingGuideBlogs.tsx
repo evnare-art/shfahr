@@ -162,7 +162,7 @@ export default async function HeatingGuideBlogs() {
                             {getArticleTopicIcon(art.slug, cleanTitle)}
                           </div>
                           <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-stone-300">
-                            WÄLTI TECH GUIDE
+                            HAM BIKE GUIDE
                           </span>
                         </div>
                       </div>

@@ -27,7 +27,7 @@ export interface ThankYouContent {
 
 export const DEFAULT_THANK_YOU_CONFIG: Record<'fr' | 'de', ThankYouContent> = {
   fr: {
-    eyebrow: 'BIENVENUE CHEZ WÄLTI SHOP',
+    eyebrow: 'BIENVENUE CHEZ HAM BIKE',
     title: 'Merci pour votre inscription !',
     subtitle: 'Votre inscription à notre newsletter a bien été enregistrée.',
     introHeading: 'La technologie suisse et l’excellence high-tech à votre service.',
@@ -46,12 +46,12 @@ export const DEFAULT_THANK_YOU_CONFIG: Record<'fr' | 'de', ThankYouContent> = {
     closingBody:
       'Merci de faire partie de notre communauté. Notre équipe reste à votre écoute pour toute question concernant nos produits et services !',
     signOff: 'Avec nos meilleures salutations',
-    teamName: 'Votre équipe WÄLTI SHOP',
+    teamName: 'Votre équipe HAM BIKE',
     accentColor: '#e11d48',
     cardBgColor: '#faf7f4',
   },
   de: {
-    eyebrow: 'WILLKOMMEN BEI WÄLTI SHOP',
+    eyebrow: 'WILLKOMMEN BEI HAM BIKE',
     title: 'Vielen Dank für Ihre Anmeldung!',
     subtitle: 'Ihre Anmeldung zu unserem Newsletter wurde erfolgreich abgeschlossen.',
     introHeading: 'Schweizer Qualität und modernste Technik für Ihren Alltag.',
@@ -70,7 +70,7 @@ export const DEFAULT_THANK_YOU_CONFIG: Record<'fr' | 'de', ThankYouContent> = {
     closingBody:
       'Vielen Dank, dass Sie Teil unserer Community sind. Bei allen Fragen rund um unsere Produkte sind wir jederzeit gerne für Sie da!',
     signOff: 'Herzliche Grüsse',
-    teamName: 'Ihr Team von WÄLTI SHOP',
+    teamName: 'Ihr Team von HAM BIKE',
     accentColor: '#e11d48',
     cardBgColor: '#faf7f4',
   },

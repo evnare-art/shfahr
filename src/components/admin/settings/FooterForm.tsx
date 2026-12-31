@@ -19,10 +19,10 @@ export default function FooterForm({ initialSettings }: { initialSettings: Recor
   const [footerShowPhone, setFooterShowPhone] = useState(initialSettings.FOOTER_SHOW_PHONE !== 'false');
   
   const [footerAddress, setFooterAddress] = useState(initialSettings.FOOTER_ADDRESS_1 ?? 'Steinstrasse 52, 8106 Adlikon b. Regensdorf');
-  const [footerSupportEmail, setFooterSupportEmail] = useState(initialSettings.FOOTER_SUPPORT_EMAIL ?? initialSettings.HEADER_SUPPORT_EMAIL ?? 'info@waeltishop.com');
+  const [footerSupportEmail, setFooterSupportEmail] = useState(initialSettings.FOOTER_SUPPORT_EMAIL ?? initialSettings.HEADER_SUPPORT_EMAIL ?? 'info@hambike.com');
   const [footerSupportPhone, setFooterSupportPhone] = useState(initialSettings.FOOTER_SUPPORT_PHONE ?? initialSettings.HEADER_SUPPORT_PHONE ?? '+08 9229 8228');
 
-  const [footerCopyright, setFooterCopyright] = useState(initialSettings.FOOTER_COPYRIGHT || '© 2026 WÄLTI SHOP. Todos os direitos reservados.');
+  const [footerCopyright, setFooterCopyright] = useState(initialSettings.FOOTER_COPYRIGHT || '© 2026 HAM BIKE. Todos os direitos reservados.');
   
   const [footerLogoImage, setFooterLogoImage] = useState(initialSettings.FOOTER_LOGO_IMAGE || '');
   const [footerNewsletterTitle, setFooterNewsletterTitle] = useState(initialSettings.FOOTER_NEWSLETTER_TITLE || 'Newsletter');
@@ -251,7 +251,7 @@ export default function FooterForm({ initialSettings }: { initialSettings: Recor
               type="text" 
               value={footerCopyright} 
               onChange={(e) => setFooterCopyright(e.target.value)} 
-              placeholder="© 2026 WÄLTI SHOP. Todos os direitos reservados."
+              placeholder="© 2026 HAM BIKE. Todos os direitos reservados."
               className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-medium text-gray-800 shadow-sm"
             />
             <p className="text-xs text-gray-500">

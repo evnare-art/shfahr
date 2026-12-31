@@ -153,7 +153,7 @@ export function cleanSeoProductName(
 export function generateProductMetaTitle(
   product: ProductSeoInput,
   locale: string = 'fr',
-  storeName: string = 'WÄLTI SHOP'
+  storeName: string = 'HAM BIKE'
 ): string {
   const isDe = locale === 'de';
   const brandSuffix = ` | ${storeName}`;
@@ -201,7 +201,7 @@ export function generateProductMetaDescription(
   product: ProductSeoInput,
   locale: string = 'fr',
   formattedPrice: string,
-  storeName: string = 'WÄLTI SHOP'
+  storeName: string = 'HAM BIKE'
 ): string {
   const isDe = locale === 'de';
   const fullName = cleanSeoProductName(product.title, 60, locale);

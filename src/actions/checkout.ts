@@ -1,7 +1,7 @@
 'use server';
 
 import prisma from '@/lib/prisma';
-import { createClient } from '@/utils/supabase/server';
+import { getCurrentUser } from '@/lib/session';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { cookies } from 'next/headers';
 import {
@@ -206,22 +206,10 @@ export async function processCheckout(formData: FormData, cartItems: any[], fina
 
     
     // Find or link user
-    const supabase = await createClient();
-    const { data: { user: authUser } } = await supabase.auth.getUser();
+    const authUser = await getCurrentUser();
 
-    let user = null;
-    if (authUser) {
-      user = await prisma.user.findUnique({ where: { id: authUser.id } });
-      if (!user) {
-        user = await prisma.user.create({
-          data: {
-            id: authUser.id,
-            email: authUser.email || email,
-            role: 'CUSTOMER',
-          }
-        });
-      }
-    } else {
+    let user = authUser;
+    if (!user) {
       user = await prisma.user.findUnique({ where: { email } });
       if (!user) {
         user = await prisma.user.create({

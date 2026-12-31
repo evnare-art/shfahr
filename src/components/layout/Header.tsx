@@ -288,7 +288,7 @@ export default function Header({
             {logoImage && logoImage !== '/logo.png' && logoImage !== '/logo.jpg' ? (
               <Image 
                 src={logoImage} 
-                alt="WÄLTI SHOP" 
+                alt="HAM BIKE" 
                 width={260} 
                 height={75} 
                 className="object-contain custom-logo-height w-auto max-w-[220px] md:max-w-[280px]" 
@@ -299,7 +299,7 @@ export default function Header({
                 <div className="relative h-11 w-auto shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform">
                   <Image
                     src="/logo-flame.png"
-                    alt="WÄLTI SHOP"
+                    alt="HAM BIKE"
                     width={51}
                     height={82}
                     className="h-10 w-auto object-contain"
@@ -307,8 +307,8 @@ export default function Header({
                   />
                 </div>
                 <div>
-                  <span className="font-extrabold text-lg sm:text-xl tracking-tight text-stone-900 block leading-tight">WÄLTI</span>
-                  <span className="text-[11px] font-bold tracking-wider text-[#e11d48] uppercase block">SHOP</span>
+                  <span className="font-extrabold text-lg sm:text-xl tracking-tight text-stone-900 block leading-tight">HAM</span>
+                  <span className="text-[11px] font-bold tracking-wider text-[#e11d48] uppercase block">BIKE</span>
                 </div>
               </div>
             )}

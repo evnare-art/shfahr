@@ -1,14 +1,19 @@
 'use server';
 
 import crypto from 'crypto';
-import { createClient } from '@/utils/supabase/server';
-import { createAdminClient } from '@/utils/supabase/admin';
 import prisma from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { getLocale } from 'next-intl/server';
 import { normalizeLocale, type AppLocale } from '@/lib/i18nRouting';
 import { SITE_URL } from '@/lib/site';
+import {
+  createSession,
+  destroySession,
+  getCurrentUser,
+  hashPassword,
+  verifyPassword,
+} from '@/lib/session';
 
 async function resolveAuthLocale(formData?: FormData): Promise<AppLocale> {
   const explicit = String(formData?.get('locale') || '').trim();
@@ -47,22 +52,11 @@ export async function loginUser(formData: FormData) {
     };
   }
 
-  const supabase = await createClient();
-
-  const { data: signInData, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
+  const user = await prisma.user.findUnique({
+    where: { email },
   });
 
-  if (error || !signInData.user) {
-    if (error?.message?.toLowerCase().includes('email not confirmed')) {
-      return {
-        error:
-          locale === 'de'
-            ? 'Ihre E-Mail-Adresse wurde noch nicht bestätigt. Bitte klicken Sie auf den Bestätigungslink in Ihrem Postfach.'
-            : 'Votre adresse e-mail n’a pas encore été confirmée. Veuillez cliquer sur le lien reçu par e-mail.',
-      };
-    }
+  if (!user || !user.passwordHash || !verifyPassword(password, user.passwordHash)) {
     return {
       error:
         locale === 'de'
@@ -71,40 +65,16 @@ export async function loginUser(formData: FormData) {
     };
   }
 
-  // Once authenticated with verified password/email:
-  // Link prior guest orders if a guest customer record with this email exists in Prisma
-  try {
-    const existingUser = await prisma.user.findUnique({
-      where: { email: signInData.user.email || email },
-    });
-
-    if (!existingUser) {
-      await prisma.user.create({
-        data: {
-          id: signInData.user.id,
-          email: signInData.user.email || email,
-          role: 'CUSTOMER',
-        },
-      });
-    } else if (existingUser.id !== signInData.user.id && existingUser.role !== 'ADMIN') {
-      // Safe transaction after verified credentials: link guest orders to registered account
-      await prisma.$transaction([
-        prisma.order.updateMany({ where: { userId: existingUser.id }, data: { userId: signInData.user.id } }),
-        prisma.review.updateMany({ where: { userId: existingUser.id }, data: { userId: signInData.user.id } }),
-        prisma.notification.updateMany({ where: { userId: existingUser.id }, data: { userId: signInData.user.id } }),
-        prisma.user.delete({ where: { id: existingUser.id } }),
-        prisma.user.create({
-          data: {
-            id: signInData.user.id,
-            email: signInData.user.email || email,
-            role: 'CUSTOMER',
-          },
-        }),
-      ]);
-    }
-  } catch (e) {
-    console.error('[Login] Error syncing guest orders on verified login:', e);
+  if (!user.emailConfirmed && user.role !== 'ADMIN') {
+    return {
+      error:
+        locale === 'de'
+          ? 'Ihre E-Mail-Adresse wurde noch nicht bestätigt. Bitte klicken Sie auf den Bestätigungslink in Ihrem Postfach.'
+          : 'Votre adresse e-mail n’a pas encore été confirmée. Veuillez cliquer sur le lien reçu par e-mail.',
+    };
   }
+
+  await createSession(user.id);
 
   revalidatePath('/', 'layout');
   return { success: true };
@@ -155,143 +125,80 @@ export async function registerUser(formData: FormData) {
     };
   }
 
-  const supabaseAdmin = createAdminClient();
-  let createdUser: { id: string; email?: string | null } | null = null;
-  let hasSession = false;
+  const existingUser = await prisma.user.findUnique({
+    where: { email },
+  });
 
-  if (supabaseAdmin) {
-    const { data: adminData, error: adminErr } =
-      await supabaseAdmin.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: false,
-        user_metadata: {
-          username,
-          locale,
-        },
-      });
-
-    if (adminErr) {
-      console.warn('[Register] Supabase admin.createUser error:', adminErr.message);
-      if (/already|exists|registered/i.test(adminErr.message)) {
-        return {
-          error:
-            locale === 'de'
-              ? 'Mit dieser E-Mail-Adresse existiert bereits ein Konto oder die Angaben sind ungültig.'
-              : 'Un compte existe déjà avec cette adresse e-mail ou les données sont invalides.',
-        };
-      }
-      return {
-        error:
-          locale === 'de'
-            ? 'Fehler bei der Registrierung. Bitte überprüfen Sie Ihre Angaben.'
-            : 'Erreur lors de l’inscription. Veuillez vérifier vos informations.',
-      };
-    }
-
-    createdUser = adminData?.user || null;
-  } else {
-    const supabase = await createClient();
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: `${SITE_URL}/${locale}/login`,
-        data: {
-          username,
-          locale,
-        },
-      },
-    });
-
-    if (error) {
-      console.warn('[Register] Supabase signup error:', error.message);
-      if (error.message.toLowerCase().includes('already registered')) {
-        return {
-          error:
-            locale === 'de'
-              ? 'Mit dieser E-Mail-Adresse existiert bereits ein Konto oder die Angaben sind ungültig.'
-              : 'Un compte existe déjà avec cette adresse e-mail ou les données sont invalides.',
-        };
-      }
-      return {
-        error:
-          locale === 'de'
-            ? 'Fehler bei der Registrierung. Bitte überprüfen Sie Ihre Angaben.'
-            : 'Erreur lors de l’inscription. Veuillez vérifier vos informations.',
-      };
-    }
-
-    createdUser = data.user;
-    hasSession = Boolean(data.session);
+  if (existingUser && (existingUser.passwordHash || existingUser.role === 'ADMIN')) {
+    return {
+      error:
+        locale === 'de'
+          ? 'Mit dieser E-Mail-Adresse existiert bereits ein Konto oder die Angaben sind ungültig.'
+          : 'Un compte existe déjà avec cette adresse e-mail ou les données sont invalides.',
+    };
   }
 
-  if (createdUser) {
-    try {
-      const existingUser = await prisma.user.findUnique({
-        where: { email: createdUser.email || email },
+  const passwordHash = hashPassword(password);
+
+  // If a guest user row already exists (from a prior guest checkout), upgrade it in place so prior orders stay linked
+  const createdUser = existingUser
+    ? await prisma.user.update({
+        where: { id: existingUser.id },
+        data: {
+          passwordHash,
+          username,
+          displayName: existingUser.displayName || username,
+          emailConfirmed: false,
+          emailConfirmedAt: null,
+        },
+      })
+    : await prisma.user.create({
+        data: {
+          email,
+          passwordHash,
+          username,
+          displayName: username,
+          emailConfirmed: false,
+          role: 'CUSTOMER',
+        },
       });
 
-      if (!existingUser) {
-        await prisma.user.create({
-          data: {
-            id: createdUser.id,
-            email: createdUser.email || email,
-            role: 'CUSTOMER',
-          },
-        });
-      } else {
-        // Never overwrite an existing user (especially ADMIN) or steal guest orders before verified login
-        console.warn(`[Register] User already exists in DB for ${email}. Deferring linking to verified login.`);
-      }
-    } catch (e) {
-      console.error('Error syncing Prisma user on signup:', e);
-    }
+  // Send branded bilingual confirmation email over HAM BIKE SMTP
+  const secret =
+    process.env.AUTH_CONFIRM_SECRET ||
+    process.env.AUTH_SECRET ||
+    process.env.NEWSLETTER_SECRET ||
+    process.env.DATABASE_URL ||
+    'fallback-auth-key';
+  const expiry = Date.now() + 24 * 60 * 60 * 1000;
+  const payload = `${createdUser.id}|${email}|${expiry}|${locale}`;
+  const signature = crypto
+    .createHmac('sha256', secret)
+    .update(payload)
+    .digest('hex');
+  const token = Buffer.from(`${payload}|${signature}`).toString('base64url');
+  const confirmUrl = `${SITE_URL}/api/auth/confirm?token=${encodeURIComponent(token)}`;
 
-    // Send branded bilingual confirmation email over WÄLTI SHOP SMTP
-    if (supabaseAdmin) {
-      const secret =
-        process.env.AUTH_CONFIRM_SECRET ||
-        process.env.NEWSLETTER_SECRET ||
-        process.env.SUPABASE_SERVICE_ROLE_KEY ||
-        process.env.DATABASE_URL ||
-        'fallback-auth-key';
-      const expiry = Date.now() + 24 * 60 * 60 * 1000;
-      const payload = `${createdUser.id}|${email}|${expiry}|${locale}`;
-      const signature = crypto
-        .createHmac('sha256', secret)
-        .update(payload)
-        .digest('hex');
-      const token = Buffer.from(`${payload}|${signature}`).toString('base64url');
-      const confirmUrl = `${SITE_URL}/api/auth/confirm?token=${encodeURIComponent(token)}`;
-
-      try {
-        const { sendAccountConfirmationEmail } = await import('@/lib/mailer');
-        await sendAccountConfirmationEmail(email, username, confirmUrl, locale);
-      } catch (mailErr) {
-        console.error('[Register] Failed to send confirmation email:', mailErr);
-      }
-    }
+  try {
+    const { sendAccountConfirmationEmail } = await import('@/lib/mailer');
+    await sendAccountConfirmationEmail(email, username, confirmUrl, locale);
+  } catch (mailErr) {
+    console.error('[Register] Failed to send confirmation email:', mailErr);
   }
 
   revalidatePath('/', 'layout');
 
-  if (!hasSession) {
-    return {
-      success: true,
-      message:
-        locale === 'de'
-          ? 'Registrierung erfolgreich! Bitte prüfen Sie Ihre E-Mails, um Ihr Konto vor der Anmeldung zu bestätigen.'
-          : 'Inscription réussie ! Veuillez vérifier vos e-mails pour confirmer votre compte avant de vous connecter.',
-    };
-  }
-
-  return { success: true };
+  return {
+    success: true,
+    message:
+      locale === 'de'
+        ? 'Registrierung erfolgreich! Bitte prüfen Sie Ihre E-Mails, um Ihr Konto vor der Anmeldung zu bestätigen.'
+        : 'Inscription réussie ! Veuillez vérifier vos e-mails pour confirmer votre compte avant de vous connecter.',
+  };
 }
 
 export async function logoutUser() {
-  const supabase = await createClient();
-  await supabase.auth.signOut({ scope: 'global' });
+  await destroySession(true);
   revalidatePath('/', 'layout');
   return { success: true };
 }
@@ -320,37 +227,31 @@ export async function setupAdmin(formData: FormData) {
     return { error: "Un administrateur existe déjà. L'initialisation est verrouillée." };
   }
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: `${SITE_URL}/admin/login`,
-      data: { username: 'Admin' },
+  const passwordHash = hashPassword(password);
+  const now = new Date();
+
+  const adminUser = await prisma.user.upsert({
+    where: { email },
+    update: {
+      role: 'ADMIN',
+      passwordHash,
+      username: 'Admin',
+      displayName: 'Admin',
+      emailConfirmed: true,
+      emailConfirmedAt: now,
+    },
+    create: {
+      email,
+      passwordHash,
+      username: 'Admin',
+      displayName: 'Admin',
+      emailConfirmed: true,
+      emailConfirmedAt: now,
+      role: 'ADMIN',
     },
   });
 
-  if (error) {
-    console.error('[setupAdmin] Supabase error:', error.message);
-    return { error: 'Erreur lors de la création du compte administrateur.' };
-  }
-
-  if (data.user) {
-    const recheckCount = await prisma.user.count({ where: { role: 'ADMIN' } });
-    if (recheckCount > 0) {
-      return { error: 'Un administrateur a déjà été configuré.' };
-    }
-
-    await prisma.user.upsert({
-      where: { email: data.user.email || email },
-      update: { role: 'ADMIN', id: data.user.id },
-      create: {
-        id: data.user.id,
-        email: data.user.email || email,
-        role: 'ADMIN',
-      },
-    });
-  }
+  await createSession(adminUser.id);
 
   revalidatePath('/', 'layout');
   return { success: true };
@@ -370,23 +271,16 @@ export async function loginAdmin(formData: FormData) {
     return { error: "L'email et le mot de passe sont requis." };
   }
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
-
-  if (error) {
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user || !user.passwordHash || !verifyPassword(password, user.passwordHash)) {
     return { error: 'Identifiants incorrects.' };
   }
 
-  if (data.user) {
-    const user = await prisma.user.findUnique({ where: { id: data.user.id } });
-    if (!user || user.role !== 'ADMIN') {
-      await supabase.auth.signOut({ scope: 'global' });
-      return { error: 'Accès refusé. Vous n’êtes pas administrateur.' };
-    }
+  if (user.role !== 'ADMIN') {
+    return { error: 'Accès refusé. Vous n’êtes pas administrateur.' };
   }
+
+  await createSession(user.id);
 
   revalidatePath('/admin', 'layout');
   return { success: true };
@@ -394,12 +288,8 @@ export async function loginAdmin(formData: FormData) {
 
 export async function getUserRole() {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
-      const dbUser = await prisma.user.findUnique({ where: { id: user.id } });
-      if (dbUser) return dbUser.role;
-    }
+    const user = await getCurrentUser();
+    if (user) return user.role;
   } catch (e) {
     console.error('Error fetching user role', e);
   }

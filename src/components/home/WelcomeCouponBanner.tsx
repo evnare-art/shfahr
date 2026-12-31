@@ -41,7 +41,7 @@ export default function WelcomeCouponBanner({
   const badgeText = pickText(config?.badgeText, 'OFFRE DE BIENVENUE', t('badge'));
   const discountPill = config?.discountPill ?? t('discount_pill');
   const titlePrefix = pickText(config?.titlePrefix, 'VOTRE PREMIÈRE FOIS SUR', t('title_prefix'));
-  const titleHighlight = pickText(config?.titleHighlight, 'WÄLTI SHOP ?', t('title_highlight'));
+  const titleHighlight = pickText(config?.titleHighlight, 'HAM BIKE ?', t('title_highlight'));
   const subtitleBefore = pickText(config?.subtitleBefore, 'Utilisez le code', t('subtitle_before'));
   const couponCode = config?.couponCode ?? 'NOE2728KP';
   const subtitleAfter = pickText(
