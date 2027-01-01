@@ -4,13 +4,13 @@ import { useState } from 'react';
 import ProductGallery from './ProductGallery';
 import ProductActions from './ProductActions';
 import Link from 'next/link';
-import Image from "next/image";
+import Image from 'next/image';
 import { useLocale } from 'next-intl';
 import { localizePath } from '@/lib/i18nRouting';
 
 const Star = ({ filled = true }: { filled?: boolean }) => (
   <svg
-    className={`w-4 h-4 ${filled ? 'text-orange-600' : 'text-gray-300'}`}
+    className={`w-4 h-4 ${filled ? 'text-[#f9690e]' : 'text-stone-300'}`}
     fill="currentColor"
     viewBox="0 0 20 20"
   >
@@ -18,10 +18,19 @@ const Star = ({ filled = true }: { filled?: boolean }) => (
   </svg>
 );
 
+function stripHtmlTags(html?: string | null): string {
+  if (!html) return '';
+  return html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 interface ProductPageClientProps {
   product: {
     id: string;
     title: string;
+    shortDescription?: string | null;
     price: number;
     compareAtPrice?: number | null;
     discountLabel?: string | null;
@@ -30,9 +39,9 @@ interface ProductPageClientProps {
     images: string[];
     attributes?: { name: string; options: string[] }[];
     variations?: { id: string; price: string; stock?: string; image?: string; attributes: Record<string, string> }[];
-    brand?: { name: string; logo?: string | null } | null;
-    categories?: { id: string; name: string }[];
-    tags?: { name: string }[];
+    brand?: { name: string; slug?: string | null; logo?: string | null } | null;
+    categories?: { id: string; name: string; slug?: string | null }[];
+    tags?: { id?: string; name: string; slug?: string | null }[];
     reviews?: { rating: number }[];
     [key: string]: any;
   };
@@ -52,21 +61,29 @@ interface ProductPageClientProps {
   contactSlug?: string;
 }
 
-export default function ProductPageClient({ product, enableBuyNow = false, storeName = 'HAM BIKE', translations, shippingInfo, contactSlug = 'contact' }: ProductPageClientProps) {
-  // L'image active de la galerie, pilotée par la variation sélectionnée
+export default function ProductPageClient({
+  product,
+  enableBuyNow = false,
+  translations,
+  shippingInfo,
+  contactSlug = 'contact',
+}: ProductPageClientProps) {
   const [variationImage, setVariationImage] = useState<string | null>(null);
   const locale = useLocale();
 
   const reviews = product.reviews || [];
-  const avgRating = reviews.length > 0
-    ? reviews.reduce((acc: number, curr: any) => acc + curr.rating, 0) / reviews.length
-    : 0;
+  const avgRating =
+    reviews.length > 0
+      ? reviews.reduce((acc: number, curr: any) => acc + curr.rating, 0) / reviews.length
+      : 0;
 
   const t = translations;
+  const cleanShortDesc = stripHtmlTags(product.shortDescription);
+  const topBadgeText = product.discountLabel?.trim() || 'NEUE SAISON';
 
   return (
     <>
-      {/* Galerie — reçoit l'image de variation pour l'afficher en priorité */}
+      {/* Gallery — displays active variation image with priority */}
       <ProductGallery
         images={product.images}
         title={product.title}
@@ -76,42 +93,66 @@ export default function ProductPageClient({ product, enableBuyNow = false, store
         activeVariationImage={variationImage}
       />
 
-      {/* Colonne droite : titre, marque, avis, actions, méta */}
+      {/* Right Column: Badge + Brand, Sporty Title, Short Desc, Price, Variations, Skewed CTA, Reassurance */}
       <div className="w-full lg:w-1/2 flex flex-col">
-        <h1 className="text-3xl font-bold mb-4 leading-tight">{product.title}</h1>
+        {/* Top Row: Orange Season/Promo Badge + Brand Display */}
+        <div className="flex flex-wrap items-center gap-2.5 mb-3">
+          <span className="inline-flex items-center rounded-md bg-[#f9690e] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.1em] text-white shadow-xs">
+            {topBadgeText}
+          </span>
 
-        {/* Marque : logo seul si défini, nom seul sinon */}
-        {product.brand && (
-          <div className="flex items-center mb-4">
-            {product.brand.logo ? (
-              <Image width={800} height={800} src={product.brand.logo} alt={product.brand.name} className="h-10 object-contain rounded-sm" />
-            ) : (
-              <span className="text-sm text-gray-500 uppercase tracking-wider font-semibold">{product.brand.name}</span>
-            )}
+          {product.brand && (
+            <Link
+              href={localizePath(
+                `/search?q=${encodeURIComponent(product.brand.name)}`,
+                locale
+              )}
+              className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-stone-50 hover:border-[#f9690e]/50 hover:bg-orange-50/40 px-3 py-1 transition-colors"
+            >
+              {product.brand.logo ? (
+                <Image
+                  width={120}
+                  height={32}
+                  src={product.brand.logo}
+                  alt={product.brand.name}
+                  className="h-5 w-auto object-contain"
+                />
+              ) : (
+                <span className="text-[11px] font-black uppercase tracking-[0.12em] text-stone-900">
+                  {product.brand.name}
+                </span>
+              )}
+            </Link>
+          )}
+        </div>
+
+        {/* Sporty Bold Uppercase Product Title */}
+        <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-[#0f172a] leading-[1.08] mb-3">
+          {product.title}
+        </h1>
+
+        {/* Short Description Summary */}
+        {cleanShortDesc && (
+          <p className="text-sm sm:text-[15px] text-stone-600 leading-relaxed mb-4 line-clamp-3">
+            {cleanShortDesc}
+          </p>
+        )}
+
+        {/* Compact Reviews Row (only if reviews exist) */}
+        {reviews.length > 0 && (
+          <div className="flex items-center gap-2 mb-4 text-xs sm:text-sm text-stone-500">
+            <div className="flex items-center gap-0.5">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <Star key={i} filled={i <= Math.round(avgRating)} />
+              ))}
+            </div>
+            <span className="font-medium text-stone-600">
+              {t?.customer_reviews ?? `${reviews.length}`}
+            </span>
           </div>
         )}
 
-        {/* Avis & Vendus */}
-        <div className="flex items-center gap-4 mb-6 text-sm text-gray-500">
-          {reviews.length > 0 && (
-            <>
-              <div className="flex items-center gap-1">
-                <div className="flex">
-                  {[1, 2, 3, 4, 5].map(i => <Star key={i} filled={i <= Math.round(avgRating)} />)}
-                </div>
-                <span className="ml-1 text-gray-600">
-                  {t?.customer_reviews ?? `${reviews.length}`}
-                </span>
-              </div>
-              <span className="border-l border-gray-300 h-4"></span>
-            </>
-          )}
-          <span>
-            {t?.sold ?? 'Vendus'} <span className="font-semibold text-gray-900">24</span>
-          </span>
-        </div>
-
-        {/* Actions — remonte l'image quand une variation est sélectionnée */}
+        {/* Actions: Orange Price, Color Swatches & Frame Size Pills, Qty + Skewed Orange CTA, Trust Box */}
         <ProductActions
           product={product as any}
           enableBuyNow={enableBuyNow}
@@ -120,34 +161,48 @@ export default function ProductPageClient({ product, enableBuyNow = false, store
           contactSlug={contactSlug}
         />
 
-        {/* Méta */}
-        <div className="space-y-2 text-sm pt-4 border-t border-gray-100">
+        {/* Meta Footer */}
+        <div className="space-y-1.5 text-xs sm:text-sm text-stone-600 pt-4 border-t border-stone-200/80">
           <p>
-            <span className="font-semibold text-gray-900">{t?.sku ?? 'Ref / SKU:'} </span>
-            {product.id.split('-')[0].toUpperCase()}
+            <span className="font-semibold text-stone-900">{t?.sku ?? 'Artikel-Nr.:'} </span>
+            <span className="font-mono">{product.id.split('-')[0].toUpperCase()}</span>
           </p>
+          {product.brand && (
+            <p>
+              <span className="font-semibold text-stone-900">{t?.brand ?? 'Marke:'} </span>
+              <Link
+                href={localizePath(`/search?q=${encodeURIComponent(product.brand.name)}`, locale)}
+                className="font-semibold text-stone-800 hover:text-[#f9690e] transition-colors"
+              >
+                {product.brand.name}
+              </Link>
+            </p>
+          )}
           <p>
-            <span className="font-semibold text-gray-900">{t?.categories ?? 'Catégories :'} </span>
+            <span className="font-semibold text-stone-900">{t?.categories ?? 'Kategorien:'} </span>
             {product.categories && product.categories.length > 0
               ? product.categories.map((c: any, index: number) => (
                   <span key={c.id}>
-                    <Link href={localizePath(`/${c.slug || c.id}`, locale)} className="hover:text-red-600 hover:underline transition-colors">
+                    <Link
+                      href={localizePath(`/${c.slug || c.id}`, locale)}
+                      className="hover:text-[#f9690e] hover:underline transition-colors"
+                    >
                       {c.name}
                     </Link>
                     {index < product.categories!.length - 1 ? ', ' : ''}
                   </span>
                 ))
-              : (t?.uncategorized ?? 'Sans catégorie')}
+              : (t?.uncategorized ?? 'Ohne Kategorie')}
           </p>
-          {product.brand && !product.brand.logo && (
-            <p><span className="font-semibold text-gray-900">{t?.brand ?? 'Marque :'} </span>{product.brand.name}</p>
-          )}
           {product.tags && product.tags.length > 0 && (
             <p>
-              <span className="font-semibold text-gray-900">{t?.tags ?? 'Tags :'} </span>
+              <span className="font-semibold text-stone-900">{t?.tags ?? 'Schlagwörter:'} </span>
               {product.tags.map((tag: any, index: number) => (
-                <span key={tag.id}>
-                  <Link href={localizePath(`/shop?tag=${tag.slug || tag.id}`, locale)} className="hover:text-orange-600 hover:underline transition-colors">
+                <span key={tag.id || tag.name}>
+                  <Link
+                    href={localizePath(`/shop?tag=${tag.slug || tag.id}`, locale)}
+                    className="hover:text-[#f9690e] hover:underline transition-colors"
+                  >
                     {tag.name}
                   </Link>
                   {index < product.tags!.length - 1 ? ', ' : ''}
@@ -157,8 +212,8 @@ export default function ProductPageClient({ product, enableBuyNow = false, store
           )}
           {product.gtin && (
             <p>
-              <span className="font-semibold text-gray-900">{t?.gtin_label ?? 'GTIN / EAN :'} </span>
-              <span className="font-mono text-gray-600">{product.gtin}</span>
+              <span className="font-semibold text-stone-900">{t?.gtin_label ?? 'GTIN / EAN:'} </span>
+              <span className="font-mono text-stone-600">{product.gtin}</span>
             </p>
           )}
         </div>

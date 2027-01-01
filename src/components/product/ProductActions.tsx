@@ -8,7 +8,51 @@ import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
 import { useCurrency } from '@/components/CurrencyProvider';
 import { useTranslations } from 'next-intl';
-import Image from "next/image";
+import Image from 'next/image';
+
+const COLOR_MAP: Array<[RegExp, string]> = [
+  [/schwarz|black|noir|obsidian|carbon|stealth|graphite/i, '#18181b'],
+  [/weiß|weiss|white|blanc|perlmutt|ivory/i, '#ffffff'],
+  [/silber|silver|argent|chrome|alu/i, '#cbd5e1'],
+  [/anthrazit|anthracite|dark\s*gr[ae]y|dunkelgrau|slate|titan/i, '#3f3f46'],
+  [/grau|gr[ae]y|gris|ash/i, '#94a3b8'],
+  [/orange|kupfer|copper|amber|koralle|coral/i, '#f9690e'],
+  [/rot|red|rouge|bordeaux|crimson|ruby|karmesin/i, '#dc2626'],
+  [/dunkelblau|navy|midnight|marine/i, '#1e3a8a'],
+  [/türkis|tuerkis|turquoise|petrol|cyan|teal|aqua/i, '#0891b2'],
+  [/blau|blue|bleu|cobalt|azure|sky/i, '#2563eb'],
+  [/olive|oliv|khaki|moss|army|sage|salbei/i, '#556b2f'],
+  [/mint|lime|neon\s*gr/i, '#22c55e'],
+  [/grün|gruen|green|vert|forest|emerald/i, '#15803d'],
+  [/gelb|yellow|jaune|gold|sand|beige|champagne/i, '#eab308'],
+  [/braun|brown|marron|bronze|espresso|mocca/i, '#78350f'],
+  [/lila|violett|violet|purple|plum|magenta/i, '#7c3aed'],
+  [/pink|rosa|rose/i, '#ec4899'],
+];
+
+function isColorAttribute(attrName: string): boolean {
+  return /farbe|farb|color|colour|couleur/i.test(attrName);
+}
+
+function resolveColorSwatches(optionLabel: string): string[] {
+  const parts = optionLabel
+    .split(/[\/,&+\-]|\bund\b/i)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const colors: string[] = [];
+  for (const part of parts) {
+    const match = COLOR_MAP.find(([regex]) => regex.test(part));
+    if (match && !colors.includes(match[1])) {
+      colors.push(match[1]);
+    }
+  }
+  if (colors.length === 0) {
+    const wholeMatch = COLOR_MAP.find(([regex]) => regex.test(optionLabel));
+    if (wholeMatch) colors.push(wholeMatch[1]);
+  }
+  return colors.slice(0, 2);
+}
 
 interface ProductActionsProps {
   product: {
@@ -30,10 +74,41 @@ interface ProductActionsProps {
   contactSlug?: string;
 }
 
-export default function ProductActions({ product, enableBuyNow = false, onVariationChange, shippingInfo, contactSlug = 'contact' }: ProductActionsProps) {
+const DEFAULT_TRUST_POINTS = [
+  'Schnelle Lieferung in der Schweiz',
+  'Herstellergarantie',
+  'Karten, PayPal & Kauf auf Rechnung',
+  'Beratung in Adlikon b. Regensdorf',
+];
+
+export default function ProductActions({
+  product,
+  enableBuyNow = false,
+  onVariationChange,
+  shippingInfo,
+  contactSlug = 'contact',
+}: ProductActionsProps) {
+  const isVariable = product.type === 'VARIABLE';
+  const attributes = product.attributes || [];
+  const variations = product.variations || [];
+
   const [quantity, setQuantity] = useState(1);
   const router = useRouter();
-  const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string>>({});
+  const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string>>(() => {
+    // Pre-select first variation or first option per attribute for immediate visual clarity
+    if (isVariable && variations.length > 0 && variations[0]?.attributes) {
+      return { ...variations[0].attributes };
+    }
+    if (isVariable && attributes.length > 0) {
+      const initial: Record<string, string> = {};
+      for (const attr of attributes) {
+        if (attr.options?.[0]) initial[attr.name] = attr.options[0];
+      }
+      return initial;
+    }
+    return {};
+  });
+
   const { formatPrice } = useCurrency();
   const [addedItemName, setAddedItemName] = useState<string | null>(null);
   const [wishlistedItemName, setWishlistedItemName] = useState<string | null>(null);
@@ -58,36 +133,31 @@ export default function ProductActions({ product, enableBuyNow = false, onVariat
     observer.observe(actionButtonsRef.current);
     return () => observer.disconnect();
   }, []);
-  
+
   const cartStore = useCartStore();
   const wishlistStore = useWishlistStore();
-  
   const isWishlisted = wishlistStore.hasItem(product.id);
-
-  // For variable products, we check if a variation matches the selected attributes
-  const isVariable = product.type === 'VARIABLE';
-  const attributes = product.attributes || [];
-  const variations = product.variations || [];
 
   let currentVariation: { id: string; price: string; stock?: string; image?: string; attributes: Record<string, string> } | null = null;
   if (isVariable && Object.keys(selectedAttributes).length === attributes.length) {
-    currentVariation = variations.find(v => {
-      return Object.entries(selectedAttributes).every(([key, value]) => v.attributes[key] === value);
-    }) || null;
+    currentVariation =
+      variations.find((v) =>
+        Object.entries(selectedAttributes).every(([key, value]) => v.attributes[key] === value)
+      ) || null;
   }
 
-  // Notifier le parent de l'image de la variation courante
   useEffect(() => {
     if (onVariationChange) {
       onVariationChange(currentVariation?.image || null);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentVariation?.id]);
 
-  // Prix et stock dynamiques
   const currentPrice = currentVariation ? parseFloat(currentVariation.price) : product.price;
-  const currentStock = currentVariation 
-    ? (currentVariation.stock ? parseInt(currentVariation.stock) : null) 
+  const currentStock = currentVariation
+    ? currentVariation.stock
+      ? parseInt(currentVariation.stock)
+      : null
     : product.stock;
 
   const getCartItemBase = (prod: any, price: number, qty: number = 1, currentVar: any = null, attrs: any = undefined) => ({
@@ -95,21 +165,17 @@ export default function ProductActions({ product, enableBuyNow = false, onVariat
     productId: prod.id,
     variationId: currentVar?.id,
     title: prod.title,
-    price: price,
+    price,
     image: currentVar?.image || prod.images?.[0] || '',
     quantity: qty,
     attributes: attrs,
   });
 
   const getLinkedItemsForCart = (qty: number) => {
-    // Les forceSales sont forcés et prennent la quantité du produit principal
-    const fsItems = (product.forceSales || []).map(fs => getCartItemBase(fs, fs.price, qty));
-    
-    // Les saleTogether cochés
+    const fsItems = (product.forceSales || []).map((fs) => getCartItemBase(fs, fs.price, qty));
     const stItems = (product.saleTogether || [])
-      .filter(st => selectedSaleTogether.includes(st.id))
-      .map(st => getCartItemBase(st, st.price, 1)); // ou `qty` selon la logique métier, mettons 1 par défaut pour un accessoire
-
+      .filter((st) => selectedSaleTogether.includes(st.id))
+      .map((st) => getCartItemBase(st, st.price, 1));
     return [...fsItems, ...stItems];
   };
 
@@ -119,12 +185,18 @@ export default function ProductActions({ product, enableBuyNow = false, onVariat
       return;
     }
 
-    const mainItem = getCartItemBase(product, currentPrice, quantity, currentVariation, currentVariation ? selectedAttributes : undefined);
+    const mainItem = getCartItemBase(
+      product,
+      currentPrice,
+      quantity,
+      currentVariation,
+      currentVariation ? selectedAttributes : undefined
+    );
     const linkedItems = getLinkedItemsForCart(quantity);
-    
+
     cartStore.addItem(mainItem, linkedItems);
     cartStore.setIsOpen(true);
-    
+
     setAddedItemName(product.title);
     setTimeout(() => {
       setAddedItemName(null);
@@ -137,11 +209,16 @@ export default function ProductActions({ product, enableBuyNow = false, onVariat
       return;
     }
 
-    const mainItem = getCartItemBase(product, currentPrice, quantity, currentVariation, currentVariation ? selectedAttributes : undefined);
+    const mainItem = getCartItemBase(
+      product,
+      currentPrice,
+      quantity,
+      currentVariation,
+      currentVariation ? selectedAttributes : undefined
+    );
     const linkedItems = getLinkedItemsForCart(quantity);
-    
+
     cartStore.addItem(mainItem, linkedItems);
-    
     router.push('/checkout');
   };
 
@@ -150,8 +227,6 @@ export default function ProductActions({ product, enableBuyNow = false, onVariat
   const handleToggleWishlist = () => {
     const wasWishlisted = wishlistStore.hasItem(product.id);
     wishlistStore.toggleItem(product.id);
-    
-    // Only show notification and open drawer when ADDING to wishlist
     if (!wasWishlisted) {
       setWishlistedItemName(product.title);
       wishlistStore.setIsOpen(true);
@@ -161,199 +236,298 @@ export default function ProductActions({ product, enableBuyNow = false, onVariat
     }
   };
 
+  const customShippingPoints = (shippingInfo || []).filter((s) => s && s.trim().length > 0);
+  const trustPoints = customShippingPoints.length > 0 ? customShippingPoints : DEFAULT_TRUST_POINTS;
+
   return (
     <div>
-      {addedItemName && notificationPortal && createPortal(
-        <div className="bg-[#1b8448] text-white px-6 py-4 mb-8 flex flex-col sm:flex-row items-center justify-between shadow-sm rounded-sm">
-          <div className="flex items-center gap-3 text-sm font-medium">
-            <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" /></svg>
-            <span>{t('added_to_cart', { name: addedItemName })}</span>
-          </div>
-          <Link href="/cart" className="mt-4 sm:mt-0 text-xs font-bold tracking-wider hover:underline whitespace-nowrap bg-black/10 hover:bg-black/20 transition-colors px-6 py-3 rounded-sm">
-            {t('view_cart_caps')}
-          </Link>
-        </div>,
-        notificationPortal
-      )}
+      {addedItemName &&
+        notificationPortal &&
+        createPortal(
+          <div className="bg-[#1b8448] text-white px-6 py-4 mb-8 flex flex-col sm:flex-row items-center justify-between shadow-sm rounded-xl">
+            <div className="flex items-center gap-3 text-sm font-medium">
+              <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+              </svg>
+              <span>{t('added_to_cart', { name: addedItemName })}</span>
+            </div>
+            <Link
+              href="/cart"
+              className="mt-4 sm:mt-0 text-xs font-bold tracking-wider hover:underline whitespace-nowrap bg-black/15 hover:bg-black/25 transition-colors px-5 py-2.5 rounded-lg"
+            >
+              {t('view_cart_caps')}
+            </Link>
+          </div>,
+          notificationPortal
+        )}
 
-      {wishlistedItemName && notificationPortal && createPortal(
-        <div className="bg-orange-600 text-white px-6 py-4 mb-8 flex flex-col sm:flex-row items-center justify-between shadow-sm rounded-sm">
-          <div className="flex items-center gap-3 text-sm font-medium">
-            <svg className="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
-            <span>{t('added_to_wishlist', { name: wishlistedItemName })}</span>
-          </div>
-          <Link href="/wishlist" className="mt-4 sm:mt-0 text-xs font-bold tracking-wider hover:underline whitespace-nowrap bg-black/10 hover:bg-black/20 transition-colors px-6 py-3 rounded-sm">
-            {t('view_wishlist_caps')}
-          </Link>
-        </div>,
-        notificationPortal
-      )}
+      {wishlistedItemName &&
+        notificationPortal &&
+        createPortal(
+          <div className="bg-[#f9690e] text-white px-6 py-4 mb-8 flex flex-col sm:flex-row items-center justify-between shadow-sm rounded-xl">
+            <div className="flex items-center gap-3 text-sm font-medium">
+              <svg className="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+              <span>{t('added_to_wishlist', { name: wishlistedItemName })}</span>
+            </div>
+            <Link
+              href="/wishlist"
+              className="mt-4 sm:mt-0 text-xs font-bold tracking-wider hover:underline whitespace-nowrap bg-black/15 hover:bg-black/25 transition-colors px-5 py-2.5 rounded-lg"
+            >
+              {t('view_wishlist_caps')}
+            </Link>
+          </div>,
+          notificationPortal
+        )}
 
-      {/* Price Display */}
-      <div className="mb-6 flex flex-col gap-1">
-        <div className="flex items-center">
+      {/* Sporty Orange Price Block */}
+      <div className="mb-6">
+        <div className="flex items-baseline flex-wrap gap-3">
+          <span className="text-3xl sm:text-[38px] font-black tracking-tight text-[#f9690e] leading-none">
+            {formatPrice(currentPrice)}
+          </span>
           {product.compareAtPrice && !currentVariation && (
-            <span className="text-2xl text-gray-500 line-through mr-3">{formatPrice(product.compareAtPrice)}</span>
+            <span className="text-xl text-stone-400 line-through font-semibold">
+              {formatPrice(product.compareAtPrice)}
+            </span>
           )}
-          <span className="text-3xl font-bold text-red-600">{formatPrice(currentPrice)}</span>
         </div>
-        
-        {/* Total dynamique si des produits saleTogether sont cochés */}
+        <p className="text-xs text-stone-500 mt-1.5">
+          inkl. MwSt., zzgl. Versand
+          {currentStock !== null && currentStock > 0 && (
+            <span className="ml-2.5 text-emerald-600 font-semibold">
+              • {t('in_stock_count', { count: currentStock })}
+            </span>
+          )}
+          {currentStock === null && (
+            <span className="ml-2.5 text-emerald-600 font-semibold">• {t('in_stock')}</span>
+          )}
+        </p>
+
         {selectedSaleTogether.length > 0 && (
-          <div className="text-sm font-semibold text-gray-600 mt-2 bg-gray-50 p-2 rounded-md inline-block">
-            {t('total_with_options')} <span className="text-red-600 ml-1">{formatPrice(
-              (currentPrice * quantity) + 
-              (product.saleTogether || []).filter(st => selectedSaleTogether.includes(st.id)).reduce((acc, curr) => acc + curr.price, 0)
-            )}</span>
+          <div className="text-sm font-semibold text-stone-700 mt-2.5 bg-orange-50 border border-orange-200 px-3 py-2 rounded-lg inline-block">
+            {t('total_with_options')}{' '}
+            <span className="text-[#f9690e] font-bold ml-1">
+              {formatPrice(
+                currentPrice * quantity +
+                  (product.saleTogether || [])
+                    .filter((st) => selectedSaleTogether.includes(st.id))
+                    .reduce((acc, curr) => acc + curr.price, 0)
+              )}
+            </span>
           </div>
         )}
       </div>
 
       {/* Force Sales UI */}
       {product.forceSales && product.forceSales.length > 0 && (
-        <div className="mb-6 border-2 border-orange-500 bg-orange-50 rounded-lg p-4">
-          <h4 className="text-sm font-bold text-orange-700 uppercase tracking-wide mb-3 flex items-center gap-2">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+        <div className="mb-6 border-2 border-[#f9690e] bg-orange-50 rounded-xl p-4">
+          <h4 className="text-sm font-bold text-orange-800 uppercase tracking-wide mb-3 flex items-center gap-2">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
             {t('force_sales_title')}
           </h4>
-          <div className="space-y-3">
-            {product.forceSales.map(fs => (
-              <div key={fs.id} className="flex items-center gap-3 bg-white p-2 rounded shadow-sm border border-orange-100">
-                {fs.images?.[0] && <Image width={800} height={800} src={fs.images[0]} alt={fs.title} className="w-12 h-12 object-cover rounded" />}
+          <div className="space-y-2.5">
+            {product.forceSales.map((fs) => (
+              <div key={fs.id} className="flex items-center gap-3 bg-white p-2 rounded-lg shadow-xs border border-orange-100">
+                {fs.images?.[0] && (
+                  <Image width={800} height={800} src={fs.images[0]} alt={fs.title} className="w-12 h-12 object-cover rounded" />
+                )}
                 <div>
-                  <div className="text-sm font-medium text-gray-900 leading-tight">{fs.title}</div>
-                  <div className="text-sm font-bold text-gray-700">{formatPrice(fs.price)}</div>
+                  <div className="text-sm font-medium text-stone-900 leading-tight">{fs.title}</div>
+                  <div className="text-sm font-bold text-stone-700">{formatPrice(fs.price)}</div>
                 </div>
               </div>
             ))}
           </div>
-          <p className="text-xs text-orange-700 mt-3 leading-relaxed">
-            {t('force_sales_msg')}
-          </p>
+          <p className="text-xs text-orange-800 mt-3 leading-relaxed">{t('force_sales_msg')}</p>
         </div>
       )}
 
-      {/* Attributes Selection (Only if Variable) */}
+      {/* Variations: Color Swatches + Crisp Charcoal Active Pills (Rahmengrösse, etc.) */}
       {isVariable && attributes.length > 0 && (
-        <div className="space-y-4 mb-6">
-          {attributes.map(attr => (
-            <div key={attr.name}>
-              <span className="text-sm text-gray-500 mb-2 block">{attr.name} {selectedAttributes[attr.name] && <span className="text-gray-900 font-semibold ml-1">: {selectedAttributes[attr.name]}</span>}</span>
-              <div className="flex flex-wrap gap-2">
-                {attr.options.map((opt: string) => {
-                  const isSelected = selectedAttributes[attr.name] === opt;
-                  return (
-                    <button
-                      key={opt}
-                      onClick={() => setSelectedAttributes({ ...selectedAttributes, [attr.name]: opt })}
-                      className={`px-3 py-1 border rounded-md text-sm transition ${
-                        isSelected ? 'border-orange-500 bg-orange-50 text-orange-700 font-semibold ring-1 ring-orange-500' : 'border-gray-200 text-gray-700 hover:border-gray-300'
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  );
-                })}
+        <div className="space-y-5 mb-6">
+          {attributes.map((attr) => {
+            const isColor = isColorAttribute(attr.name);
+            return (
+              <div key={attr.name}>
+                <div className="flex items-center gap-1.5 mb-2.5">
+                  <span className="text-sm font-extrabold text-[#0f172a]">{attr.name}</span>
+                  {selectedAttributes[attr.name] && (
+                    <span className="text-xs font-semibold text-stone-500">
+                      — {selectedAttributes[attr.name]}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {attr.options.map((opt: string) => {
+                    const isSelected = selectedAttributes[attr.name] === opt;
+                    const swatches = isColor ? resolveColorSwatches(opt) : [];
+
+                    if (isColor && swatches.length > 0) {
+                      const bgStyle =
+                        swatches.length === 2
+                          ? { background: `linear-gradient(135deg, ${swatches[0]} 50%, ${swatches[1]} 50%)` }
+                          : { backgroundColor: swatches[0] };
+
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          title={opt}
+                          aria-label={`${attr.name}: ${opt}`}
+                          aria-pressed={isSelected}
+                          onClick={() => setSelectedAttributes({ ...selectedAttributes, [attr.name]: opt })}
+                          className={`group flex items-center gap-2 rounded-full pl-1.5 pr-3 py-1 border text-xs font-bold transition-all cursor-pointer ${
+                            isSelected
+                              ? 'border-[#111827] bg-[#111827] text-white shadow-sm ring-2 ring-[#f9690e]/40'
+                              : 'border-stone-300 bg-white text-stone-800 hover:border-stone-900'
+                          }`}
+                        >
+                          <span
+                            style={bgStyle}
+                            className="w-5 h-5 rounded-full border border-black/20 shrink-0 shadow-inner"
+                          />
+                          <span>{opt}</span>
+                        </button>
+                      );
+                    }
+
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedAttributes({ ...selectedAttributes, [attr.name]: opt })}
+                        className={`min-w-[52px] px-4 py-2.5 rounded-lg border text-sm font-bold transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#111827] text-white border-[#111827] shadow-sm'
+                            : 'bg-white text-stone-900 border-stone-300 hover:border-stone-900'
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
-      {/* Stock status */}
-      <p className="text-teal-600 font-semibold mb-6">
-        {currentStock === null ? t('in_stock') : t('in_stock_count', { count: currentStock })}
-      </p>
+      {/* Quantity + Signature Skewed Orange Add-to-Cart Button */}
+      <div ref={actionButtonsRef} className="flex flex-col gap-3.5 mb-6">
+        <div className="flex items-stretch gap-3.5 w-full">
+          {/* Clean Rounded Qty Box */}
+          <div className="flex items-center border border-stone-300 rounded-lg bg-white h-[52px] w-28 sm:w-32 shrink-0 overflow-hidden shadow-2xs">
+            <button
+              type="button"
+              onClick={() => setQuantity(Math.max(1, quantity - 1))}
+              aria-label="Menge verringern"
+              className="px-3 h-full text-stone-600 hover:bg-stone-100 hover:text-stone-900 font-bold text-base transition-colors cursor-pointer"
+            >
+              −
+            </button>
+            <input
+              type="text"
+              value={quantity}
+              readOnly
+              aria-label="Menge"
+              className="w-full text-center bg-transparent font-extrabold text-sm text-stone-900 focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => setQuantity(quantity + 1)}
+              aria-label="Menge erhöhen"
+              className="px-3 h-full text-stone-600 hover:bg-stone-100 hover:text-stone-900 font-bold text-base transition-colors cursor-pointer"
+            >
+              +
+            </button>
+          </div>
 
-      {/* Shipping Info */}
-      <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-8 space-y-3">
-        {shippingInfo?.[0] && (
-          <div className="flex items-start gap-3">
-            <svg className="w-5 h-5 text-gray-500 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.243-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-            <div className="text-sm text-gray-700 whitespace-pre-wrap">
-              {shippingInfo[0]}
-            </div>
-          </div>
-        )}
-        {shippingInfo?.[1] && (
-          <div className="flex items-start gap-3">
-            <svg className="w-5 h-5 text-gray-500 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-            <div className="text-sm text-gray-700 whitespace-pre-wrap">
-              {shippingInfo[1]}
-            </div>
-          </div>
-        )}
-        {shippingInfo?.[2] && (
-          <div className="flex items-start gap-3">
-            <svg className="w-5 h-5 text-gray-500 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} /></svg>
-            <div className="text-sm text-gray-700 whitespace-pre-wrap">
-              {shippingInfo[2]}
-            </div>
-          </div>
-        )}
-        {shippingInfo?.[3] && (
-          <div className="flex items-start gap-3">
-            <svg className="w-5 h-5 text-gray-500 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-            <div className="text-sm text-gray-700 whitespace-pre-wrap">
-              {shippingInfo[3]}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Actions (Quantity + Cart + Buy) */}
-      <div ref={actionButtonsRef} className="flex flex-col gap-4 mb-6">
-        <div className="flex gap-4 w-full">
-          {/* Qty */}
-          <div className="flex border border-gray-300 rounded-md overflow-hidden bg-gray-50 w-32 shrink-0">
-            <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-4 py-2 text-gray-600 hover:bg-gray-200 font-bold cursor-pointer">-</button>
-            <input type="text" value={quantity} readOnly className="w-full text-center bg-transparent font-semibold border-x border-gray-300" />
-            <button onClick={() => setQuantity(quantity + 1)} className="px-4 py-2 text-gray-600 hover:bg-gray-200 font-bold cursor-pointer">+</button>
-          </div>
-          
-          <button 
+          {/* Skewed Parallelogram Vibrant Orange CTA */}
+          <button
+            type="button"
             onClick={handleAddToCart}
             disabled={isVariable && !currentVariation}
-            className={`flex-1 font-semibold rounded-md transition shadow-sm py-3 px-4 cursor-pointer ${
-              (isVariable && !currentVariation)
-                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                : 'bg-red-600 hover:bg-red-700 active:scale-98 text-white'
+            className={`flex-1 h-[52px] -skew-x-[12deg] rounded-md font-black text-xs sm:text-sm uppercase tracking-[0.1em] transition-all cursor-pointer flex items-center justify-center ${
+              isVariable && !currentVariation
+                ? 'bg-stone-300 text-stone-500 cursor-not-allowed'
+                : 'bg-[#f9690e] hover:bg-[#ea580c] active:scale-[0.99] text-white shadow-lg shadow-orange-500/30'
             }`}
           >
-            {(isVariable && !currentVariation) ? t('select_options_btn') : t('add_to_cart')}
+            <span className="inline-flex items-center gap-2 skew-x-[12deg] px-4">
+              <span>
+                {isVariable && !currentVariation ? t('select_options_btn') : t('add_to_cart')}
+              </span>
+              {!(isVariable && !currentVariation) && <span aria-hidden="true">→</span>}
+            </span>
           </button>
         </div>
-        
+
         {enableBuyNow && (
-          <button 
+          <button
+            type="button"
             onClick={handleBuyNow}
-            className="w-full bg-amber-400 hover:bg-amber-500 text-gray-900 font-semibold rounded-md transition shadow-sm py-3 cursor-pointer"
+            className="w-full bg-[#111827] hover:bg-stone-800 text-white font-bold text-xs sm:text-sm uppercase tracking-wider rounded-lg transition shadow-sm py-3 cursor-pointer"
           >
             {t('buy_now')}
           </button>
         )}
       </div>
 
+      {/* Reassurance / Trust Card with Crisp Orange Checkmarks */}
+      <div className="bg-[#f4f6f8] border border-stone-200/70 rounded-xl p-4 sm:p-5 mb-6 space-y-2">
+        {trustPoints.map((point, idx) => (
+          <div key={idx} className="flex items-start gap-2.5 text-sm font-semibold text-[#0f172a]">
+            <svg
+              className="w-4 h-4 text-[#f9690e] mt-0.5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+            </svg>
+            <span className="leading-snug whitespace-pre-wrap">{point}</span>
+          </div>
+        ))}
+      </div>
+
       {/* Sale Together UI */}
       {product.saleTogether && product.saleTogether.length > 0 && (
-        <div className="mb-8 border border-gray-200 rounded-lg p-4 bg-gray-50/50">
-          <h4 className="text-sm font-bold text-gray-900 mb-4">{t('frequently_bought_together')}</h4>
-          <div className="space-y-3">
-            {product.saleTogether.map(st => (
-              <label key={st.id} className="flex items-center gap-3 cursor-pointer p-2 hover:bg-white rounded transition border border-transparent hover:border-gray-200">
-                <input 
+        <div className="mb-6 border border-stone-200 rounded-xl p-4 bg-stone-50/60">
+          <h4 className="text-sm font-bold text-stone-900 mb-3">{t('frequently_bought_together')}</h4>
+          <div className="space-y-2.5">
+            {product.saleTogether.map((st) => (
+              <label
+                key={st.id}
+                className="flex items-center gap-3 cursor-pointer p-2 hover:bg-white rounded-lg transition border border-transparent hover:border-stone-200"
+              >
+                <input
                   type="checkbox"
                   checked={selectedSaleTogether.includes(st.id)}
                   onChange={(e) => {
-                    if (e.target.checked) setSelectedSaleTogether(prev => [...prev, st.id]);
-                    else setSelectedSaleTogether(prev => prev.filter(id => id !== st.id));
+                    if (e.target.checked) setSelectedSaleTogether((prev) => [...prev, st.id]);
+                    else setSelectedSaleTogether((prev) => prev.filter((id) => id !== st.id));
                   }}
-                  className="w-5 h-5 text-orange-700 rounded border-gray-300 focus:ring-orange-500"
+                  className="w-4 h-4 text-[#f9690e] rounded border-stone-300 focus:ring-[#f9690e]"
                 />
-                {st.images?.[0] && <Image width={800} height={800} src={st.images[0]} alt={st.title} className="w-12 h-12 object-cover rounded bg-white border border-gray-100" />}
+                {st.images?.[0] && (
+                  <Image
+                    width={800}
+                    height={800}
+                    src={st.images[0]}
+                    alt={st.title}
+                    className="w-12 h-12 object-cover rounded bg-white border border-stone-100"
+                  />
+                )}
                 <div className="flex-1">
-                  <div className="text-sm font-medium text-gray-900 leading-tight line-clamp-1">{st.title}</div>
-                  <div className="text-sm font-bold text-gray-700">{formatPrice(st.price)}</div>
+                  <div className="text-sm font-medium text-stone-900 leading-tight line-clamp-1">{st.title}</div>
+                  <div className="text-sm font-bold text-[#f9690e]">{formatPrice(st.price)}</div>
                 </div>
               </label>
             ))}
@@ -361,38 +535,47 @@ export default function ProductActions({ product, enableBuyNow = false, onVariat
         </div>
       )}
 
-      {/* Secondary Actions */}
-      <div className="flex flex-wrap gap-3 mb-8">
-        <button 
+      {/* Secondary Utility Actions */}
+      <div className="flex flex-wrap gap-2.5 mb-6">
+        <button
+          type="button"
           onClick={handleToggleWishlist}
-          className={`flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-md border transition ${
-            isWishlisted ? 'bg-orange-500 text-white border-orange-500' : 'text-gray-600 hover:text-orange-600 bg-orange-50/50 border-orange-100'
+          className={`flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-lg border transition cursor-pointer ${
+            isWishlisted
+              ? 'bg-[#f9690e] text-white border-[#f9690e]'
+              : 'text-stone-700 hover:text-[#f9690e] hover:border-[#f9690e]/50 bg-white border-stone-200'
           }`}
         >
-          <svg className="w-4 h-4" fill={isWishlisted ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+          <svg className="w-4 h-4" fill={isWishlisted ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
           {isWishlisted ? t('remove_wishlist') : t('add_wishlist')}
         </button>
-        <button 
+        <button
           type="button"
           onClick={() => router.push('/compare')}
-          className="flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-orange-600 bg-orange-50/50 px-4 py-2 rounded-md border border-orange-100 transition"
+          className="flex items-center gap-2 text-xs font-bold text-stone-700 hover:text-[#f9690e] hover:border-[#f9690e]/50 bg-white px-3.5 py-2 rounded-lg border border-stone-200 transition cursor-pointer"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
           {t('compare')}
         </button>
-        <button 
+        <button
           type="button"
           onClick={() => router.push(`/${contactSlug}`)}
-          className="flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-orange-600 bg-orange-50/50 px-4 py-2 rounded-md border border-orange-100 transition"
+          className="flex items-center gap-2 text-xs font-bold text-stone-700 hover:text-[#f9690e] hover:border-[#f9690e]/50 bg-white px-3.5 py-2 rounded-lg border border-stone-200 transition cursor-pointer"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
           {t('ask_question')}
         </button>
       </div>
 
       {/* Mobile Sticky Bottom Add-to-Cart Bar */}
       {showStickyBar && (
-        <aside 
+        <aside
           aria-label={t('quick_actions_aria')}
           className="lg:hidden fixed bottom-[52px] left-0 right-0 bg-white/95 backdrop-blur-md border-t border-stone-200 z-50 p-2.5 px-4 shadow-[0_-4px_15px_rgba(0,0,0,0.1)] flex items-center justify-between gap-3 animate-in slide-in-from-bottom duration-200 pb-safe"
         >
@@ -410,7 +593,7 @@ export default function ProductActions({ product, enableBuyNow = false, onVariat
             )}
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-stone-900 truncate leading-tight">{product.title}</p>
-              <p className="text-xs font-black text-red-600">{formatPrice(currentPrice)}</p>
+              <p className="text-xs font-black text-[#f9690e]">{formatPrice(currentPrice)}</p>
             </div>
           </div>
 
@@ -418,13 +601,13 @@ export default function ProductActions({ product, enableBuyNow = false, onVariat
             type="button"
             onClick={handleAddToCart}
             disabled={isVariable && !currentVariation}
-            className={`font-extrabold text-xs py-2.5 px-4 rounded-xl shrink-0 shadow-md transition-all cursor-pointer ${
+            className={`font-extrabold text-xs uppercase tracking-wider py-2.5 px-4 rounded-xl shrink-0 shadow-md transition-all cursor-pointer ${
               isVariable && !currentVariation
                 ? 'bg-stone-300 text-stone-500 cursor-not-allowed'
-                : 'bg-red-600 hover:bg-red-700 active:scale-95 text-white'
+                : 'bg-[#f9690e] hover:bg-[#ea580c] active:scale-95 text-white'
             }`}
           >
-            {(isVariable && !currentVariation) ? t('select_options_btn') : t('add_to_cart')}
+            {isVariable && !currentVariation ? t('select_options_btn') : t('add_to_cart')}
           </button>
         </aside>
       )}

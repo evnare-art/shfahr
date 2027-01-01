@@ -44,11 +44,20 @@ export interface HomepageProductItem {
   isPromo: boolean;
 }
 
+export interface CategoryTabGroup {
+  id: string;
+  slug: string;
+  label: string;
+  href: string;
+  products: HomepageProductItem[];
+}
+
 export interface HomepageCatalogData {
   explorerCategories: ExplorerCategoryItem[];
   brandItems: BrandShowcaseItem[];
   promoProducts: HomepageProductItem[];
   featuredProducts: HomepageProductItem[];
+  categoryTabs: CategoryTabGroup[];
 }
 
 export function normalizeBrandName(name: string): string {
@@ -295,20 +304,38 @@ const getCachedRawHomepageCatalog = unstable_cache(
           images: true,
           discountLabel: true,
           isBestSeller: true,
-          categories: { select: { name: true, slug: true } },
+          categories: { select: { id: true, name: true, slug: true } },
         },
         orderBy: { createdAt: 'desc' },
+      }),
+      prisma.brand.findMany({
+        include: {
+          _count: {
+            select: {
+              products: {
+                where: { isDeleted: false },
+              },
+            },
+          },
+          products: {
+            where: { isDeleted: false },
+            orderBy: { createdAt: 'desc' },
+            take: 2,
+            select: { images: true },
+          },
+        },
+        orderBy: { name: 'asc' },
       }),
     ]);
   },
   ['homepage-catalog-raw'],
-  { tags: ['products', 'categories'], revalidate: 3600 }
+  { tags: ['products', 'categories', 'brands'], revalidate: 3600 }
 );
 
-export async function getHomepageCatalogData(locale: string = 'fr'): Promise<HomepageCatalogData> {
+export async function getHomepageCatalogData(locale: string = 'de'): Promise<HomepageCatalogData> {
   const de = isGerman(locale);
   try {
-    const [rawCategories, allDbProds] = await getCachedRawHomepageCatalog();
+    const [rawCategories, allDbProds, rawBrands] = await getCachedRawHomepageCatalog();
 
     const nonEmptyCategories = rawCategories.filter(
       (c) => c._count.products > 0 && Boolean(c.slug)
@@ -324,27 +351,86 @@ export async function getHomepageCatalogData(locale: string = 'fr'): Promise<Hom
       return '';
     };
 
+    // Resolve main categories (unwrap single wrapper root like "Fahrrad" so its children are the main categories)
+    const rawById = new Map(rawCategories.map((c) => [c.id, c]));
+    const childrenByParent = new Map<string, (typeof rawCategories)[number][]>();
+    for (const c of rawCategories) {
+      if (c.parentId && rawById.has(c.parentId)) {
+        const list = childrenByParent.get(c.parentId) || [];
+        list.push(c);
+        childrenByParent.set(c.parentId, list);
+      }
+    }
+    const rootCats = rawCategories.filter((c) => !c.parentId || !rawById.has(c.parentId));
+    const mainCategoryCandidates =
+      rootCats.length === 1 && (childrenByParent.get(rootCats[0].id)?.length || 0) > 0
+        ? childrenByParent.get(rootCats[0].id)!
+        : rootCats;
+
+    const collectDescendantIds = (rootId: string): Set<string> => {
+      const ids = new Set<string>([rootId]);
+      const stack = [rootId];
+      while (stack.length > 0) {
+        const current = stack.pop()!;
+        const kids = childrenByParent.get(current) || [];
+        for (const kid of kids) {
+          if (!ids.has(kid.id)) {
+            ids.add(kid.id);
+            stack.push(kid.id);
+          }
+        }
+      }
+      return ids;
+    };
+
+    const resolveCategoryTreeImage = (catId: string): string => {
+      const direct = rawById.get(catId);
+      if (direct) {
+        const directImg = resolveCategoryImage(direct);
+        if (directImg) return directImg;
+      }
+      const descIds = collectDescendantIds(catId);
+      for (const id of descIds) {
+        const c = rawById.get(id);
+        if (c) {
+          const img = resolveCategoryImage(c);
+          if (img) return img;
+        }
+      }
+      return '';
+    };
+
     const explorerCategories: ExplorerCategoryItem[] = [];
     const usedCategoryIds = new Set<string>();
 
-    for (const spec of PRIORITY_CATEGORY_SPECS) {
-      const matched = spec.slugs
-        .map((s) => bySlug.get(s))
-        .find((c) => c && !usedCategoryIds.has(c.id));
+    // Prioritize real main categories (sorted by total products across category + subcategories)
+    const mainWithTotals = mainCategoryCandidates
+      .map((cat) => {
+        const descIds = collectDescendantIds(cat.id);
+        let totalCount = 0;
+        for (const id of descIds) {
+          totalCount += rawById.get(id)?._count.products || 0;
+        }
+        return { cat, descIds, totalCount };
+      })
+      .filter((entry) => entry.totalCount > 0 && Boolean(entry.cat.slug))
+      .sort((a, b) => b.totalCount - a.totalCount);
 
-      if (matched && matched.slug) {
-        usedCategoryIds.add(matched.id);
-        const catPath = await getCategoryCanonicalPath(matched, rawCategories);
-        explorerCategories.push({
-          id: matched.id,
-          name: de ? spec.labelDe : spec.label,
-          slug: matched.slug,
-          href: localizePath(catPath, locale),
-          desc: de ? spec.descDe : spec.desc,
-          image: resolveCategoryImage(matched),
-          count: matched._count.products,
-        });
-      }
+    for (const entry of mainWithTotals) {
+      if (explorerCategories.length >= 6) break;
+      const { cat, totalCount } = entry;
+      if (!cat.slug || usedCategoryIds.has(cat.id)) continue;
+      usedCategoryIds.add(cat.id);
+      const catPath = await getCategoryCanonicalPath(cat, rawCategories);
+      explorerCategories.push({
+        id: cat.id,
+        name: localizeCategoryName(cat.name, cat.slug, locale),
+        slug: cat.slug,
+        href: localizePath(catPath, locale),
+        desc: de ? 'Auswahl entdecken' : 'Découvrir la sélection',
+        image: resolveCategoryTreeImage(cat.id),
+        count: totalCount,
+      });
     }
 
     if (explorerCategories.length < 6) {
@@ -368,21 +454,21 @@ export async function getHomepageCatalogData(locale: string = 'fr'): Promise<Hom
       }
     }
 
-    const brandItems: BrandShowcaseItem[] = [];
-    for (const spec of PRIORITY_BRAND_SPECS) {
-      const matched = bySlug.get(spec.slug);
-      if (matched && matched.slug && matched._count.products > 0) {
-        const brandPath = await getCategoryCanonicalPath(matched, rawCategories);
-        brandItems.push({
-          id: matched.id,
-          name: spec.label,
-          slug: matched.slug,
-          href: localizePath(brandPath, locale),
-          count: matched._count.products,
-          image: resolveCategoryImage(matched),
-        });
-      }
-    }
+    const brandItems: BrandShowcaseItem[] = [...rawBrands]
+      .filter((b) => b._count.products > 0)
+      .sort((a, b) => b._count.products - a._count.products)
+      .slice(0, 12)
+      .map((brand) => {
+        const productImg = brand.products.find((p) => p.images?.[0])?.images[0] || '';
+        return {
+          id: brand.id,
+          name: brand.name,
+          slug: brand.slug,
+          href: localizePath(`/search?q=${encodeURIComponent(brand.name)}`, locale),
+          count: brand._count.products,
+          image: brand.logo || productImg,
+        };
+      });
 
     const mappedProducts: HomepageProductItem[] = allDbProds.map((p) => {
       const hasDiscountPrice = Boolean(p.compareAtPrice && p.compareAtPrice > p.price);
@@ -416,43 +502,50 @@ export async function getHomepageCatalogData(locale: string = 'fr'): Promise<Hom
       };
     });
 
-    // 1. Dedicated mixed promo products block (interleaved across brands/categories & models)
+    const productCatIdsMap = new Map<string, Set<string>>();
+    for (const p of allDbProds) {
+      productCatIdsMap.set(p.id, new Set(p.categories.map((c) => c.id)));
+    }
+
+    // 1. Dedicated mixed promo products block (interleaved across categories & models)
     const rawPromos = mappedProducts.filter((p) => p.isPromo);
     const promoProducts = interleaveByKey(rawPromos, (p) =>
-      pickProductSubKey(p, ['smartphones', 'tablette-2', 'ordinateur-portable'])
+      pickProductSubKey(p, ['fahrrad'])
     );
 
-    // 2. Diversified catalog buckets for the Category Tabs section
-    const smartphonePool = interleaveByKey(
-      mappedProducts.filter((p) => p.tabBucket === 'smartphones'),
-      (p) => pickProductSubKey(p, ['smartphones']),
-      ['apple-tablette-2', 'samsumg', 'xiaomi', 'vivo', 'huawei', 'motorola', 'smartphone-gaming', 'honor', 'crosscall']
-    ).slice(0, 20);
+    // 2. Dynamic product groups for each Main Category (including products from its subcategories)
+    const categoryTabs: CategoryTabGroup[] = [];
+    for (const { cat, descIds } of mainWithTotals) {
+      if (!cat.slug) continue;
+      const matching = mappedProducts.filter((p) => {
+        const pIds = productCatIdsMap.get(p.id);
+        if (!pIds) return false;
+        for (const id of pIds) {
+          if (descIds.has(id)) return true;
+        }
+        return false;
+      });
+      if (matching.length === 0) continue;
 
-    const smartwatchPool = diversifyWithinGroup(
-      mappedProducts.filter((p) => p.tabBucket === 'smartwatches')
-    ).slice(0, 20);
+      const diversified = diversifyWithinGroup(matching).slice(0, 16);
+      const catPath = await getCategoryCanonicalPath(cat, rawCategories);
+      categoryTabs.push({
+        id: cat.id,
+        slug: cat.slug,
+        label: localizeCategoryName(cat.name, cat.slug, locale),
+        href: localizePath(catPath, locale),
+        products: diversified,
+      });
+    }
 
-    const laptopPool = interleaveByKey(
-      mappedProducts.filter((p) => p.tabBucket === 'laptops'),
-      (p) => pickProductSubKey(p, ['ordinateur-portable']),
-      ['macbook', 'notebook']
-    ).slice(0, 20);
-
-    const tabletPool = interleaveByKey(
-      mappedProducts.filter((p) => p.tabBucket === 'tablets'),
-      (p) => pickProductSubKey(p, ['tablette-2']),
-      ['apple-tablette-2', 'samsung', 'tcl', 'crosscoll']
-    ).slice(0, 16);
-
-    // 3. Strictly interleave across the 4 categories so "Tous" always presents a clean mix
-    const bucketQueues = [smartphonePool, smartwatchPool, laptopPool, tabletPool];
+    // 3. Interleave across all main categories so "Alle" presents a balanced mix
     const featuredProducts: HomepageProductItem[] = [];
     const seenFeaturedIds = new Set<string>();
-    const maxLen = Math.max(...bucketQueues.map((q) => q.length), 0);
+    const tabQueues = categoryTabs.map((t) => t.products);
+    const maxLen = Math.max(...tabQueues.map((q) => q.length), 0);
 
     for (let i = 0; i < maxLen; i++) {
-      for (const queue of bucketQueues) {
+      for (const queue of tabQueues) {
         const item = queue[i];
         if (item && !seenFeaturedIds.has(item.id)) {
           seenFeaturedIds.add(item.id);
@@ -461,11 +554,17 @@ export async function getHomepageCatalogData(locale: string = 'fr'): Promise<Hom
       }
     }
 
+    // Fallback if no main categories exist yet
+    if (featuredProducts.length === 0 && mappedProducts.length > 0) {
+      featuredProducts.push(...diversifyWithinGroup(mappedProducts).slice(0, 20));
+    }
+
     return {
       explorerCategories,
       brandItems,
       promoProducts,
       featuredProducts,
+      categoryTabs,
     };
   } catch (error) {
     console.error('Failed to load homepage catalog data:', error);
@@ -474,6 +573,7 @@ export async function getHomepageCatalogData(locale: string = 'fr'): Promise<Hom
       brandItems: [],
       promoProducts: [],
       featuredProducts: [],
+      categoryTabs: [],
     };
   }
 }

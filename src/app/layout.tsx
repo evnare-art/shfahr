@@ -58,13 +58,11 @@ export async function generateMetadata(): Promise<Metadata> {
   ]);
   
   const faviconUrl = settingsMap['FAVICON_IMAGE'];
-  const title = settingsMap['HOME_META_TITLE'] || `${storeName} | High-Tech Suisse`;
+  const title = settingsMap['HOME_META_TITLE'] || `${storeName} | E-Bikes, Fahrräder & Zubehör`;
   const defaultDesc =
-    locale === 'de'
-      ? 'Entdecken Sie unsere große Auswahl an Smartphones, Smartwatches, Laptops und Tablets zu besten Preisen in der Schweiz.'
-      : 'Découvrez notre vaste sélection de smartphones, montres connectées, ordinateurs portables et tablettes aux meilleurs prix en Suisse.';
+    'Entdecken Sie unsere große Auswahl an E-Bikes, Mountainbikes, Gravel Bikes, Rennrädern und Fahrradzubehör führender Marken bei HAM BIKE.';
   const description = settingsMap['HOME_META_DESCRIPTION'] || defaultDesc;
-  const ogImage = settingsMap['HEADER_LOGO_IMAGE'] || '/logo.jpg';
+  const ogImage = settingsMap['HEADER_LOGO_IMAGE'] || '/logo-ham-bike.png';
 
   const baseUrl = SITE_URL;
 

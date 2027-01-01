@@ -9,12 +9,15 @@ import ProductCarouselCard, {
   ProductItem,
   TechTabBucket,
 } from '@/components/home/ProductCarouselCard';
-import { useTranslations } from 'next-intl';
+import type { CategoryTabGroup } from '@/lib/homepageData';
+import { useTranslations, useLocale } from 'next-intl';
+import { localizePath } from '@/lib/i18nRouting';
 
 export type { ProductItem, TechTabBucket };
 
 interface FeaturedProductTabsProps {
   initialProducts?: ProductItem[];
+  categoryTabs?: CategoryTabGroup[];
 }
 
 function inferTechBucket(p: ProductItem): TechTabBucket {
@@ -58,6 +61,7 @@ const TAB_FOOTER_LINKS: Record<string, { label: string; href: string }> = {
 
 export default function FeaturedProductTabs({
   initialProducts = [],
+  categoryTabs = [],
 }: FeaturedProductTabsProps) {
   const [activeTab, setActiveTab] = useState<string>('all');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -69,29 +73,29 @@ export default function FeaturedProductTabs({
   const [quickViewProduct, setQuickViewProduct] = useState<any | null>(null);
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
   const t = useTranslations('Home.featured_tabs');
+  const locale = useLocale();
 
   const products = initialProducts;
+  const hasDynamicTabs = categoryTabs.length > 0;
 
-  const tabs = [
-    { id: 'all', label: t('tab_all') },
-    { id: 'smartphones', label: t('tab_smartphones') },
-    { id: 'smartwatches', label: t('tab_smartwatches') },
-    { id: 'laptops', label: t('tab_laptops') },
-    { id: 'tablets', label: t('tab_tablets') },
-  ];
-
-  const localizedFooterLinks: Record<string, { label: string; href: string }> = {
-    all: { label: t('footer_all'), href: TAB_FOOTER_LINKS.all.href },
-    smartphones: { label: t('footer_smartphones'), href: TAB_FOOTER_LINKS.smartphones.href },
-    smartwatches: { label: t('footer_smartwatches'), href: TAB_FOOTER_LINKS.smartwatches.href },
-    laptops: { label: t('footer_laptops'), href: TAB_FOOTER_LINKS.laptops.href },
-    tablets: { label: t('footer_tablets'), href: TAB_FOOTER_LINKS.tablets.href },
-  };
+  const tabs = React.useMemo(() => {
+    if (hasDynamicTabs) {
+      return [
+        { id: 'all', label: t('tab_all') },
+        ...categoryTabs.map((cat) => ({
+          id: cat.id,
+          label: cat.label,
+        })),
+      ];
+    }
+    return [{ id: 'all', label: t('tab_all') }];
+  }, [hasDynamicTabs, categoryTabs, t]);
 
   const filteredProducts = React.useMemo(() => {
     if (activeTab === 'all') return products;
-    return products.filter((p) => inferTechBucket(p) === activeTab);
-  }, [products, activeTab]);
+    const matched = categoryTabs.find((cat) => cat.id === activeTab);
+    return matched ? matched.products : products;
+  }, [products, categoryTabs, activeTab]);
 
   const handleToggleWishlist = (e: React.MouseEvent, prod: ProductItem) => {
     e.preventDefault();
@@ -176,7 +180,16 @@ export default function FeaturedProductTabs({
   };
 
   const hasSlider = filteredProducts.length > 4;
-  const activeFooterLink = localizedFooterLinks[activeTab] || localizedFooterLinks.all;
+  const activeDynamicTab = categoryTabs.find((cat) => cat.id === activeTab);
+  const activeFooterLink = activeDynamicTab
+    ? {
+        label: `Alle ${activeDynamicTab.label} ansehen`,
+        href: activeDynamicTab.href,
+      }
+    : {
+        label: t('footer_all'),
+        href: localizePath('/shop', locale),
+      };
 
   return (
     <section

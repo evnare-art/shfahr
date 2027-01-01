@@ -192,8 +192,15 @@ export default function Header({
   };
 
   // Build structured category tree (Parent -> Subcategories -> Sub-subcategories)
-  const categoryTree = useMemo<CategoryNode[]>(() => {
-    if (!categories || categories.length === 0) return [];
+  // If all categories live under a single wrapper root (e.g. "Fahrrad"), unwrap it so its children
+  // become the horizontal main columns of the Mega Menu.
+  const { megaMenuColumns, wrapperRoot } = useMemo<{
+    megaMenuColumns: CategoryNode[];
+    wrapperRoot: CategoryNode | null;
+  }>(() => {
+    if (!categories || categories.length === 0) {
+      return { megaMenuColumns: [], wrapperRoot: null };
+    }
     const nodeMap = new Map<string, CategoryNode>();
     for (const cat of categories) {
       nodeMap.set(cat.id, { ...cat, children: [] });
@@ -206,16 +213,31 @@ export default function Header({
         roots.push(node);
       }
     }
-    // Sort: categories with subcategories first, then alphabetically
+
+    const sortRecursive = (nodes: CategoryNode[]) => {
+      nodes.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+      for (const n of nodes) {
+        if (n.children.length > 0) sortRecursive(n.children);
+      }
+    };
+    sortRecursive(roots);
+
+    if (roots.length === 1 && roots[0].children.length > 0) {
+      const cols = [...roots[0].children];
+      cols.sort((a, b) => {
+        if (b.children.length > 0 && a.children.length === 0) return 1;
+        if (a.children.length > 0 && b.children.length === 0) return -1;
+        return a.name.localeCompare(b.name, 'de');
+      });
+      return { megaMenuColumns: cols, wrapperRoot: roots[0] };
+    }
+
     roots.sort((a, b) => {
       if (b.children.length > 0 && a.children.length === 0) return 1;
       if (a.children.length > 0 && b.children.length === 0) return -1;
       return a.name.localeCompare(b.name, 'de');
     });
-    for (const r of roots) {
-      r.children.sort((a, b) => a.name.localeCompare(b.name, 'de'));
-    }
-    return roots;
+    return { megaMenuColumns: roots, wrapperRoot: null };
   }, [categories]);
 
   const openMegaMenu = () => {
@@ -279,16 +301,16 @@ export default function Header({
           {/* CENTER: Skewed Parallelogram Navigation Bar (Desktop) */}
           <nav
             aria-label="Hauptnavigation"
-            className="hidden lg:flex items-center justify-center flex-1 max-w-3xl"
+            className="hidden lg:flex items-center justify-center flex-1 px-4"
           >
-            <div className="relative flex items-center px-3 py-1.5 -skew-x-[18deg] bg-[#111111]/92 backdrop-blur-xl border border-[#f9690e]/60 shadow-[0_6px_28px_rgba(249,105,14,0.25),inset_0_1px_0_rgba(255,255,255,0.12)] before:content-[''] before:absolute before:inset-y-0 before:right-0 before:w-[3px] before:bg-gradient-to-b before:from-[#ff8c38] before:via-[#f9690e] before:to-[#ea580c] before:shadow-[0_0_12px_#f9690e]">
+            <div className="relative inline-flex items-center gap-1 px-2.5 py-1.5 -skew-x-[18deg] rounded-[6px] bg-gradient-to-r from-[#141414]/82 via-[#1b130f]/86 to-[#291408]/82 backdrop-blur-xl border border-[#f9690e]/65 shadow-[0_4px_24px_rgba(249,105,14,0.28),inset_0_1px_0_rgba(255,255,255,0.16)] after:content-[''] after:absolute after:inset-y-0 after:-right-[1px] after:w-[3px] after:rounded-r-[6px] after:bg-gradient-to-b after:from-[#ff9e44] after:via-[#f9690e] after:to-[#ea580c] after:shadow-[0_0_14px_#f9690e]">
               {/* 1. Startseite */}
               <Link
                 href={localizePath('/', locale)}
-                className={`relative px-5 py-2 text-[13px] font-bold tracking-wide transition-all duration-200 ${
+                className={`relative px-5 py-1.5 rounded-[4px] text-[13px] font-bold tracking-wide transition-all duration-200 ${
                   isNavActive('/')
-                    ? 'bg-gradient-to-r from-[#f9690e] to-[#ff7b24] text-white shadow-[0_0_18px_rgba(249,105,14,0.55)]'
-                    : 'text-white/90 hover:text-[#ff8c38]'
+                    ? 'bg-gradient-to-r from-[#f9690e] to-[#ff8533] text-white shadow-[0_0_18px_rgba(249,105,14,0.65)]'
+                    : 'text-white/90 hover:text-[#ff9e44]'
                 }`}
               >
                 <span className="inline-block skew-x-[18deg]">Startseite</span>
@@ -297,10 +319,10 @@ export default function Header({
               {/* 2. Shop */}
               <Link
                 href={localizePath('/shop', locale)}
-                className={`relative px-5 py-2 text-[13px] font-bold tracking-wide transition-all duration-200 ${
+                className={`relative px-5 py-1.5 rounded-[4px] text-[13px] font-bold tracking-wide transition-all duration-200 ${
                   isNavActive('/shop')
-                    ? 'bg-gradient-to-r from-[#f9690e] to-[#ff7b24] text-white shadow-[0_0_18px_rgba(249,105,14,0.55)]'
-                    : 'text-white/90 hover:text-[#ff8c38]'
+                    ? 'bg-gradient-to-r from-[#f9690e] to-[#ff8533] text-white shadow-[0_0_18px_rgba(249,105,14,0.65)]'
+                    : 'text-white/90 hover:text-[#ff9e44]'
                 }`}
               >
                 <span className="inline-block skew-x-[18deg]">Shop</span>
@@ -316,10 +338,10 @@ export default function Header({
                   type="button"
                   onClick={() => setIsMegaMenuOpen((prev) => !prev)}
                   aria-expanded={isMegaMenuOpen}
-                  className={`relative px-5 py-2 text-[13px] font-bold tracking-wide transition-all duration-200 flex items-center cursor-pointer ${
+                  className={`relative px-5 py-1.5 rounded-[4px] text-[13px] font-bold tracking-wide transition-all duration-200 flex items-center cursor-pointer ${
                     isMegaMenuOpen
-                      ? 'bg-gradient-to-r from-[#f9690e] to-[#ff7b24] text-white shadow-[0_0_18px_rgba(249,105,14,0.55)]'
-                      : 'text-white/90 hover:text-[#ff8c38]'
+                      ? 'bg-gradient-to-r from-[#f9690e] to-[#ff8533] text-white shadow-[0_0_18px_rgba(249,105,14,0.65)]'
+                      : 'text-white/90 hover:text-[#ff9e44]'
                   }`}
                 >
                   <span className="inline-flex items-center gap-1.5 skew-x-[18deg]">
@@ -341,10 +363,10 @@ export default function Header({
               {/* 4. Blog */}
               <Link
                 href={localizePath('/blog', locale)}
-                className={`relative px-5 py-2 text-[13px] font-bold tracking-wide transition-all duration-200 ${
+                className={`relative px-5 py-1.5 rounded-[4px] text-[13px] font-bold tracking-wide transition-all duration-200 ${
                   isNavActive('/blog')
-                    ? 'bg-gradient-to-r from-[#f9690e] to-[#ff7b24] text-white shadow-[0_0_18px_rgba(249,105,14,0.55)]'
-                    : 'text-white/90 hover:text-[#ff8c38]'
+                    ? 'bg-gradient-to-r from-[#f9690e] to-[#ff8533] text-white shadow-[0_0_18px_rgba(249,105,14,0.65)]'
+                    : 'text-white/90 hover:text-[#ff9e44]'
                 }`}
               >
                 <span className="inline-block skew-x-[18deg]">Blog</span>
@@ -353,10 +375,10 @@ export default function Header({
               {/* 5. Kontakt */}
               <Link
                 href={localizePath('/contact', locale)}
-                className={`relative px-5 py-2 text-[13px] font-bold tracking-wide transition-all duration-200 ${
+                className={`relative px-5 py-1.5 rounded-[4px] text-[13px] font-bold tracking-wide transition-all duration-200 ${
                   isNavActive('/contact')
-                    ? 'bg-gradient-to-r from-[#f9690e] to-[#ff7b24] text-white shadow-[0_0_18px_rgba(249,105,14,0.55)]'
-                    : 'text-white/90 hover:text-[#ff8c38]'
+                    ? 'bg-gradient-to-r from-[#f9690e] to-[#ff8533] text-white shadow-[0_0_18px_rgba(249,105,14,0.65)]'
+                    : 'text-white/90 hover:text-[#ff9e44]'
                 }`}
               >
                 <span className="inline-block skew-x-[18deg]">Kontakt</span>
@@ -368,7 +390,7 @@ export default function Header({
           <div className="flex items-center gap-2 sm:gap-3.5 flex-shrink-0">
             {/* Currency Switcher (CHF / EUR) */}
             <div className="hidden sm:block">
-              <CurrencySwitcher variant="topbar" />
+              <CurrencySwitcher variant="topbar" dark={isDarkSurface} />
             </div>
             <div className="sm:hidden">
               <CurrencySwitcher variant="compact" />
@@ -484,34 +506,34 @@ export default function Header({
           </div>
         </div>
 
-        {/* STRUCTURED KATEGORIEN MEGA MENU (Desktop) */}
+        {/* STRUCTURED KATEGORIEN MEGA MENU (Desktop - Horizontal Main Categories + Subcategories Underneath) */}
         {isMegaMenuOpen && (
           <div
             onMouseEnter={openMegaMenu}
             onMouseLeave={closeMegaMenuDelayed}
-            className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-full mt-1 w-[min(92vw,1120px)] z-50 animate-in fade-in slide-in-from-top-2 duration-150"
+            className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-full mt-1 w-[min(95vw,1260px)] z-50 animate-in fade-in slide-in-from-top-2 duration-150"
           >
             <div className="rounded-2xl bg-[#141414]/96 backdrop-blur-2xl border border-[#f9690e]/40 shadow-[0_24px_64px_rgba(0,0,0,0.55)] overflow-hidden text-white">
               {/* Top Orange Accent Bar */}
               <div className="h-1 w-full bg-gradient-to-r from-[#f9690e] via-[#ff8c38] to-[#ea580c]" />
 
-              <div className="p-7 max-h-[70vh] overflow-y-auto">
-                {categoryTree.length > 0 ? (
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-8 gap-y-7">
-                    {categoryTree.map((parentCat) => (
-                      <div key={parentCat.id} className="space-y-3">
-                        {/* Parent Category Heading */}
+              <div className="p-6 xl:p-7 max-h-[72vh] overflow-y-auto overflow-x-auto">
+                {megaMenuColumns.length > 0 ? (
+                  <div className="flex flex-row items-start gap-6 xl:gap-8 min-w-max lg:min-w-0">
+                    {megaMenuColumns.map((mainCat) => (
+                      <div key={mainCat.id} className="flex-1 min-w-[165px] space-y-3">
+                        {/* Main Category Horizontal Column Header */}
                         <Link
-                          href={localizePath(`/${parentCat.slug || parentCat.id}`, locale)}
+                          href={localizePath(`/${mainCat.slug || mainCat.id}`, locale)}
                           onClick={() => setIsMegaMenuOpen(false)}
-                          className="group flex items-center justify-between pb-2 border-b border-white/12 text-sm font-extrabold uppercase tracking-wider text-white hover:text-[#f9690e] transition-colors"
+                          className="group flex items-center justify-between gap-2 pb-2.5 border-b border-white/15 text-[13px] font-extrabold uppercase tracking-wider text-white hover:text-[#f9690e] transition-colors whitespace-nowrap"
                         >
                           <span className="flex items-center gap-2">
-                            <span className="w-1.5 h-4 rounded-full bg-[#f9690e] inline-block" />
-                            <span>{parentCat.name}</span>
+                            <span className="w-1.5 h-4 rounded-full bg-[#f9690e] inline-block shrink-0" />
+                            <span>{mainCat.name}</span>
                           </span>
                           <svg
-                            className="w-3.5 h-3.5 text-[#f9690e] opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all"
+                            className="w-3.5 h-3.5 text-[#f9690e] opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -520,25 +542,25 @@ export default function Header({
                           </svg>
                         </Link>
 
-                        {/* Subcategories List */}
-                        {parentCat.children.length > 0 ? (
-                          <ul className="space-y-1.5">
-                            {parentCat.children.map((subCat) => (
+                        {/* Subcategories Stacked Underneath Each Main Category */}
+                        {mainCat.children.length > 0 ? (
+                          <ul className="space-y-2">
+                            {mainCat.children.map((subCat) => (
                               <li key={subCat.id} className="space-y-1">
                                 <Link
                                   href={localizePath(`/${subCat.slug || subCat.id}`, locale)}
                                   onClick={() => setIsMegaMenuOpen(false)}
-                                  className="group flex items-center gap-2 text-[13px] font-medium text-stone-300 hover:text-[#f9690e] transition-colors py-0.5"
+                                  className="group flex items-center gap-2 text-[13px] font-semibold text-stone-200 hover:text-[#f9690e] transition-colors py-0.5"
                                 >
-                                  <span className="w-1.5 h-1.5 rounded-full bg-stone-600 group-hover:bg-[#f9690e] transition-colors shrink-0" />
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#f9690e]/70 group-hover:bg-[#f9690e] transition-colors shrink-0" />
                                   <span className="group-hover:translate-x-0.5 transition-transform">
                                     {subCat.name}
                                   </span>
                                 </Link>
 
-                                {/* Third-level subcategories if present */}
+                                {/* Third-level subcategories underneath */}
                                 {subCat.children.length > 0 && (
-                                  <ul className="pl-4 space-y-1 border-l border-white/10 ml-0.5">
+                                  <ul className="pl-3.5 space-y-1 border-l border-white/10 ml-0.5">
                                     {subCat.children.map((grandChild) => (
                                       <li key={grandChild.id}>
                                         <Link
@@ -557,7 +579,7 @@ export default function Header({
                           </ul>
                         ) : (
                           <Link
-                            href={localizePath(`/${parentCat.slug || parentCat.id}`, locale)}
+                            href={localizePath(`/${mainCat.slug || mainCat.id}`, locale)}
                             onClick={() => setIsMegaMenuOpen(false)}
                             className="inline-flex items-center gap-1.5 text-xs text-stone-400 hover:text-[#f9690e] transition-colors"
                           >
@@ -576,14 +598,25 @@ export default function Header({
               </div>
 
               {/* Mega Menu Bottom Bar */}
-              <div className="px-7 py-3.5 bg-black/50 border-t border-white/10 flex items-center justify-between">
-                <span className="text-xs text-stone-400">
-                  Entdecken Sie das gesamte Sortiment von <strong className="text-white">HAM BIKE</strong>
-                </span>
+              <div className="px-7 py-3.5 bg-black/50 border-t border-white/10 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3 text-xs text-stone-400">
+                  <span>
+                    Entdecken Sie das gesamte Sortiment von <strong className="text-white">HAM BIKE</strong>
+                  </span>
+                  {wrapperRoot && (
+                    <Link
+                      href={localizePath(`/${wrapperRoot.slug || wrapperRoot.id}`, locale)}
+                      onClick={() => setIsMegaMenuOpen(false)}
+                      className="text-[#f9690e] hover:text-[#ff8c38] font-semibold underline underline-offset-2"
+                    >
+                      Alle {wrapperRoot.name} →
+                    </Link>
+                  )}
+                </div>
                 <Link
                   href={localizePath('/shop', locale)}
                   onClick={() => setIsMegaMenuOpen(false)}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#f9690e] hover:bg-[#ea580c] px-5 py-2 text-xs font-extrabold uppercase tracking-wider text-white transition-all shadow-md shadow-orange-600/30"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#f9690e] hover:bg-[#ea580c] px-5 py-2 text-xs font-extrabold uppercase tracking-wider text-white transition-all shadow-md shadow-orange-600/30 shrink-0"
                 >
                   <span>Alle Produkte ansehen</span>
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -9,11 +9,13 @@ import { CURRENCY_COOKIE_NAME, SupportedCurrency } from '@/lib/currency';
 
 type CurrencySwitcherProps = {
   variant?: 'topbar' | 'compact' | 'drawer';
+  dark?: boolean;
   onSwitched?: () => void;
 };
 
 export default function CurrencySwitcher({
   variant = 'topbar',
+  dark = false,
   onSwitched,
 }: CurrencySwitcherProps) {
   const { currency, setCurrency } = useCurrency();
@@ -133,7 +135,11 @@ export default function CurrencySwitcher({
     <div
       role="group"
       aria-label={t('currency_label')}
-      className="inline-flex items-center gap-1 rounded-full border border-stone-200/90 bg-stone-50/90 px-1.5 py-0.5 shadow-2xs"
+      className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 backdrop-blur-md transition-colors ${
+        dark
+          ? 'border border-white/20 bg-[#111111]/70 shadow-sm'
+          : 'border border-stone-200/90 bg-stone-50/90 shadow-2xs'
+      }`}
     >
       <button
         type="button"
@@ -141,10 +147,14 @@ export default function CurrencySwitcher({
         onClick={() => handleSelect('CHF')}
         aria-pressed={active === 'CHF'}
         title="CHF"
-        className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide transition-all cursor-pointer ${
+        className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide transition-all cursor-pointer ${
           active === 'CHF'
-            ? 'bg-stone-900 text-white shadow-2xs'
-            : 'text-stone-600 hover:text-stone-900'
+            ? dark
+              ? 'bg-[#f9690e] text-white shadow-[0_0_10px_rgba(249,105,14,0.5)]'
+              : 'bg-stone-900 text-white shadow-2xs'
+            : dark
+              ? 'text-white/75 hover:text-white'
+              : 'text-stone-600 hover:text-stone-900'
         }`}
       >
         CHF
@@ -155,10 +165,14 @@ export default function CurrencySwitcher({
         onClick={() => handleSelect('EUR')}
         aria-pressed={active === 'EUR'}
         title="Euro (€)"
-        className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide transition-all cursor-pointer ${
+        className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide transition-all cursor-pointer ${
           active === 'EUR'
-            ? 'bg-stone-900 text-white shadow-2xs'
-            : 'text-stone-600 hover:text-stone-900'
+            ? dark
+              ? 'bg-[#f9690e] text-white shadow-[0_0_10px_rgba(249,105,14,0.5)]'
+              : 'bg-stone-900 text-white shadow-2xs'
+            : dark
+              ? 'text-white/75 hover:text-white'
+              : 'text-stone-600 hover:text-stone-900'
         }`}
       >
         EUR (€)

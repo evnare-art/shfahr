@@ -80,20 +80,23 @@ export default function WaeltHeroSlider({ config, isPreview, sectionId }: WaeltH
       },
     ];
 
-    if (config?.slide2Image && !config.slide2Image.includes('hero-slide-2')) {
-      list.push({
-        id: 'slide-2',
-        image: config.slide2Image,
-        scriptTitle: pickText(config?.slide2Script, 'Promo!', t('slide2_script')),
-        titleLine1: pickText(config?.slide2TitleLine1, 'NOTEBOOK & MACBOOK', t('slide2_title1')),
-        titleLine2: config?.slide2TitleLine2 || t('slide2_title2'),
-        subtitle: pickText(config?.slide2Subtitle, 'LES MEILLEURES OFFRES SUR NOTRE SÉLECTION', t('slide2_subtitle')),
-        ctaText: pickText(config?.slide2CtaText, 'VOIR LES OFFRES', t('slide2_cta')),
-        ctaLink: config?.slide2CtaLink || '/shop',
-        align: 'left',
-        fallbackBg: '#111111',
-      });
-    }
+    const resolvedSlide2Image =
+      config?.slide2Image && !config.slide2Image.includes('hero-slide-2')
+        ? config.slide2Image
+        : '/hero-hambike-2.jpg';
+
+    list.push({
+      id: 'slide-2',
+      image: resolvedSlide2Image,
+      scriptTitle: pickText(config?.slide2Script, 'Promo!', t('slide2_script')),
+      titleLine1: pickText(config?.slide2TitleLine1, 'NOTEBOOK & MACBOOK', t('slide2_title1')),
+      titleLine2: config?.slide2TitleLine2 || t('slide2_title2'),
+      subtitle: pickText(config?.slide2Subtitle, 'LES MEILLEURES OFFRES SUR NOTRE SÉLECTION', t('slide2_subtitle')),
+      ctaText: pickText(config?.slide2CtaText, 'VOIR LES OFFRES', t('slide2_cta')),
+      ctaLink: config?.slide2CtaLink || '/mountainbike',
+      align: 'left',
+      fallbackBg: '#111111',
+    });
 
     return list;
   }, [config, t, isDe]);
@@ -175,7 +178,7 @@ export default function WaeltHeroSlider({ config, isPreview, sectionId }: WaeltH
             />
 
             {/* Slide Content Container */}
-            <div className="relative z-10 h-full max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-16 pt-24 flex items-end sm:items-center pb-14 sm:pb-0">
+            <div className="relative z-10 h-full max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-16 pt-24 pb-20 sm:pb-24 flex items-end sm:items-center">
               <div
                 key={`${slide.id}-${activeSlide}`}
                 className="w-full md:w-[60%] lg:w-[52%] text-left"
@@ -256,9 +259,9 @@ export default function WaeltHeroSlider({ config, isPreview, sectionId }: WaeltH
         </>
       )}
 
-      {/* Bottom-Center Pagination Dots */}
+      {/* Bottom-Center Pagination Dots (positioned above floating TrustBar) */}
       {slides.length > 1 && (
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5">
+        <div className="absolute bottom-14 sm:bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5">
           {slides.map((slide, idx) => {
             const isActive = idx === activeSlide;
             return (

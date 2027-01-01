@@ -18,8 +18,8 @@ export const dynamic = 'force-dynamic';
 
 const DEFAULT_LAYOUT: SectionConfig[] = [
   { id: 'sec_1', type: 'Hero', name: 'Slider Hero & Réassurance', enabled: true, settings: {} },
-  { id: 'sec_promo_bento', type: 'WaeltPromoBento', name: 'Mosaïque Promo & Code Bienvenue', enabled: true, settings: {} },
   { id: 'sec_categories', type: 'CategoryExplorer', name: 'Explorer par Catégorie', enabled: true, settings: {} },
+  { id: 'sec_promo_bento', type: 'WaeltPromoBento', name: 'Mosaïque Promo & Code Bienvenue', enabled: true, settings: {} },
   { id: 'sec_promos', type: 'PromoProductsSection', name: 'Articles en Promotion', enabled: true, settings: {} },
   { id: 'sec_featured', type: 'FeaturedProductTabs', name: 'Produits en Vedette', enabled: true, settings: {} },
   { id: 'sec_brands', type: 'BrandShowcase', name: 'Nos Grandes Marques', enabled: true, settings: {} },
@@ -34,7 +34,7 @@ export default async function Home() {
     getHomepageCatalogData(locale),
   ]);
 
-  const { explorerCategories, brandItems, promoProducts, featuredProducts } = catalogData;
+  const { explorerCategories, brandItems, promoProducts, featuredProducts, categoryTabs } = catalogData;
 
   let layout: SectionConfig[] = DEFAULT_LAYOUT;
   try {
@@ -73,7 +73,13 @@ export default async function Home() {
       case 'FeaturedProductTabs':
       case 'BestDeals':
       case 'ProductGrid':
-        return <FeaturedProductTabs key={section.id} initialProducts={featuredProducts} />;
+        return (
+          <FeaturedProductTabs
+            key={section.id}
+            initialProducts={featuredProducts}
+            categoryTabs={categoryTabs}
+          />
+        );
       case 'BrandShowcase':
         return <BrandShowcase key={section.id} brands={brandItems} />;
       case 'HeatingGuideBlogs':

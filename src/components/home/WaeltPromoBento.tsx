@@ -30,33 +30,47 @@ interface WaeltPromoBentoProps {
 export default function WaeltPromoBento({ config }: WaeltPromoBentoProps) {
   const t = useTranslations('Home.promo_bento');
   const locale = normalizeLocale(useLocale());
-  const isDe = locale === 'de';
-  const pickText = (val: string | undefined, frDefault: string, translated: string) => {
-    if (!val || (isDe && val.trim() === frDefault.trim())) return translated;
-    return val;
-  };
 
   const accentColor = config?.accentColor || '#f9690e';
 
-  const watchImage = config?.watchImage || '/promo-smartwatch.png';
-  const watchBadge = pickText(config?.watchBadge, 'AUX PRIX JUSTES !', t('watch_badge'));
-  const watchLink = localizePath(
-    config?.watchLink || '/smartwatches-montres-de-sport',
+  const isLegacyImage = (src?: string) =>
+    !src ||
+    src.includes('promo-smartwatch') ||
+    src.includes('promo-laptops') ||
+    src.includes('promo-smartphones');
+
+  const isLegacyLink = (href?: string) =>
+    !href ||
+    href.includes('smartwatches') ||
+    href.includes('ordinateur-portable') ||
+    href.includes('smartphones');
+
+  // Left tall card: RADON Jealous
+  const leftImage = !isLegacyImage(config?.watchImage)
+    ? config!.watchImage!
+    : '/promo-radon-jealous.jpg';
+  const leftLink = localizePath(
+    !isLegacyLink(config?.watchLink) ? config!.watchLink! : '/mountainbike',
     locale
   );
 
-  const laptopImage = config?.laptopImage || '/promo-laptops.png';
-  const laptopSubtitle = pickText(config?.laptopSubtitle, 'MACBOOK & NOTEBOOK', t('laptop_subtitle'));
-  const laptopBadge = pickText(config?.laptopBadge, 'À PRIX CASSÉS', t('laptop_badge'));
-  const laptopLink = localizePath(
-    config?.laptopLink || '/ordinateur-portable',
+  // Top Card 1: PUKY
+  const topCard1Image = !isLegacyImage(config?.laptopImage)
+    ? config!.laptopImage!
+    : '/promo-puky.jpg';
+  const topCard1Link = localizePath(
+    !isLegacyLink(config?.laptopLink) ? config!.laptopLink! : '/kinderfahrrad',
     locale
   );
 
-  const phoneImage = config?.phoneImage || '/promo-smartphones.png';
-  const phoneSubtitle = pickText(config?.phoneSubtitle, 'PROFITEZ DES MEILLEURES OFFRES', t('phone_subtitle'));
-  const phoneBadge = pickText(config?.phoneBadge, "JUSQU'À 30% DE RÉDUCTION", t('phone_badge'));
-  const phoneLink = localizePath(config?.phoneLink || '/smartphones', locale);
+  // Top Card 2: CUBE AIMS
+  const topCard2Image = !isLegacyImage(config?.phoneImage)
+    ? config!.phoneImage!
+    : '/promo-cube-aims.jpg';
+  const topCard2Link = localizePath(
+    !isLegacyLink(config?.phoneLink) ? config!.phoneLink! : '/mountainbike',
+    locale
+  );
 
   return (
     <section
@@ -64,100 +78,129 @@ export default function WaeltPromoBento({ config }: WaeltPromoBentoProps) {
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-6 sm:py-8"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Left Tall Card: Smartwatch */}
+        {/* LEFT TALL CARD: RADON — Radon Jealous */}
         <div className="lg:col-span-3">
           <Link
-            href={watchLink}
-            aria-label={`Smartwatch — ${watchBadge}`}
-            className="group relative block rounded-2xl overflow-hidden border border-stone-200/90 bg-[#e5e5e5] aspect-[270/371] max-w-sm mx-auto w-full lg:max-w-none lg:aspect-auto lg:h-full shadow-xs hover:shadow-xl hover:border-[#f9690e]/50 transition-all duration-300"
+            href={leftLink}
+            aria-label="Radon Jealous — Trail- und All-Mountain-Performance"
+            className="group relative block rounded-2xl overflow-hidden border border-stone-200/90 bg-stone-900 aspect-[3/4] max-w-sm mx-auto w-full lg:max-w-none lg:aspect-auto lg:h-full min-h-[360px] shadow-sm hover:shadow-xl hover:border-[#f9690e]/60 transition-all duration-300"
           >
             <Image
-              src={watchImage}
-              alt={t('watch_alt')}
+              src={leftImage}
+              alt="Radon Jealous"
               fill
               sizes="(max-width: 1024px) 100vw, 25vw"
-              unoptimized={watchImage.startsWith('http')}
-              className="object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+              unoptimized={leftImage.startsWith('http')}
+              className="object-cover object-bottom group-hover:scale-[1.04] transition-transform duration-500"
             />
 
-            {watchBadge && (
+            {/* Soft top light fade for crisp dark typography */}
+            <div className="absolute inset-x-0 top-0 h-[56%] bg-gradient-to-b from-white/95 via-white/75 to-transparent pointer-events-none" />
+
+            <div className="relative z-10 p-5 sm:p-6 flex flex-col items-start">
+              <span className="text-sm sm:text-base font-black italic uppercase tracking-wider text-stone-950">
+                RADON
+              </span>
+              <h3 className="mt-1 text-xl sm:text-2xl font-extrabold text-stone-950 leading-tight tracking-tight">
+                Radon Jealous
+              </h3>
+              <p className="mt-1 text-xs sm:text-[13px] font-medium text-stone-700 leading-snug">
+                Trail- und All-Mountain-Performance
+              </p>
+
               <span
-                className="absolute top-[28%] left-[10%] z-10 inline-flex items-center px-2.5 sm:px-3 py-1 rounded-sm text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.06em] text-white shadow-sm group-hover:translate-x-0.5 transition-transform"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.08em] text-white shadow-md shadow-orange-600/25 group-hover:translate-x-0.5 transition-transform"
                 style={{ backgroundColor: accentColor }}
               >
-                {watchBadge}
+                <span>JETZT ENTDECKEN</span>
+                <span aria-hidden="true">›</span>
               </span>
-            )}
+            </div>
           </Link>
         </div>
 
-        {/* Right 9 Columns: 2 Landscape Promo Cards + Embedded Welcome Coupon */}
+        {/* RIGHT 9 COLUMNS: Top Card 1 (Puky) + Top Card 2 (CUBE AIMS) + Embedded Welcome Coupon */}
         <div className="lg:col-span-9 flex flex-col gap-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Card 2: Ordinateurs Portables */}
+            {/* TOP CARD 1: PUKY */}
             <Link
-              href={laptopLink}
-              aria-label={t('laptop_alt')}
-              className="group relative block rounded-2xl overflow-hidden border border-stone-200/90 bg-[#f6f6f7] aspect-[460/251] w-full shadow-xs hover:shadow-xl hover:border-[#f9690e]/50 transition-all duration-300"
+              href={topCard1Link}
+              aria-label="Puky — Sicher. Stabil. Für kleine und große Abenteuer."
+              className="group relative block rounded-2xl overflow-hidden border border-stone-200/90 bg-stone-100 aspect-[16/9] sm:aspect-[16/10] w-full shadow-sm hover:shadow-xl hover:border-[#f9690e]/60 transition-all duration-300"
             >
               <Image
-                src={laptopImage}
-                alt={t('laptop_alt')}
+                src={topCard1Image}
+                alt="Puky"
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 37vw"
-                unoptimized={laptopImage.startsWith('http')}
-                className="object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+                unoptimized={topCard1Image.startsWith('http')}
+                className="object-cover object-right group-hover:scale-[1.04] transition-transform duration-500"
               />
 
-              {laptopSubtitle && (
-                <p
-                  className="absolute top-[48%] left-[5%] z-10 max-w-[46%] text-[10px] sm:text-xs font-semibold uppercase tracking-[0.06em] leading-tight"
-                  style={{ color: accentColor }}
-                >
-                  {laptopSubtitle}
-                </p>
-              )}
+              {/* Soft left light fade for crisp dark typography */}
+              <div className="absolute inset-y-0 left-0 w-[68%] bg-gradient-to-r from-white/95 via-white/75 to-transparent pointer-events-none" />
 
-              {laptopBadge && (
+              <div className="relative z-10 h-full p-5 sm:p-6 flex flex-col justify-between items-start max-w-[65%]">
+                <div>
+                  <span className="text-sm sm:text-base font-black italic uppercase tracking-wider text-stone-950">
+                    PUKY
+                  </span>
+                  <h3 className="mt-1 text-xl sm:text-2xl font-extrabold text-stone-950 leading-tight tracking-tight">
+                    Puky
+                  </h3>
+                  <p className="mt-1 text-xs sm:text-[13px] font-medium text-stone-700 leading-snug">
+                    Sicher. Stabil. Für kleine und große Abenteuer.
+                  </p>
+                </div>
+
                 <span
-                  className="absolute bottom-[8%] left-[5%] z-10 inline-flex items-center px-2.5 sm:px-3 py-1 rounded-sm text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.06em] text-white shadow-sm group-hover:translate-x-0.5 transition-transform"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.08em] text-white shadow-md shadow-orange-600/25 group-hover:translate-x-0.5 transition-transform"
                   style={{ backgroundColor: accentColor }}
                 >
-                  {laptopBadge}
+                  <span>JETZT ENTDECKEN</span>
+                  <span aria-hidden="true">›</span>
                 </span>
-              )}
+              </div>
             </Link>
 
-            {/* Card 3: Smartphones */}
+            {/* TOP CARD 2: CUBE AIMS */}
             <Link
-              href={phoneLink}
-              aria-label={t('phone_alt')}
-              className="group relative block rounded-2xl overflow-hidden border border-stone-200/90 bg-[#eaeaea] aspect-[460/251] w-full shadow-xs hover:shadow-xl hover:border-[#f9690e]/50 transition-all duration-300"
+              href={topCard2Link}
+              aria-label="CUBE AIMS — Vielseitig. Robust. Bereit für mehr."
+              className="group relative block rounded-2xl overflow-hidden border border-stone-200/90 bg-stone-100 aspect-[16/9] sm:aspect-[16/10] w-full shadow-sm hover:shadow-xl hover:border-[#f9690e]/60 transition-all duration-300"
             >
               <Image
-                src={phoneImage}
-                alt={t('phone_alt')}
+                src={topCard2Image}
+                alt="CUBE AIMS"
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 37vw"
-                unoptimized={phoneImage.startsWith('http')}
-                className="object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+                unoptimized={topCard2Image.startsWith('http')}
+                className="object-cover object-right group-hover:scale-[1.04] transition-transform duration-500"
               />
 
-              <div className="absolute top-[46%] left-[8%] z-10 max-w-[54%] flex flex-col items-start gap-1.5 sm:gap-2">
-                {phoneSubtitle && (
-                  <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.05em] text-stone-800 leading-snug">
-                    {phoneSubtitle}
-                  </p>
-                )}
+              {/* Soft left light fade for crisp dark typography */}
+              <div className="absolute inset-y-0 left-0 w-[68%] bg-gradient-to-r from-white/95 via-white/75 to-transparent pointer-events-none" />
 
-                {phoneBadge && (
-                  <span
-                    className="inline-flex items-center px-2.5 sm:px-3 py-1 rounded-sm text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.05em] text-white shadow-sm group-hover:translate-x-0.5 transition-transform"
-                    style={{ backgroundColor: accentColor }}
-                  >
-                    {phoneBadge}
+              <div className="relative z-10 h-full p-5 sm:p-6 flex flex-col justify-between items-start max-w-[65%]">
+                <div>
+                  <span className="text-sm sm:text-base font-black italic uppercase tracking-wider text-stone-950">
+                    CUBE
                   </span>
-                )}
+                  <h3 className="mt-1 text-xl sm:text-2xl font-extrabold text-stone-950 leading-tight tracking-tight">
+                    CUBE AIMS
+                  </h3>
+                  <p className="mt-1 text-xs sm:text-[13px] font-medium text-stone-700 leading-snug">
+                    Vielseitig. Robust. Bereit für mehr.
+                  </p>
+                </div>
+
+                <span
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.08em] text-white shadow-md shadow-orange-600/25 group-hover:translate-x-0.5 transition-transform"
+                  style={{ backgroundColor: accentColor }}
+                >
+                  <span>JETZT ENTDECKEN</span>
+                  <span aria-hidden="true">›</span>
+                </span>
               </div>
             </Link>
           </div>

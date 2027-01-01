@@ -10,64 +10,36 @@ export default function TrustBar() {
     {
       title: t('p1_title'),
       subtitle: t('p1_sub'),
-      accentBg: 'bg-orange-50',
-      accentText: 'text-[#f9690e]',
       icon: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.9}
-            d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
-          />
+        <svg className="w-7 h-7 text-[#f9690e]" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M13 2L4.09 12.63A1 1 0 004.85 14.25H11L10 22l8.91-10.63A1 1 0 0018.15 9.75H12L13 2z" />
         </svg>
       ),
     },
     {
       title: t('p2_title'),
       subtitle: t('p2_sub'),
-      accentBg: 'bg-stone-100',
-      accentText: 'text-stone-900',
       icon: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.9}
-            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-          />
+        <svg className="w-7 h-7 text-[#f9690e]" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z" />
         </svg>
       ),
     },
     {
       title: t('p3_title'),
       subtitle: t('p3_sub'),
-      accentBg: 'bg-emerald-50',
-      accentText: 'text-emerald-700',
       icon: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.9}
-            d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
-          />
+        <svg className="w-7 h-7 text-[#f9690e]" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z" />
         </svg>
       ),
     },
     {
       title: t('p4_title'),
       subtitle: t('p4_sub'),
-      accentBg: 'bg-orange-50',
-      accentText: 'text-[#f9690e]',
       icon: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.9}
-            d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"
-          />
+        <svg className="w-7 h-7 text-[#f9690e]" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 3a9 9 0 00-9 9v5a3 3 0 003 3h2v-7H5v-1a7 7 0 0114 0v1h-3v7h2a3 3 0 003-3v-5a9 9 0 00-9-9z" />
         </svg>
       ),
     },
@@ -76,29 +48,29 @@ export default function TrustBar() {
   return (
     <section
       aria-label={t('aria_label')}
-      className="bg-white border-y border-stone-200 py-4 sm:py-5"
+      className="relative z-20 -mt-10 sm:-mt-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {TRUST_PILLARS.map((pillar) => (
-          <div
-            key={pillar.title}
-            className="flex items-center gap-3 rounded-xl border border-stone-200/90 bg-stone-50/60 hover:bg-white hover:border-[#f9690e]/35 hover:shadow-sm px-3.5 py-3 transition-all"
-          >
+      <div className="rounded-2xl bg-white/95 backdrop-blur-md border border-stone-200/80 shadow-[0_14px_40px_rgba(0,0,0,0.12)] px-4 sm:px-6 py-4 sm:py-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-0 lg:divide-x lg:divide-stone-200/80">
+          {TRUST_PILLARS.map((pillar) => (
             <div
-              className={`w-10 h-10 rounded-xl ${pillar.accentBg} ${pillar.accentText} flex items-center justify-center shrink-0 border border-stone-200/60`}
+              key={pillar.title}
+              className="flex items-center gap-3.5 lg:px-5 first:lg:pl-2 last:lg:pr-2"
             >
-              {pillar.icon}
+              <div className="w-11 h-11 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
+                {pillar.icon}
+              </div>
+              <div className="min-w-0">
+                <h4 className="font-extrabold text-xs sm:text-[13.5px] text-stone-900 leading-tight">
+                  {pillar.title}
+                </h4>
+                <p className="text-[11px] sm:text-xs text-stone-500 mt-0.5 leading-snug">
+                  {pillar.subtitle}
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <h4 className="font-bold text-xs sm:text-[13px] text-stone-900 leading-tight">
-                {pillar.title}
-              </h4>
-              <p className="text-[11px] sm:text-xs text-stone-500 mt-0.5 leading-snug">
-                {pillar.subtitle}
-              </p>
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -57,11 +57,9 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${locale === 'de' ? 'Shop' : 'Boutique'} | ${storeName}`,
+    title: `Shop | ${storeName}`,
     description:
-      locale === 'de'
-        ? 'Entdecken Sie unser großes Sortiment an Smartphones, Smartwatches, Laptops und Tablets bei HAM BIKE.'
-        : 'Découvrez notre vaste catalogue de smartphones, montres connectées, ordinateurs portables et tablettes sur HAM BIKE.',
+      'Entdecken Sie unser großes Sortiment an E-Bikes, Mountainbikes, Gravel Bikes, Rennrädern, Kinderfahrrädern und Zubehör bei HAM BIKE.',
     alternates: {
       canonical: localizePath('/shop', locale),
       languages: buildHreflangLanguages('/shop'),
