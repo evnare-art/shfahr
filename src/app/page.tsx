@@ -56,7 +56,7 @@ export default async function Home() {
         return (
           <div key={section.id}>
             <WaeltHeroSlider config={section.settings} />
-            <TrustBar />
+            <TrustBar config={section.settings} />
             {!hasExplicitWelcomeCoupon && section.settings?.hideDefaultWelcomeCoupon !== true && (
               <WelcomeCouponBanner />
             )}
@@ -78,6 +78,7 @@ export default async function Home() {
             key={section.id}
             initialProducts={featuredProducts}
             categoryTabs={categoryTabs}
+            config={section.settings}
           />
         );
       case 'BrandShowcase':

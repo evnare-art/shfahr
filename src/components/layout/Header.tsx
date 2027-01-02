@@ -259,8 +259,9 @@ export default function Header({
     return cleanPath === cleanHref || cleanPath.startsWith(`${cleanHref}/`);
   };
 
-  const resolvedLogoSrc =
-    logoImage && logoImage !== '/logo.png' && logoImage !== '/logo.jpg'
+  const resolvedLogoSrc = isHomePage
+    ? '/logo-ham-bike-white.png'
+    : logoImage && logoImage !== '/logo.png' && logoImage !== '/logo.jpg'
       ? logoImage
       : '/logo-ham-bike.png';
 
@@ -279,38 +280,36 @@ export default function Header({
         }`}
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between gap-4">
-          {/* LEFT: HAM BIKE Logo */}
+          {/* LEFT: HAM BIKE Logo (white/orange transparent on landing page, standard logo on inner pages) */}
           <Link
             href={localizePath('/', locale)}
-            className={`flex-shrink-0 flex items-center transition-transform hover:scale-[1.02] ${
-              isHomePage
-                ? 'bg-white/95 backdrop-blur-md rounded-xl px-3 py-1.5 shadow-lg shadow-black/20'
-                : ''
-            }`}
+            className="flex-shrink-0 flex items-center transition-transform hover:scale-[1.02]"
           >
             <Image
               src={resolvedLogoSrc}
               alt="HAM BIKE"
-              width={210}
-              height={62}
-              className="object-contain h-10 sm:h-11 w-auto max-w-[165px] sm:max-w-[205px]"
+              width={220}
+              height={66}
+              className={`object-contain h-11 sm:h-12 w-auto max-w-[175px] sm:max-w-[215px] ${
+                isHomePage ? 'drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]' : ''
+              }`}
               priority
             />
           </Link>
 
-          {/* CENTER: Skewed Parallelogram Navigation Bar (Desktop) */}
+          {/* CENTER: Clean Skewed Parallelogram Navigation Bar (Desktop) */}
           <nav
             aria-label="Hauptnavigation"
             className="hidden lg:flex items-center justify-center flex-1 px-4"
           >
-            <div className="relative inline-flex items-center gap-1 px-2.5 py-1.5 -skew-x-[18deg] rounded-[6px] bg-gradient-to-r from-[#141414]/82 via-[#1b130f]/86 to-[#291408]/82 backdrop-blur-xl border border-[#f9690e]/65 shadow-[0_4px_24px_rgba(249,105,14,0.28),inset_0_1px_0_rgba(255,255,255,0.16)] after:content-[''] after:absolute after:inset-y-0 after:-right-[1px] after:w-[3px] after:rounded-r-[6px] after:bg-gradient-to-b after:from-[#ff9e44] after:via-[#f9690e] after:to-[#ea580c] after:shadow-[0_0_14px_#f9690e]">
+            <div className="relative inline-flex items-stretch -skew-x-[18deg] rounded-[6px] overflow-hidden bg-[#1e222b]/95 backdrop-blur-md shadow-[0_6px_20px_rgba(0,0,0,0.35)]">
               {/* 1. Startseite */}
               <Link
                 href={localizePath('/', locale)}
-                className={`relative px-5 py-1.5 rounded-[4px] text-[13px] font-bold tracking-wide transition-all duration-200 ${
+                className={`relative px-6 py-2.5 text-[13px] font-bold tracking-wide transition-colors duration-200 flex items-center ${
                   isNavActive('/')
-                    ? 'bg-gradient-to-r from-[#f9690e] to-[#ff8533] text-white shadow-[0_0_18px_rgba(249,105,14,0.65)]'
-                    : 'text-white/90 hover:text-[#ff9e44]'
+                    ? 'bg-[#f9690e] text-white'
+                    : 'text-white/95 hover:text-[#f9690e]'
                 }`}
               >
                 <span className="inline-block skew-x-[18deg]">Startseite</span>
@@ -319,10 +318,10 @@ export default function Header({
               {/* 2. Shop */}
               <Link
                 href={localizePath('/shop', locale)}
-                className={`relative px-5 py-1.5 rounded-[4px] text-[13px] font-bold tracking-wide transition-all duration-200 ${
+                className={`relative px-6 py-2.5 text-[13px] font-bold tracking-wide transition-colors duration-200 flex items-center ${
                   isNavActive('/shop')
-                    ? 'bg-gradient-to-r from-[#f9690e] to-[#ff8533] text-white shadow-[0_0_18px_rgba(249,105,14,0.65)]'
-                    : 'text-white/90 hover:text-[#ff9e44]'
+                    ? 'bg-[#f9690e] text-white'
+                    : 'text-white/95 hover:text-[#f9690e]'
                 }`}
               >
                 <span className="inline-block skew-x-[18deg]">Shop</span>
@@ -330,7 +329,7 @@ export default function Header({
 
               {/* 3. Kategorien (Mega Menu Trigger) */}
               <div
-                className="relative"
+                className="relative flex items-stretch"
                 onMouseEnter={openMegaMenu}
                 onMouseLeave={closeMegaMenuDelayed}
               >
@@ -338,10 +337,10 @@ export default function Header({
                   type="button"
                   onClick={() => setIsMegaMenuOpen((prev) => !prev)}
                   aria-expanded={isMegaMenuOpen}
-                  className={`relative px-5 py-1.5 rounded-[4px] text-[13px] font-bold tracking-wide transition-all duration-200 flex items-center cursor-pointer ${
+                  className={`relative px-6 py-2.5 text-[13px] font-bold tracking-wide transition-colors duration-200 flex items-center cursor-pointer ${
                     isMegaMenuOpen
-                      ? 'bg-gradient-to-r from-[#f9690e] to-[#ff8533] text-white shadow-[0_0_18px_rgba(249,105,14,0.65)]'
-                      : 'text-white/90 hover:text-[#ff9e44]'
+                      ? 'bg-[#f9690e] text-white'
+                      : 'text-white/95 hover:text-[#f9690e]'
                   }`}
                 >
                   <span className="inline-flex items-center gap-1.5 skew-x-[18deg]">
@@ -363,10 +362,10 @@ export default function Header({
               {/* 4. Blog */}
               <Link
                 href={localizePath('/blog', locale)}
-                className={`relative px-5 py-1.5 rounded-[4px] text-[13px] font-bold tracking-wide transition-all duration-200 ${
+                className={`relative px-6 py-2.5 text-[13px] font-bold tracking-wide transition-colors duration-200 flex items-center ${
                   isNavActive('/blog')
-                    ? 'bg-gradient-to-r from-[#f9690e] to-[#ff8533] text-white shadow-[0_0_18px_rgba(249,105,14,0.65)]'
-                    : 'text-white/90 hover:text-[#ff9e44]'
+                    ? 'bg-[#f9690e] text-white'
+                    : 'text-white/95 hover:text-[#f9690e]'
                 }`}
               >
                 <span className="inline-block skew-x-[18deg]">Blog</span>
@@ -375,10 +374,10 @@ export default function Header({
               {/* 5. Kontakt */}
               <Link
                 href={localizePath('/contact', locale)}
-                className={`relative px-5 py-1.5 rounded-[4px] text-[13px] font-bold tracking-wide transition-all duration-200 ${
+                className={`relative px-6 py-2.5 text-[13px] font-bold tracking-wide transition-colors duration-200 flex items-center ${
                   isNavActive('/contact')
-                    ? 'bg-gradient-to-r from-[#f9690e] to-[#ff8533] text-white shadow-[0_0_18px_rgba(249,105,14,0.65)]'
-                    : 'text-white/90 hover:text-[#ff9e44]'
+                    ? 'bg-[#f9690e] text-white'
+                    : 'text-white/95 hover:text-[#f9690e]'
                 }`}
               >
                 <span className="inline-block skew-x-[18deg]">Kontakt</span>

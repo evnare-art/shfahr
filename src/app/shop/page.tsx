@@ -3,6 +3,7 @@ import ProductCard from '@/components/shop/ProductCard';
 import ShopFilters from '@/components/shop/ShopFilters';
 import ShopSort from '@/components/shop/ShopSort';
 import ShopPagination from '@/components/shop/ShopPagination';
+import ShopWelcomeCouponCard from '@/components/shop/ShopWelcomeCouponCard';
 import Link from 'next/link';
 import { getTranslations, getLocale } from 'next-intl/server';
 import { localizeProduct, localizeCategoryName } from '@/lib/catalogTranslation';
@@ -227,6 +228,37 @@ export default async function ShopPage({
     }
   }
 
+  let welcomeCouponSettings: {
+    badgeText?: string;
+    discountPill?: string;
+    titlePrefix?: string;
+    titleHighlight?: string;
+    couponCode?: string;
+    accentColor?: string;
+  } = {};
+  try {
+    if (settingsMap.HOMEPAGE_LAYOUT) {
+      const parsedLayout = JSON.parse(settingsMap.HOMEPAGE_LAYOUT);
+      if (Array.isArray(parsedLayout)) {
+        const couponSec = parsedLayout.find(
+          (s: any) => s?.type === 'WaeltPromoBento' || s?.type === 'WelcomeCouponBanner'
+        );
+        if (couponSec?.settings) {
+          welcomeCouponSettings = {
+            badgeText: couponSec.settings.badgeText || undefined,
+            discountPill: couponSec.settings.discountPill || undefined,
+            titlePrefix: couponSec.settings.titlePrefix || undefined,
+            titleHighlight: couponSec.settings.titleHighlight || undefined,
+            couponCode: couponSec.settings.couponCode || undefined,
+            accentColor: couponSec.settings.accentColor || undefined,
+          };
+        }
+      }
+    }
+  } catch {
+    // fallback to defaults
+  }
+
   return (
     <div className="bg-white min-h-screen font-sans">
       {/* Breadcrumb */}
@@ -239,7 +271,17 @@ export default async function ShopPage({
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10">
-        <h1 className="text-3xl font-extrabold text-gray-900 mb-8">{pageTitle}</h1>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-8">
+          <h1 className="text-3xl font-extrabold text-gray-900">{pageTitle}</h1>
+          <ShopWelcomeCouponCard
+            badgeText={welcomeCouponSettings.badgeText}
+            discountPill={welcomeCouponSettings.discountPill}
+            titlePrefix={welcomeCouponSettings.titlePrefix}
+            titleHighlight={welcomeCouponSettings.titleHighlight}
+            couponCode={welcomeCouponSettings.couponCode}
+            accentColor={welcomeCouponSettings.accentColor}
+          />
+        </div>
         <div className="flex flex-col lg:flex-row gap-8">
           
           {/* Left Sidebar (Filters) */}

@@ -262,18 +262,25 @@ export async function generateInvoicePDF(
     // Fallback to defaults
   }
 
-  // Local high-res HAM BIKE PNG fallback
+  // Local high-res HAM BIKE landing-page logo (white/orange) fallback
   if (!logoBuffer) {
-    const localLogoPath = path.join(process.cwd(), 'public', 'logo.png');
-    try {
-      if (fs.existsSync(localLogoPath)) {
-        const candidate = fs.readFileSync(localLogoPath);
-        if (isSupportedImageBuffer(candidate)) {
-          logoBuffer = candidate;
+    const candidatePaths = [
+      path.join(process.cwd(), 'public', 'logo-ham-bike-white.png'),
+      path.join(process.cwd(), 'public', 'logo-ham-bike.png'),
+      path.join(process.cwd(), 'public', 'logo.png'),
+    ];
+    for (const localLogoPath of candidatePaths) {
+      try {
+        if (fs.existsSync(localLogoPath)) {
+          const candidate = fs.readFileSync(localLogoPath);
+          if (isSupportedImageBuffer(candidate)) {
+            logoBuffer = candidate;
+            break;
+          }
         }
+      } catch {
+        // Ignore read failure; try next fallback
       }
-    } catch {
-      // Ignore read failure; text header fallback will render storeName
     }
   }
 
@@ -389,10 +396,17 @@ function generateHeader(
 
   if (logoBuffer) {
     try {
-      doc.image(logoBuffer, 50, headerTop, {
-        width: 140,
-        height: 45,
-        fit: [140, 45],
+      // Sleek dark obsidian badge with HAM BIKE orange bottom accent so the white/orange landing-page logo pops crisply on white A4 paper
+      doc.save();
+      doc.roundedRect(50, headerTop, 152, 50, 6).fill('#111111');
+      doc.rect(50, headerTop + 47.5, 152, 2.5).fill('#f9690e');
+      doc.restore();
+      doc.image(logoBuffer, 60, headerTop + 7, {
+        width: 132,
+        height: 36,
+        fit: [132, 36],
+        align: 'center',
+        valign: 'center',
       });
     } catch {
       doc

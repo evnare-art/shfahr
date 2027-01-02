@@ -7,8 +7,9 @@ import Link from 'next/link';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
 import { useCurrency } from '@/components/CurrencyProvider';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import Image from 'next/image';
+import { localizePath } from '@/lib/i18nRouting';
 
 const COLOR_MAP: Array<[RegExp, string]> = [
   [/schwarz|black|noir|obsidian|carbon|stealth|graphite/i, '#18181b'],
@@ -67,6 +68,8 @@ interface ProductActionsProps {
     variations?: { id: string; price: string; stock?: string; image?: string; attributes: Record<string, string> }[];
     forceSales?: any[];
     saleTogether?: any[];
+    Product_ForceSales_A?: any[];
+    Product_SaleTogether_A?: any[];
   };
   enableBuyNow?: boolean;
   onVariationChange?: (image: string | null) => void;
@@ -117,6 +120,19 @@ export default function ProductActions({
   const actionButtonsRef = useRef<HTMLDivElement>(null);
   const [showStickyBar, setShowStickyBar] = useState(false);
   const t = useTranslations('Product');
+  const locale = useLocale();
+
+  const forceSalesList = (
+    (product.forceSales && product.forceSales.length > 0
+      ? product.forceSales
+      : product.Product_ForceSales_A) || []
+  ).filter((item: any) => item && item.isDeleted !== true);
+
+  const saleTogetherList = (
+    (product.saleTogether && product.saleTogether.length > 0
+      ? product.saleTogether
+      : product.Product_SaleTogether_A) || []
+  ).filter((item: any) => item && item.isDeleted !== true);
 
   useEffect(() => {
     setIsClient(true);
@@ -172,10 +188,10 @@ export default function ProductActions({
   });
 
   const getLinkedItemsForCart = (qty: number) => {
-    const fsItems = (product.forceSales || []).map((fs) => getCartItemBase(fs, fs.price, qty));
-    const stItems = (product.saleTogether || [])
-      .filter((st) => selectedSaleTogether.includes(st.id))
-      .map((st) => getCartItemBase(st, st.price, 1));
+    const fsItems = forceSalesList.map((fs: any) => getCartItemBase(fs, fs.price, qty));
+    const stItems = saleTogetherList
+      .filter((st: any) => selectedSaleTogether.includes(st.id))
+      .map((st: any) => getCartItemBase(st, st.price, 1));
     return [...fsItems, ...stItems];
   };
 
@@ -305,15 +321,16 @@ export default function ProductActions({
           )}
         </p>
 
-        {selectedSaleTogether.length > 0 && (
+        {(selectedSaleTogether.length > 0 || forceSalesList.length > 0) && (
           <div className="text-sm font-semibold text-stone-700 mt-2.5 bg-orange-50 border border-orange-200 px-3 py-2 rounded-lg inline-block">
             {t('total_with_options')}{' '}
             <span className="text-[#f9690e] font-bold ml-1">
               {formatPrice(
                 currentPrice * quantity +
-                  (product.saleTogether || [])
-                    .filter((st) => selectedSaleTogether.includes(st.id))
-                    .reduce((acc, curr) => acc + curr.price, 0)
+                  forceSalesList.reduce((acc: number, curr: any) => acc + Number(curr.price || 0) * quantity, 0) +
+                  saleTogetherList
+                    .filter((st: any) => selectedSaleTogether.includes(st.id))
+                    .reduce((acc: number, curr: any) => acc + Number(curr.price || 0), 0)
               )}
             </span>
           </div>
@@ -321,28 +338,49 @@ export default function ProductActions({
       </div>
 
       {/* Force Sales UI */}
-      {product.forceSales && product.forceSales.length > 0 && (
-        <div className="mb-6 border-2 border-[#f9690e] bg-orange-50 rounded-xl p-4">
-          <h4 className="text-sm font-bold text-orange-800 uppercase tracking-wide mb-3 flex items-center gap-2">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-            {t('force_sales_title')}
+      {forceSalesList.length > 0 && (
+        <div className="mb-6 border-2 border-[#f9690e] bg-orange-50/70 rounded-xl p-4 shadow-xs">
+          <h4 className="text-xs sm:text-sm font-extrabold text-orange-900 uppercase tracking-wider mb-3 flex items-center gap-2">
+            <span className="w-6 h-6 rounded-full bg-[#f9690e] text-white flex items-center justify-center shrink-0">
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </span>
+            <span>{t('force_sales_title')}</span>
           </h4>
           <div className="space-y-2.5">
-            {product.forceSales.map((fs) => (
-              <div key={fs.id} className="flex items-center gap-3 bg-white p-2 rounded-lg shadow-xs border border-orange-100">
+            {forceSalesList.map((fs: any) => (
+              <Link
+                key={fs.id}
+                href={localizePath(`/produit/${fs.slug}`, locale)}
+                className="group flex items-center gap-3 bg-white p-2.5 rounded-lg shadow-2xs border border-orange-200/80 hover:border-[#f9690e] transition-colors"
+              >
                 {fs.images?.[0] && (
-                  <Image width={800} height={800} src={fs.images[0]} alt={fs.title} className="w-12 h-12 object-cover rounded" />
+                  <Image
+                    width={96}
+                    height={96}
+                    src={fs.images[0]}
+                    alt={fs.title}
+                    className="w-12 h-12 object-contain rounded bg-stone-50 p-0.5 shrink-0 border border-stone-100"
+                  />
                 )}
-                <div>
-                  <div className="text-sm font-medium text-stone-900 leading-tight">{fs.title}</div>
-                  <div className="text-sm font-bold text-stone-700">{formatPrice(fs.price)}</div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-xs sm:text-sm font-bold text-stone-900 group-hover:text-[#f9690e] leading-tight line-clamp-1 transition-colors">
+                    {fs.title}
+                  </div>
+                  <div className="text-xs sm:text-sm font-extrabold text-[#f9690e] mt-0.5">
+                    {formatPrice(fs.price)}
+                  </div>
                 </div>
-              </div>
+                <span className="text-[11px] font-extrabold text-orange-800 bg-orange-100 px-2 py-0.5 rounded-full shrink-0">
+                  × {quantity}
+                </span>
+              </Link>
             ))}
           </div>
-          <p className="text-xs text-orange-800 mt-3 leading-relaxed">{t('force_sales_msg')}</p>
+          <p className="text-xs text-orange-900/80 mt-3 leading-relaxed font-medium">
+            {t('force_sales_msg')}
+          </p>
         </div>
       )}
 
@@ -498,11 +536,11 @@ export default function ProductActions({
       </div>
 
       {/* Sale Together UI */}
-      {product.saleTogether && product.saleTogether.length > 0 && (
+      {saleTogetherList.length > 0 && (
         <div className="mb-6 border border-stone-200 rounded-xl p-4 bg-stone-50/60">
           <h4 className="text-sm font-bold text-stone-900 mb-3">{t('frequently_bought_together')}</h4>
           <div className="space-y-2.5">
-            {product.saleTogether.map((st) => (
+            {saleTogetherList.map((st: any) => (
               <label
                 key={st.id}
                 className="flex items-center gap-3 cursor-pointer p-2 hover:bg-white rounded-lg transition border border-transparent hover:border-stone-200"

@@ -15,9 +15,23 @@ import { localizePath } from '@/lib/i18nRouting';
 
 export type { ProductItem, TechTabBucket };
 
+export interface FeaturedProductTabsConfig {
+  eyebrow?: string;
+  title?: string;
+  allTabLabel?: string;
+  showAllTab?: boolean;
+  hiddenCategorySlugs?: string[];
+  maxProductsPerTab?: number;
+  footerAllLabel?: string;
+  accentColor?: string;
+  bgColor?: string;
+  [key: string]: any;
+}
+
 interface FeaturedProductTabsProps {
   initialProducts?: ProductItem[];
   categoryTabs?: CategoryTabGroup[];
+  config?: FeaturedProductTabsConfig;
 }
 
 function inferTechBucket(p: ProductItem): TechTabBucket {
@@ -62,8 +76,21 @@ const TAB_FOOTER_LINKS: Record<string, { label: string; href: string }> = {
 export default function FeaturedProductTabs({
   initialProducts = [],
   categoryTabs = [],
+  config,
 }: FeaturedProductTabsProps) {
-  const [activeTab, setActiveTab] = useState<string>('all');
+  const showAllTab = config?.showAllTab !== false;
+  const hiddenSlugs = React.useMemo(
+    () => new Set((config?.hiddenCategorySlugs || []).map((s) => s.toLowerCase())),
+    [config?.hiddenCategorySlugs]
+  );
+
+  const visibleCategoryTabs = React.useMemo(
+    () => categoryTabs.filter((cat) => !hiddenSlugs.has(cat.slug.toLowerCase())),
+    [categoryTabs, hiddenSlugs]
+  );
+
+  const defaultInitialTab = showAllTab ? 'all' : (visibleCategoryTabs[0]?.id || 'all');
+  const [activeTab, setActiveTab] = useState<string>(defaultInitialTab);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -75,27 +102,43 @@ export default function FeaturedProductTabs({
   const t = useTranslations('Home.featured_tabs');
   const locale = useLocale();
 
+  const accentColor = config?.accentColor || '#f9690e';
+  const bgColor = config?.bgColor || '';
+  const eyebrowText = config?.eyebrow?.trim() || t('eyebrow');
+  const titleText =
+    config?.title?.trim() && config.title.trim() !== 'Produits en Vedette'
+      ? config.title.trim()
+      : t('title');
+  const allTabLabel = config?.allTabLabel?.trim() || t('tab_all');
+  const maxProducts = Math.max(4, Math.min(24, Number(config?.maxProductsPerTab) || 16));
+
   const products = initialProducts;
-  const hasDynamicTabs = categoryTabs.length > 0;
 
   const tabs = React.useMemo(() => {
-    if (hasDynamicTabs) {
-      return [
-        { id: 'all', label: t('tab_all') },
-        ...categoryTabs.map((cat) => ({
-          id: cat.id,
-          label: cat.label,
-        })),
-      ];
+    const list: Array<{ id: string; label: string }> = [];
+    if (showAllTab) {
+      list.push({ id: 'all', label: allTabLabel });
     }
-    return [{ id: 'all', label: t('tab_all') }];
-  }, [hasDynamicTabs, categoryTabs, t]);
+    for (const cat of visibleCategoryTabs) {
+      list.push({ id: cat.id, label: cat.label });
+    }
+    if (list.length === 0) {
+      list.push({ id: 'all', label: allTabLabel });
+    }
+    return list;
+  }, [showAllTab, allTabLabel, visibleCategoryTabs]);
+
+  useEffect(() => {
+    if (!tabs.some((tb) => tb.id === activeTab)) {
+      setActiveTab(tabs[0]?.id || 'all');
+    }
+  }, [tabs, activeTab]);
 
   const filteredProducts = React.useMemo(() => {
-    if (activeTab === 'all') return products;
-    const matched = categoryTabs.find((cat) => cat.id === activeTab);
-    return matched ? matched.products : products;
-  }, [products, categoryTabs, activeTab]);
+    if (activeTab === 'all') return products.slice(0, maxProducts);
+    const matched = visibleCategoryTabs.find((cat) => cat.id === activeTab);
+    return (matched ? matched.products : products).slice(0, maxProducts);
+  }, [products, visibleCategoryTabs, activeTab, maxProducts]);
 
   const handleToggleWishlist = (e: React.MouseEvent, prod: ProductItem) => {
     e.preventDefault();
@@ -180,14 +223,14 @@ export default function FeaturedProductTabs({
   };
 
   const hasSlider = filteredProducts.length > 4;
-  const activeDynamicTab = categoryTabs.find((cat) => cat.id === activeTab);
+  const activeDynamicTab = visibleCategoryTabs.find((cat) => cat.id === activeTab);
   const activeFooterLink = activeDynamicTab
     ? {
         label: `Alle ${activeDynamicTab.label} ansehen`,
         href: activeDynamicTab.href,
       }
     : {
-        label: t('footer_all'),
+        label: config?.footerAllLabel?.trim() || t('footer_all'),
         href: localizePath('/shop', locale),
       };
 
@@ -195,22 +238,26 @@ export default function FeaturedProductTabs({
     <section
       id="catalogue"
       aria-label={t('aria_label')}
+      style={bgColor ? { backgroundColor: bgColor } : undefined}
       className="py-12 sm:py-14 bg-stone-100/70 border-t border-stone-200 relative"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header & Category Filter Tabs */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
           <div>
-            <span className="text-[#f9690e] font-extrabold text-xs uppercase tracking-[0.14em] block">
-              {t('eyebrow')}
+            <span
+              className="font-extrabold text-xs uppercase tracking-[0.14em] block"
+              style={{ color: accentColor }}
+            >
+              {eyebrowText}
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight mt-1">
-              {t('title')}
+              {titleText}
             </h2>
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Strictly 5 Category Filter Tabs */}
+            {/* Dynamic Category Filter Tabs */}
             <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-stone-200 shadow-xs overflow-x-auto no-scrollbar">
               {tabs.map((tab) => {
                 const isActive = activeTab === tab.id;
@@ -219,9 +266,10 @@ export default function FeaturedProductTabs({
                     key={tab.id}
                     type="button"
                     onClick={() => handleTabChange(tab.id)}
+                    style={isActive ? { backgroundColor: accentColor } : undefined}
                     className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       isActive
-                        ? 'bg-[#f9690e] text-white shadow-xs'
+                        ? 'text-white shadow-xs'
                         : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50'
                     }`}
                   >

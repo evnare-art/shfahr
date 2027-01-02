@@ -114,10 +114,15 @@ function formatPaymentMethod(method: string, locale: AppLocale): string {
   }
 }
 
+const DEFAULT_EMAIL_LOGO_URL = `${SITE_URL}/logo-ham-bike-white.png`;
+
 function renderLogoHtml(logo: string, storeName: string, compact = false): string {
-  const safeUrl = logo && /^https?:\/\//i.test(logo) ? escapeHtml(logo) : 'https://hambike.com/logo.png';
-  const height = compact ? 40 : 48;
-  return `<div style="text-align: left; margin-bottom: ${compact ? 20 : 25}px;"><img src="${safeUrl}" alt="${escapeHtml(storeName)}" style="max-height: ${height}px; width: auto; object-fit: contain;" /></div>`;
+  const safeUrl =
+    logo && /^https?:\/\//i.test(logo) && !logo.endsWith('/logo.png')
+      ? escapeHtml(logo)
+      : escapeHtml(DEFAULT_EMAIL_LOGO_URL);
+  const height = compact ? 38 : 46;
+  return `<div style="background: #111111; border-bottom: 3px solid #f9690e; border-radius: 10px; padding: ${compact ? '12px 16px' : '16px 22px'}; text-align: left; margin-bottom: ${compact ? 20 : 25}px;"><img src="${safeUrl}" alt="${escapeHtml(storeName)}" style="max-height: ${height}px; width: auto; object-fit: contain; display: block;" /></div>`;
 }
 
 function formatShippingMethodLabel(
@@ -228,7 +233,10 @@ async function getStoreMailContext() {
     settings.CONTACT_ADDRESS ||
     settings.FOOTER_ADDRESS_1 ||
     'Steinstrasse 52, 8106 Adlikon b. Regensdorf';
-  const logo = settings.HEADER_LOGO_IMAGE || settings.STYLE2_LOGO || 'https://hambike.com/logo.png';
+  const logo =
+    settings.HEADER_LOGO_IMAGE && !settings.HEADER_LOGO_IMAGE.endsWith('/logo.png')
+      ? settings.HEADER_LOGO_IMAGE
+      : settings.STYLE2_LOGO || DEFAULT_EMAIL_LOGO_URL;
   const baseCurrency = normalizeCurrency(settings.currency || 'CHF');
   const defaultRate = resolveChfToEurRate(settings.CHF_TO_EUR_RATE);
   const currencyOptions: CurrencyOptions = {
@@ -443,7 +451,7 @@ export async function sendClientOrderConfirmation(
       storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://hambike.com/logo.png',
+      logo: DEFAULT_EMAIL_LOGO_URL,
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -697,7 +705,7 @@ export async function sendAdminOrderNotification(
       storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://hambike.com/logo.png',
+      logo: DEFAULT_EMAIL_LOGO_URL,
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -841,7 +849,7 @@ export async function sendOrderStatusUpdate(
       storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://hambike.com/logo.png',
+      logo: DEFAULT_EMAIL_LOGO_URL,
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1060,7 +1068,7 @@ export async function sendAbandonedCartRecoveryEmail(
       storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://hambike.com/logo.png',
+      logo: DEFAULT_EMAIL_LOGO_URL,
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1218,7 +1226,7 @@ export async function sendReviewRequestEmail(
       storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://hambike.com/logo.png',
+      logo: DEFAULT_EMAIL_LOGO_URL,
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1336,7 +1344,7 @@ export async function sendLowStockAlertEmail(
       storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://hambike.com/logo.png',
+      logo: DEFAULT_EMAIL_LOGO_URL,
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1401,7 +1409,7 @@ export async function sendAdminNewChatMessageEmail(
       storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://hambike.com/logo.png',
+      logo: DEFAULT_EMAIL_LOGO_URL,
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1480,7 +1488,7 @@ export async function sendNewsletterDoubleOptInEmail(
       storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://hambike.com/logo.png',
+      logo: DEFAULT_EMAIL_LOGO_URL,
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1541,7 +1549,7 @@ export async function sendNewsletterWelcomeEmail(
       storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://hambike.com/logo.png',
+      logo: DEFAULT_EMAIL_LOGO_URL,
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1656,7 +1664,7 @@ export async function sendAdminNewsletterNotificationEmail({
       storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://hambike.com/logo.png',
+      logo: DEFAULT_EMAIL_LOGO_URL,
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1734,7 +1742,7 @@ export async function sendAdminContactNotificationEmail({
       storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://hambike.com/logo.png',
+      logo: DEFAULT_EMAIL_LOGO_URL,
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1807,7 +1815,7 @@ export async function sendContactConfirmationEmail(
       storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://hambike.com/logo.png',
+      logo: DEFAULT_EMAIL_LOGO_URL,
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1922,7 +1930,7 @@ export async function sendAccountConfirmationEmail(
       storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://hambike.com/logo.png',
+      logo: DEFAULT_EMAIL_LOGO_URL,
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -1991,7 +1999,7 @@ export async function sendAccountWelcomeEmail(
       storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://hambike.com/logo.png',
+      logo: DEFAULT_EMAIL_LOGO_URL,
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,
@@ -2065,7 +2073,7 @@ export async function sendAdminNewAccountNotificationEmail({
       storeName: 'HAM BIKE',
       storeEmail: DEFAULT_ADMIN_EMAIL,
       storeAddress: 'Steinstrasse 52, 8106 Adlikon b. Regensdorf',
-      logo: 'https://hambike.com/logo.png',
+      logo: DEFAULT_EMAIL_LOGO_URL,
       baseCurrency: 'CHF' as SupportedCurrency,
       defaultRate: resolveChfToEurRate(undefined),
       currencyOptions: defaultCurrencyOptions,

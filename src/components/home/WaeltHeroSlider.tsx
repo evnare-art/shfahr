@@ -22,6 +22,13 @@ export interface WaeltHeroConfig {
   slide2Subtitle?: string;
   slide2CtaText?: string;
   slide2CtaLink?: string;
+  slide3Image?: string;
+  slide3Script?: string;
+  slide3TitleLine1?: string;
+  slide3TitleLine2?: string;
+  slide3Subtitle?: string;
+  slide3CtaText?: string;
+  slide3CtaLink?: string;
   [key: string]: any;
 }
 
@@ -85,18 +92,37 @@ export default function WaeltHeroSlider({ config, isPreview, sectionId }: WaeltH
         ? config.slide2Image
         : '/hero-hambike-2.jpg';
 
-    list.push({
-      id: 'slide-2',
-      image: resolvedSlide2Image,
-      scriptTitle: pickText(config?.slide2Script, 'Promo!', t('slide2_script')),
-      titleLine1: pickText(config?.slide2TitleLine1, 'NOTEBOOK & MACBOOK', t('slide2_title1')),
-      titleLine2: config?.slide2TitleLine2 || t('slide2_title2'),
-      subtitle: pickText(config?.slide2Subtitle, 'LES MEILLEURES OFFRES SUR NOTRE SÉLECTION', t('slide2_subtitle')),
-      ctaText: pickText(config?.slide2CtaText, 'VOIR LES OFFRES', t('slide2_cta')),
-      ctaLink: config?.slide2CtaLink || '/mountainbike',
-      align: 'left',
-      fallbackBg: '#111111',
-    });
+    if (config?.slide2Image !== '') {
+      list.push({
+        id: 'slide-2',
+        image: resolvedSlide2Image,
+        scriptTitle: pickText(config?.slide2Script, 'Promo!', t('slide2_script')),
+        titleLine1: pickText(config?.slide2TitleLine1, 'NOTEBOOK & MACBOOK', t('slide2_title1')),
+        titleLine2: config?.slide2TitleLine2 || t('slide2_title2'),
+        subtitle: pickText(config?.slide2Subtitle, 'LES MEILLEURES OFFRES SUR NOTRE SÉLECTION', t('slide2_subtitle')),
+        ctaText: pickText(config?.slide2CtaText, 'VOIR LES OFFRES', t('slide2_cta')),
+        ctaLink: config?.slide2CtaLink || '/mountainbike',
+        align: 'left',
+        fallbackBg: '#111111',
+      });
+    }
+
+    if (config?.slide3Image && config.slide3Image.trim() !== '') {
+      list.push({
+        id: 'slide-3',
+        image: config.slide3Image,
+        scriptTitle: config.slide3Script || 'HAM BIKE · PREMIUM',
+        titleLine1: config.slide3TitleLine1 || 'GRAVEL &',
+        titleLine2: config.slide3TitleLine2 || 'RENNRAD',
+        subtitle:
+          config.slide3Subtitle ||
+          'Leicht, schnell und gebaut für lange Touren auf Asphalt und Schotter.',
+        ctaText: config.slide3CtaText || 'JETZT ENTDECKEN',
+        ctaLink: config.slide3CtaLink || '/gravel-bikes',
+        align: 'left',
+        fallbackBg: '#111111',
+      });
+    }
 
     return list;
   }, [config, t, isDe]);

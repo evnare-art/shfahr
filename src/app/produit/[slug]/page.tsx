@@ -318,12 +318,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         {/* Breadcrumb */}
         <div className="bg-gray-50 border-b border-gray-200 mb-4 sm:mb-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-5 py-3 sm:py-4 text-xs sm:text-sm text-gray-500 flex items-center gap-1.5 sm:gap-2 flex-wrap">
-            <Link href={localizePath('/', locale)} className="hover:text-red-600 transition">{t('home')}</Link>
+            <Link href={localizePath('/', locale)} className="hover:text-[#f9690e] transition">{t('home')}</Link>
             <span className="text-gray-300">/</span>
             {primaryCat ? (
               <Link 
                 href={resolvedPrimaryCatPath}
-                className="hover:text-red-600 transition"
+                className="hover:text-[#f9690e] transition"
               >
                 {primaryCat.name}
               </Link>

@@ -344,10 +344,185 @@ export default function LandingForm({ initialSettings, categories }: { initialSe
       );
     }
 
+    if (section.type === 'FeaturedProductTabs') {
+      const s = section.settings || {};
+      const hiddenSlugs: string[] = Array.isArray(s.hiddenCategorySlugs) ? s.hiddenCategorySlugs : [];
+      const rootCats = categories.filter((c: any) => !c.parentId);
+      const mainCats =
+        rootCats.length === 1
+          ? categories.filter((c: any) => c.parentId === rootCats[0].id)
+          : rootCats;
+
+      const toggleHiddenSlug = (slug: string) => {
+        const next = hiddenSlugs.includes(slug)
+          ? hiddenSlugs.filter((x) => x !== slug)
+          : [...hiddenSlugs, slug];
+        updateSectionSettings(section.id, 'hiddenCategorySlugs', next);
+      };
+
+      return (
+        <div className="space-y-4 text-xs text-slate-800">
+          <div className="pb-2 border-b border-slate-200">
+            <h3 className="font-extrabold text-slate-900 text-sm">Ausgewählte Produkte (Tabs)</h3>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              Passen Sie Überschrift, sichtbare Hauptkategorien, Anzahl und Farben an.
+            </p>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+              EYEBROW / OBERER TAG
+            </label>
+            <input
+              type="text"
+              value={s.eyebrow ?? 'BIKE-AUSWAHL'}
+              onChange={(e) => updateSectionSettings(section.id, 'eyebrow', e.target.value)}
+              placeholder="BIKE-AUSWAHL"
+              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl bg-white"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+              TITEL DER SEKTION
+            </label>
+            <input
+              type="text"
+              value={s.title && s.title !== 'Produits en Vedette' ? s.title : 'Ausgewählte Produkte'}
+              onChange={(e) => updateSectionSettings(section.id, 'title', e.target.value)}
+              placeholder="Ausgewählte Produkte"
+              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="min-w-0">
+              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                „ALLE“-TAB LABEL
+              </label>
+              <input
+                type="text"
+                value={s.allTabLabel ?? 'Alle'}
+                onChange={(e) => updateSectionSettings(section.id, 'allTabLabel', e.target.value)}
+                placeholder="Alle"
+                className="w-full min-w-0 text-xs px-3 py-2 border border-slate-300 rounded-xl bg-white"
+              />
+            </div>
+            <div className="min-w-0">
+              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                MAX. PRODUKTE / TAB
+              </label>
+              <input
+                type="number"
+                min={4}
+                max={24}
+                value={s.maxProductsPerTab ?? 16}
+                onChange={(e) =>
+                  updateSectionSettings(section.id, 'maxProductsPerTab', Math.max(4, Math.min(24, Number(e.target.value) || 16)))
+                }
+                className="w-full min-w-0 text-xs px-3 py-2 border border-slate-300 rounded-xl bg-white"
+              />
+            </div>
+          </div>
+
+          <label className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <span className="font-bold text-slate-800">„Alle“-Tab anzeigen</span>
+            <input
+              type="checkbox"
+              checked={s.showAllTab !== false}
+              onChange={(e) => updateSectionSettings(section.id, 'showAllTab', e.target.checked)}
+              className="w-4 h-4 accent-[#f9690e] cursor-pointer"
+            />
+          </label>
+
+          {mainCats.length > 0 && (
+            <div>
+              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-2">
+                SICHTBARE HAUPTKATEGORIEN
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {mainCats.map((cat: any) => {
+                  const slug = cat.slug || cat.id;
+                  const isVisible = !hiddenSlugs.includes(slug);
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => toggleHiddenSlug(slug)}
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                        isVisible
+                          ? 'bg-[#f9690e] text-white border-[#f9690e]'
+                          : 'bg-slate-50 text-slate-400 border-slate-200 line-through hover:text-slate-700'
+                      }`}
+                    >
+                      {cat.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+              FUSSZEILEN-BUTTON („ALLE“-TAB)
+            </label>
+            <input
+              type="text"
+              value={s.footerAllLabel ?? 'Gesamten Katalog entdecken'}
+              onChange={(e) => updateSectionSettings(section.id, 'footerAllLabel', e.target.value)}
+              placeholder="Gesamten Katalog entdecken"
+              className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl bg-white"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="min-w-0">
+              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                AKZENTFARBE
+              </label>
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="color"
+                  value={s.accentColor || '#f9690e'}
+                  onChange={(e) => updateSectionSettings(section.id, 'accentColor', e.target.value)}
+                  className="w-8 h-8 rounded-lg border border-slate-300 cursor-pointer shrink-0"
+                />
+                <input
+                  type="text"
+                  value={s.accentColor || '#f9690e'}
+                  onChange={(e) => updateSectionSettings(section.id, 'accentColor', e.target.value)}
+                  className="w-full min-w-0 text-xs px-2 py-1.5 border border-slate-300 rounded-lg bg-white font-mono"
+                />
+              </div>
+            </div>
+            <div className="min-w-0">
+              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                HINTERGRUND
+              </label>
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="color"
+                  value={s.bgColor || '#f5f5f4'}
+                  onChange={(e) => updateSectionSettings(section.id, 'bgColor', e.target.value)}
+                  className="w-8 h-8 rounded-lg border border-slate-300 cursor-pointer shrink-0"
+                />
+                <input
+                  type="text"
+                  value={s.bgColor || '#f5f5f4'}
+                  onChange={(e) => updateSectionSettings(section.id, 'bgColor', e.target.value)}
+                  className="w-full min-w-0 text-xs px-2 py-1.5 border border-slate-300 rounded-lg bg-white font-mono"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     if (
       section.type === 'CategoryExplorer' ||
       section.type === 'PromoProductsSection' ||
-      section.type === 'FeaturedProductTabs' ||
       section.type === 'BrandShowcase' ||
       section.type === 'HeatingGuideBlogs'
     ) {
@@ -456,53 +631,41 @@ export default function LandingForm({ initialSettings, categories }: { initialSe
               <div className="border-t pt-3">
                 <h4 className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">{t("add_widget")}</h4>
                 <div className="grid grid-cols-3 gap-1.5">
-                  <button onClick={() => addSection('Hero')} className="border rounded bg-gray-50 hover:bg-gray-100 p-1.5 text-center text-[10px] flex flex-col items-center gap-1 transition text-gray-600 hover:text-gray-900 hover:border-gray-300">
-                    <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                  <button type="button" onClick={() => addSection('Hero')} className="border border-gray-200 rounded-lg bg-gray-50 hover:bg-pink-50/40 p-2 text-center text-[10px] font-semibold flex flex-col items-center gap-1 transition text-gray-700 hover:text-gray-900 hover:border-[#ff2e88]/50 cursor-pointer">
+                    <svg className="w-5 h-5 text-[#ff2e88]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                     Hero
                   </button>
-                  <button onClick={() => addSection('PromoBanners')} className="border rounded bg-gray-50 hover:bg-gray-100 p-1.5 text-center text-[10px] flex flex-col items-center gap-1 transition text-gray-600 hover:text-gray-900 hover:border-gray-300">
-                    <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" /></svg>
-                    Banners
+                  <button type="button" onClick={() => addSection('CategoryExplorer')} className="border border-gray-200 rounded-lg bg-gray-50 hover:bg-pink-50/40 p-2 text-center text-[10px] font-semibold flex flex-col items-center gap-1 transition text-gray-700 hover:text-gray-900 hover:border-[#ff2e88]/50 cursor-pointer">
+                    <svg className="w-5 h-5 text-[#ff2e88]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+                    Kategorien
                   </button>
-                  <button onClick={() => addSection('BestDeals')} className="border rounded bg-gray-50 hover:bg-gray-100 p-1.5 text-center text-[10px] flex flex-col items-center gap-1 transition text-gray-600 hover:text-gray-900 hover:border-gray-300">
-                    <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                    Promos
+                  <button type="button" onClick={() => addSection('WaeltPromoBento')} className="border border-gray-200 rounded-lg bg-gray-50 hover:bg-pink-50/40 p-2 text-center text-[10px] font-semibold flex flex-col items-center gap-1 transition text-gray-700 hover:text-gray-900 hover:border-[#ff2e88]/50 cursor-pointer">
+                    <svg className="w-5 h-5 text-[#ff2e88]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5a1 1 0 011-1h5v14H5a1 1 0 01-1-1V5zM13 5h6a1 1 0 011 1v5h-7V5zM13 14h7v5a1 1 0 01-1 1h-6v-6z" /></svg>
+                    Promo-Mosaik
                   </button>
-                  <button onClick={() => addSection('BestSeller')} className="border rounded bg-gray-50 hover:bg-gray-100 p-1.5 text-center text-[10px] flex flex-col items-center gap-1 transition text-gray-600 hover:text-gray-900 hover:border-gray-300">
-                    <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
-                    Grille
+                  <button type="button" onClick={() => addSection('FeaturedProductTabs')} className="border border-gray-200 rounded-lg bg-gray-50 hover:bg-pink-50/40 p-2 text-center text-[10px] font-semibold flex flex-col items-center gap-1 transition text-gray-700 hover:text-gray-900 hover:border-[#ff2e88]/50 cursor-pointer">
+                    <svg className="w-5 h-5 text-[#ff2e88]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+                    Produkte
                   </button>
-                  <button onClick={() => addSection('LatestBlogs')} className="border rounded bg-gray-50 hover:bg-gray-100 p-1.5 text-center text-[10px] flex flex-col items-center gap-1 transition text-gray-600 hover:text-gray-900 hover:border-gray-300">
-                    <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9.5a2.5 2.5 0 00-2.5-2.5H15M9 11l3 3m0 0l3-3m-3 3V8" /></svg>
+                  <button type="button" onClick={() => addSection('PromoProductsSection')} className="border border-gray-200 rounded-lg bg-gray-50 hover:bg-pink-50/40 p-2 text-center text-[10px] font-semibold flex flex-col items-center gap-1 transition text-gray-700 hover:text-gray-900 hover:border-[#ff2e88]/50 cursor-pointer">
+                    <svg className="w-5 h-5 text-[#ff2e88]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
+                    Angebote
+                  </button>
+                  <button type="button" onClick={() => addSection('BrandShowcase')} className="border border-gray-200 rounded-lg bg-gray-50 hover:bg-pink-50/40 p-2 text-center text-[10px] font-semibold flex flex-col items-center gap-1 transition text-gray-700 hover:text-gray-900 hover:border-[#ff2e88]/50 cursor-pointer">
+                    <svg className="w-5 h-5 text-[#ff2e88]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" /></svg>
+                    Marken
+                  </button>
+                  <button type="button" onClick={() => addSection('WelcomeCouponBanner')} className="border border-gray-200 rounded-lg bg-gray-50 hover:bg-pink-50/40 p-2 text-center text-[10px] font-semibold flex flex-col items-center gap-1 transition text-gray-700 hover:text-gray-900 hover:border-[#ff2e88]/50 cursor-pointer">
+                    <svg className="w-5 h-5 text-[#ff2e88]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" /></svg>
+                    Gutschein
+                  </button>
+                  <button type="button" onClick={() => addSection('LatestBlogs')} className="border border-gray-200 rounded-lg bg-gray-50 hover:bg-pink-50/40 p-2 text-center text-[10px] font-semibold flex flex-col items-center gap-1 transition text-gray-700 hover:text-gray-900 hover:border-[#ff2e88]/50 cursor-pointer">
+                    <svg className="w-5 h-5 text-[#ff2e88]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9.5a2.5 2.5 0 00-2.5-2.5H15M9 11l3 3m0 0l3-3m-3 3V8" /></svg>
                     Blog
                   </button>
-                  <button onClick={() => addSection('Newsletter')} className="border rounded bg-gray-50 hover:bg-gray-100 p-1.5 text-center text-[10px] flex flex-col items-center gap-1 transition text-gray-600 hover:text-gray-900 hover:border-gray-300">
-                    <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                  <button type="button" onClick={() => addSection('Newsletter')} className="border border-gray-200 rounded-lg bg-gray-50 hover:bg-pink-50/40 p-2 text-center text-[10px] font-semibold flex flex-col items-center gap-1 transition text-gray-700 hover:text-gray-900 hover:border-[#ff2e88]/50 cursor-pointer">
+                    <svg className="w-5 h-5 text-[#ff2e88]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
                     Newsletter
-                  </button>
-                  <button onClick={() => addSection('FullWidthBanner')} className="border rounded bg-gray-50 hover:bg-gray-100 p-1.5 text-center text-[10px] flex flex-col items-center gap-1 transition text-gray-600 hover:text-gray-900 hover:border-gray-300">
-                    <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2zM3 9h18M3 15h18" /></svg>
-                    Large Banner
-                  </button>
-                  <button onClick={() => addSection('WaeltPromoBento')} className="border rounded bg-gray-50 hover:bg-gray-100 p-1.5 text-center text-[10px] flex flex-col items-center gap-1 transition text-gray-600 hover:text-gray-900 hover:border-gray-300">
-                    <svg className="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5a1 1 0 011-1h5v14H5a1 1 0 01-1-1V5zM13 5h6a1 1 0 011 1v5h-7V5zM13 14h7v5a1 1 0 01-1 1h-6v-6z" /></svg>
-                    Mosaïque Promo
-                  </button>
-                  <button onClick={() => addSection('WelcomeCouponBanner')} className="border rounded bg-gray-50 hover:bg-gray-100 p-1.5 text-center text-[10px] flex flex-col items-center gap-1 transition text-gray-600 hover:text-gray-900 hover:border-gray-300">
-                    <svg className="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" /></svg>
-                    Code Promo
-                  </button>
-                  <button onClick={() => addSection('CategoryExplorer')} className="border rounded bg-gray-50 hover:bg-gray-100 p-1.5 text-center text-[10px] flex flex-col items-center gap-1 transition text-gray-600 hover:text-gray-900 hover:border-gray-300">
-                    <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
-                    Catégories
-                  </button>
-                  <button onClick={() => addSection('BrandShowcase')} className="border rounded bg-gray-50 hover:bg-gray-100 p-1.5 text-center text-[10px] flex flex-col items-center gap-1 transition text-gray-600 hover:text-gray-900 hover:border-gray-300">
-                    <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
-                    Marques
-                  </button>
-                  <button onClick={() => addSection('PromoProductsSection')} className="border rounded bg-gray-50 hover:bg-gray-100 p-1.5 text-center text-[10px] flex flex-col items-center gap-1 transition text-gray-600 hover:text-gray-900 hover:border-gray-300">
-                    <svg className="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
-                    Promos Tech
                   </button>
                 </div>
               </div>

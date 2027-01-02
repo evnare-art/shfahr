@@ -30,7 +30,7 @@ export default async function PreviewPage() {
     getHomepageCatalogData(locale),
   ]);
 
-  const { explorerCategories, brandItems, promoProducts, featuredProducts } = catalogData;
+  const { explorerCategories, brandItems, promoProducts, featuredProducts, categoryTabs } = catalogData;
   const layoutCookieStr = draftLayoutSetting?.value || '';
 
   let layout: SectionConfig[] = [];
@@ -63,7 +63,7 @@ export default async function PreviewPage() {
         content = (
           <div>
             <WaeltHeroSlider config={section.settings} isPreview={true} sectionId={section.id} />
-            <TrustBar />
+            <TrustBar config={section.settings} />
             {!hasExplicitWelcomeCoupon && section.settings?.hideDefaultWelcomeCoupon !== true && (
               <WelcomeCouponBanner />
             )}
@@ -83,7 +83,13 @@ export default async function PreviewPage() {
         content = <PromoProductsSection initialProducts={promoProducts} />;
         break;
       case 'FeaturedProductTabs':
-        content = <FeaturedProductTabs initialProducts={featuredProducts} />;
+        content = (
+          <FeaturedProductTabs
+            initialProducts={featuredProducts}
+            categoryTabs={categoryTabs}
+            config={section.settings}
+          />
+        );
         break;
       case 'BrandShowcase':
         content = <BrandShowcase brands={brandItems} />;

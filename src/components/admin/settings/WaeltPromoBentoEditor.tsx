@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { SectionConfig } from '@/app/admin/(dashboard)/landing/LandingForm';
 import { WaeltPromoBentoConfig } from '@/components/home/WaeltPromoBento';
 
@@ -15,414 +16,534 @@ interface WaeltPromoBentoEditorProps {
   goBack: () => void;
 }
 
-const DEFAULT_BENTO_VALUES: Required<
-  Pick<
-    WaeltPromoBentoConfig,
-    | 'watchImage'
-    | 'watchBadge'
-    | 'watchLink'
-    | 'laptopImage'
-    | 'laptopSubtitle'
-    | 'laptopBadge'
-    | 'laptopLink'
-    | 'phoneImage'
-    | 'phoneSubtitle'
-    | 'phoneBadge'
-    | 'phoneLink'
-    | 'badgeText'
-    | 'discountPill'
-    | 'titlePrefix'
-    | 'titleHighlight'
-    | 'subtitleBefore'
-    | 'couponCode'
-    | 'subtitleAfter'
-    | 'showCta'
-    | 'ctaText'
-    | 'ctaLink'
-    | 'accentColor'
-    | 'bgColor'
-  >
-> = {
-  watchImage: '/promo-smartwatch.png',
-  watchBadge: 'AUX PRIX JUSTES !',
-  watchLink: '/product-category/smartwatches-montres-de-sport',
-  laptopImage: '/promo-laptops.png',
-  laptopSubtitle: 'MACBOOK & NOTEBOOK',
-  laptopBadge: 'À PRIX CASSÉS',
-  laptopLink: '/product-category/ordinateur-portable',
-  phoneImage: '/promo-smartphones.png',
-  phoneSubtitle: 'PROFITEZ DES MEILLEURES OFFRES',
-  phoneBadge: "JUSQU'À 30% DE RÉDUCTION",
-  phoneLink: '/product-category/smartphones',
-  badgeText: 'OFFRE DE BIENVENUE',
+const DEFAULT_BENTO_VALUES = {
+  watchImage: '/promo-radon-jealous.jpg',
+  watchEyebrow: 'RADON',
+  watchTitle: 'Radon Jealous',
+  watchSubtitle: 'Trail- und All-Mountain-Performance',
+  watchBadge: 'JETZT ENTDECKEN',
+  watchLink: '/mountainbike',
+
+  laptopImage: '/promo-puky.jpg',
+  laptopEyebrow: 'PUKY',
+  laptopTitle: 'Puky',
+  laptopSubtitle: 'Sicher. Stabil. Für kleine und große Abenteuer.',
+  laptopBadge: 'JETZT ENTDECKEN',
+  laptopLink: '/kinderfahrrad',
+
+  phoneImage: '/promo-cube-aims.jpg',
+  phoneEyebrow: 'CUBE',
+  phoneTitle: 'CUBE AIMS',
+  phoneSubtitle: 'Vielseitig. Robust. Bereit für mehr.',
+  phoneBadge: 'JETZT ENTDECKEN',
+  phoneLink: '/mountainbike',
+
+  badgeText: 'WILLKOMMENSANGEBOT',
   discountPill: '-20 CHF',
-  titlePrefix: 'VOTRE PREMIÈRE FOIS SUR',
-  titleHighlight: 'HAM BIKE ?',
-  subtitleBefore: 'Utilisez le code',
+  titlePrefix: 'ZUM ERSTEN MAL BEI',
+  titleHighlight: 'HAM BIKE?',
+  subtitleBefore: 'Nutzen Sie den Code',
   couponCode: 'NOE2728KP',
-  subtitleAfter: 'pour une réduction de 20 CHF sur votre premier achat',
+  subtitleAfter: 'für 20 CHF Rabatt auf Ihren ersten Einkauf',
   showCta: true,
-  ctaText: "Profiter de l'offre",
+  ctaText: 'ANGEBOT NUTZEN',
   ctaLink: '/shop',
   accentColor: '#f9690e',
-  bgColor: '#f4f4f5',
+  bgColor: '#fff7ed',
 };
+
+type CardKey = 'card1' | 'card2' | 'card3';
+
+interface CardFieldSpec {
+  key: CardKey;
+  tabLabel: string;
+  frameLabel: string;
+  imageKey: keyof typeof DEFAULT_BENTO_VALUES;
+  eyebrowKey: keyof typeof DEFAULT_BENTO_VALUES;
+  titleKey: keyof typeof DEFAULT_BENTO_VALUES;
+  subtitleKey: keyof typeof DEFAULT_BENTO_VALUES;
+  ctaKey: keyof typeof DEFAULT_BENTO_VALUES;
+  linkKey: keyof typeof DEFAULT_BENTO_VALUES;
+}
+
+const CARD_SPECS: CardFieldSpec[] = [
+  {
+    key: 'card1',
+    tabLabel: 'Karte 1',
+    frameLabel: 'HINTERGRUNDBILD KARTE 1 (LINKS)',
+    imageKey: 'watchImage',
+    eyebrowKey: 'watchEyebrow',
+    titleKey: 'watchTitle',
+    subtitleKey: 'watchSubtitle',
+    ctaKey: 'watchBadge',
+    linkKey: 'watchLink',
+  },
+  {
+    key: 'card2',
+    tabLabel: 'Karte 2',
+    frameLabel: 'HINTERGRUNDBILD KARTE 2 (MITTE)',
+    imageKey: 'laptopImage',
+    eyebrowKey: 'laptopEyebrow',
+    titleKey: 'laptopTitle',
+    subtitleKey: 'laptopSubtitle',
+    ctaKey: 'laptopBadge',
+    linkKey: 'laptopLink',
+  },
+  {
+    key: 'card3',
+    tabLabel: 'Karte 3',
+    frameLabel: 'HINTERGRUNDBILD KARTE 3 (RECHTS)',
+    imageKey: 'phoneImage',
+    eyebrowKey: 'phoneEyebrow',
+    titleKey: 'phoneTitle',
+    subtitleKey: 'phoneSubtitle',
+    ctaKey: 'phoneBadge',
+    linkKey: 'phoneLink',
+  },
+];
+
+function isLegacyImage(val?: string): boolean {
+  if (!val) return false;
+  return (
+    val.includes('promo-smartwatch') ||
+    val.includes('promo-laptops') ||
+    val.includes('promo-smartphones')
+  );
+}
 
 export default function WaeltPromoBentoEditor({
   section,
   updateSectionSettings,
   handleUpload,
-  goBack,
 }: WaeltPromoBentoEditorProps) {
   const [openTab, setOpenTab] = useState<'cards' | 'coupon'>('cards');
+  const [activeCardKey, setActiveCardKey] = useState<CardKey>('card1');
   const settings: WaeltPromoBentoConfig = section.settings || {};
 
   const getVal = <K extends keyof typeof DEFAULT_BENTO_VALUES>(key: K) => {
-    return settings[key] !== undefined ? settings[key] : DEFAULT_BENTO_VALUES[key];
+    const val = (settings as any)[key];
+    if (val === undefined) return DEFAULT_BENTO_VALUES[key];
+    if (typeof val === 'string' && isLegacyImage(val)) return DEFAULT_BENTO_VALUES[key];
+    return val;
+  };
+
+  const handleFieldChange = (key: string, value: any) => {
+    updateSectionSettings(section.id, key, value);
   };
 
   const handleReset = () => {
     updateSectionSettings(section.id, { ...DEFAULT_BENTO_VALUES });
   };
 
+  const activeCard = CARD_SPECS.find((c) => c.key === activeCardKey) || CARD_SPECS[0];
+  const rawImage = (settings as any)[activeCard.imageKey];
+  const activeImageVal =
+    rawImage === ''
+      ? ''
+      : rawImage && !isLegacyImage(rawImage)
+        ? rawImage
+        : (DEFAULT_BENTO_VALUES[activeCard.imageKey] as string);
+
   return (
-    <div className="space-y-4 text-xs text-stone-700">
-      <div className="rounded-lg border border-rose-200 bg-rose-50/70 p-2.5 text-[11px] text-rose-900">
-        <p className="font-bold">Mosaïque Promo &amp; Coupon Bienvenue</p>
-        <p className="mt-0.5 text-rose-700">
-          Combine les 3 bannières promo (Smartwatch, Ordinateurs, Smartphones) et le ticket code promo.
-        </p>
+    <div className="flex flex-col h-full bg-white text-slate-800">
+      {/* Top Mode Switch + Segmented Card Tabs (Capture 2 Style) */}
+      <div className="p-4 border-b border-slate-200 bg-slate-50/70">
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-200/80 p-1 mb-3.5">
+          <button
+            type="button"
+            onClick={() => setOpenTab('cards')}
+            className={`py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+              openTab === 'cards'
+                ? 'bg-[#f9690e] text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            3 Promo-Karten
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpenTab('coupon')}
+            className={`py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+              openTab === 'coupon'
+                ? 'bg-[#f9690e] text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Gutschein-Banner
+          </button>
+        </div>
+
+        {openTab === 'cards' ? (
+          <>
+            <h2 className="font-extrabold text-slate-900 text-base leading-tight">
+              Promo-Mosaik (3 Karten)
+            </h2>
+            <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+              Wählen Sie eine Karte aus, um Bild, Texte und Link anzupassen.
+            </p>
+
+            {/* Segmented Card Selector */}
+            <div className="mt-3.5 grid grid-cols-3 gap-1 rounded-xl bg-slate-200/70 p-1">
+              {CARD_SPECS.map((card) => {
+                const isActive = card.key === activeCardKey;
+                return (
+                  <button
+                    key={card.key}
+                    type="button"
+                    onClick={() => setActiveCardKey(card.key)}
+                    className={`py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {card.tabLabel}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 className="font-extrabold text-slate-900 text-base leading-tight">
+              Willkommens-Gutschein
+            </h2>
+            <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+              Passen Sie den Rabattcode, die Texte und Farben des Banners an.
+            </p>
+          </>
+        )}
       </div>
 
-      {/* Sub-tabs */}
-      <div className="grid grid-cols-2 gap-1 rounded-lg bg-stone-100 p-1 border border-stone-200">
-        <button
-          type="button"
-          onClick={() => setOpenTab('cards')}
-          className={`py-1.5 rounded-md font-bold transition cursor-pointer ${
-            openTab === 'cards' ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500 hover:text-stone-800'
-          }`}
-        >
-          3 Bannières Promo
-        </button>
-        <button
-          type="button"
-          onClick={() => setOpenTab('coupon')}
-          className={`py-1.5 rounded-md font-bold transition cursor-pointer ${
-            openTab === 'coupon' ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500 hover:text-stone-800'
-          }`}
-        >
-          Coupon Bienvenue
-        </button>
-      </div>
-
-      {openTab === 'cards' ? (
-        <div className="space-y-4">
-          {/* Card 1: Smartwatch */}
-          <div className="p-3 rounded-lg border border-stone-200 bg-stone-50/70 space-y-2">
-            <h4 className="font-bold text-stone-900">1. Carte Smartwatch (gauche)</h4>
+      {/* Editor Body */}
+      <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-290px)]">
+        {openTab === 'cards' ? (
+          <>
+            {/* Clickable Image Frame (Capture 2 Style) */}
             <div>
-              <label className="block font-semibold mb-1">Image</label>
-              <div className="flex gap-1.5">
-                <input
-                  type="text"
-                  value={getVal('watchImage')}
-                  onChange={(e) => updateSectionSettings(section.id, 'watchImage', e.target.value)}
-                  className="flex-1 rounded border border-stone-300 px-2 py-1 text-[11px] bg-white outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleUpload(section.id, 'watchImage')}
-                  className="px-2 py-1 rounded border border-stone-300 bg-white hover:bg-stone-100 font-semibold text-[11px] shrink-0"
-                >
-                  Choisir
-                </button>
+              <div className="flex items-start justify-between gap-2 mb-2">
+                <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-800 leading-tight">
+                  {activeCard.frameLabel}
+                </label>
+                <span className="text-[11px] text-slate-400 text-right leading-tight">
+                  Frame anklicken zum Hinzufügen
+                </span>
+              </div>
+
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => handleUpload(section.id, activeCard.imageKey)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleUpload(section.id, activeCard.imageKey);
+                  }
+                }}
+                className={`relative w-full aspect-[16/9] rounded-2xl overflow-hidden group cursor-pointer transition-all ${
+                  activeImageVal
+                    ? 'border border-slate-200 bg-slate-900 shadow-xs hover:ring-2 hover:ring-[#f9690e]/50'
+                    : 'border-2 border-dashed border-slate-300 bg-slate-50 hover:border-[#f9690e] hover:bg-orange-50/30 flex flex-col items-center justify-center gap-2 text-slate-400 hover:text-[#f9690e]'
+                }`}
+              >
+                {activeImageVal ? (
+                  <>
+                    <Image
+                      src={activeImageVal}
+                      alt={activeCard.tabLabel}
+                      fill
+                      unoptimized={activeImageVal.startsWith('http')}
+                      className="object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
+                    />
+
+                    {/* Floating Top-Right Edit & Delete Circular Buttons */}
+                    <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-2">
+                      <button
+                        type="button"
+                        title="Bild ändern"
+                        aria-label="Bild ändern"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleUpload(section.id, activeCard.imageKey);
+                        }}
+                        className="w-9 h-9 rounded-full bg-white/95 hover:bg-white text-slate-800 hover:text-[#f9690e] shadow-md border border-slate-200/70 flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                          />
+                        </svg>
+                      </button>
+
+                      <button
+                        type="button"
+                        title="Bild entfernen"
+                        aria-label="Bild entfernen"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleFieldChange(activeCard.imageKey, '');
+                        }}
+                        className="w-9 h-9 rounded-full bg-white/95 hover:bg-red-50 text-slate-800 hover:text-red-600 shadow-md border border-slate-200/70 flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                          />
+                        </svg>
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-2xs">
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                      </svg>
+                    </div>
+                    <span className="text-xs font-semibold">Bild für {activeCard.tabLabel} hinzufügen</span>
+                  </>
+                )}
               </div>
             </div>
-            <div>
-              <label className="block font-semibold mb-1">Badge rouge</label>
-              <input
-                type="text"
-                value={getVal('watchBadge')}
-                onChange={(e) => updateSectionSettings(section.id, 'watchBadge', e.target.value)}
-                className="w-full rounded border border-stone-300 px-2 py-1 bg-white outline-none"
-              />
-            </div>
-            <div>
-              <label className="block font-semibold mb-1">Lien URL</label>
-              <input
-                type="text"
-                value={getVal('watchLink')}
-                onChange={(e) => updateSectionSettings(section.id, 'watchLink', e.target.value)}
-                className="w-full rounded border border-stone-300 px-2 py-1 bg-white outline-none"
-              />
-            </div>
-          </div>
 
-          {/* Card 2: Ordinateurs Portables */}
-          <div className="p-3 rounded-lg border border-stone-200 bg-stone-50/70 space-y-2">
-            <h4 className="font-bold text-stone-900">2. Carte Ordinateurs Portables</h4>
-            <div>
-              <label className="block font-semibold mb-1">Image</label>
-              <div className="flex gap-1.5">
+            {/* Brand / Eyebrow & Title */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="min-w-0">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                  MARKE / EYEBROW
+                </label>
                 <input
                   type="text"
-                  value={getVal('laptopImage')}
-                  onChange={(e) => updateSectionSettings(section.id, 'laptopImage', e.target.value)}
-                  className="flex-1 rounded border border-stone-300 px-2 py-1 text-[11px] bg-white outline-none"
+                  value={getVal(activeCard.eyebrowKey) as string}
+                  onChange={(e) => handleFieldChange(activeCard.eyebrowKey, e.target.value)}
+                  className="w-full min-w-0 text-xs px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-slate-900 font-bold focus:outline-none focus:border-[#f9690e] focus:ring-2 focus:ring-[#f9690e]/20 transition"
                 />
-                <button
-                  type="button"
-                  onClick={() => handleUpload(section.id, 'laptopImage')}
-                  className="px-2 py-1 rounded border border-stone-300 bg-white hover:bg-stone-100 font-semibold text-[11px] shrink-0"
-                >
-                  Choisir
-                </button>
               </div>
-            </div>
-            <div>
-              <label className="block font-semibold mb-1">Sous-titre rouge</label>
-              <input
-                type="text"
-                value={getVal('laptopSubtitle')}
-                onChange={(e) => updateSectionSettings(section.id, 'laptopSubtitle', e.target.value)}
-                className="w-full rounded border border-stone-300 px-2 py-1 bg-white outline-none"
-              />
-            </div>
-            <div>
-              <label className="block font-semibold mb-1">Badge rouge</label>
-              <input
-                type="text"
-                value={getVal('laptopBadge')}
-                onChange={(e) => updateSectionSettings(section.id, 'laptopBadge', e.target.value)}
-                className="w-full rounded border border-stone-300 px-2 py-1 bg-white outline-none"
-              />
-            </div>
-            <div>
-              <label className="block font-semibold mb-1">Lien URL</label>
-              <input
-                type="text"
-                value={getVal('laptopLink')}
-                onChange={(e) => updateSectionSettings(section.id, 'laptopLink', e.target.value)}
-                className="w-full rounded border border-stone-300 px-2 py-1 bg-white outline-none"
-              />
-            </div>
-          </div>
-
-          {/* Card 3: Smartphones */}
-          <div className="p-3 rounded-lg border border-stone-200 bg-stone-50/70 space-y-2">
-            <h4 className="font-bold text-stone-900">3. Carte Smartphones</h4>
-            <div>
-              <label className="block font-semibold mb-1">Image</label>
-              <div className="flex gap-1.5">
+              <div className="min-w-0">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                  TITEL
+                </label>
                 <input
                   type="text"
-                  value={getVal('phoneImage')}
-                  onChange={(e) => updateSectionSettings(section.id, 'phoneImage', e.target.value)}
-                  className="flex-1 rounded border border-stone-300 px-2 py-1 text-[11px] bg-white outline-none"
+                  value={getVal(activeCard.titleKey) as string}
+                  onChange={(e) => handleFieldChange(activeCard.titleKey, e.target.value)}
+                  className="w-full min-w-0 text-xs px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-slate-900 font-bold focus:outline-none focus:border-[#f9690e] focus:ring-2 focus:ring-[#f9690e]/20 transition"
                 />
-                <button
-                  type="button"
-                  onClick={() => handleUpload(section.id, 'phoneImage')}
-                  className="px-2 py-1 rounded border border-stone-300 bg-white hover:bg-stone-100 font-semibold text-[11px] shrink-0"
-                >
-                  Choisir
-                </button>
               </div>
             </div>
+
+            {/* Subtitle / Description */}
             <div>
-              <label className="block font-semibold mb-1">Sous-titre</label>
-              <input
-                type="text"
-                value={getVal('phoneSubtitle')}
-                onChange={(e) => updateSectionSettings(section.id, 'phoneSubtitle', e.target.value)}
-                className="w-full rounded border border-stone-300 px-2 py-1 bg-white outline-none"
+              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+                UNTERTITEL / BESCHREIBUNG
+              </label>
+              <textarea
+                rows={2}
+                value={getVal(activeCard.subtitleKey) as string}
+                onChange={(e) => handleFieldChange(activeCard.subtitleKey, e.target.value)}
+                className="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-[#f9690e] focus:ring-2 focus:ring-[#f9690e]/20 transition resize-none"
               />
             </div>
+
+            {/* CTA Text & Link */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="min-w-0">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                  BUTTON-TEXT
+                </label>
+                <input
+                  type="text"
+                  value={getVal(activeCard.ctaKey) as string}
+                  onChange={(e) => handleFieldChange(activeCard.ctaKey, e.target.value)}
+                  className="w-full min-w-0 text-xs px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-[#f9690e] focus:ring-2 focus:ring-[#f9690e]/20 transition"
+                />
+              </div>
+              <div className="min-w-0">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                  ZIEL-LINK
+                </label>
+                <input
+                  type="text"
+                  value={getVal(activeCard.linkKey) as string}
+                  onChange={(e) => handleFieldChange(activeCard.linkKey, e.target.value)}
+                  className="w-full min-w-0 text-xs px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-[#f9690e] focus:ring-2 focus:ring-[#f9690e]/20 transition"
+                />
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="space-y-3.5">
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="min-w-0">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                  BADGE-TEXT
+                </label>
+                <input
+                  type="text"
+                  value={getVal('badgeText') as string}
+                  onChange={(e) => handleFieldChange('badgeText', e.target.value)}
+                  className="w-full min-w-0 text-xs px-3 py-2.5 border border-slate-300 rounded-xl bg-white"
+                />
+              </div>
+              <div className="min-w-0">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                  RABATT-PILL
+                </label>
+                <input
+                  type="text"
+                  value={getVal('discountPill') as string}
+                  onChange={(e) => handleFieldChange('discountPill', e.target.value)}
+                  className="w-full min-w-0 text-xs px-3 py-2.5 border border-slate-300 rounded-xl bg-white"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="min-w-0">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                  TITEL-PRÄFIX
+                </label>
+                <input
+                  type="text"
+                  value={getVal('titlePrefix') as string}
+                  onChange={(e) => handleFieldChange('titlePrefix', e.target.value)}
+                  className="w-full min-w-0 text-xs px-3 py-2.5 border border-slate-300 rounded-xl bg-white"
+                />
+              </div>
+              <div className="min-w-0">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                  TITEL-HIGHLIGHT
+                </label>
+                <input
+                  type="text"
+                  value={getVal('titleHighlight') as string}
+                  onChange={(e) => handleFieldChange('titleHighlight', e.target.value)}
+                  className="w-full min-w-0 text-xs px-3 py-2.5 border border-slate-300 rounded-xl bg-white font-bold"
+                />
+              </div>
+            </div>
+
             <div>
-              <label className="block font-semibold mb-1">Badge rouge</label>
+              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+                GUTSCHEINCODE
+              </label>
               <input
                 type="text"
-                value={getVal('phoneBadge')}
-                onChange={(e) => updateSectionSettings(section.id, 'phoneBadge', e.target.value)}
-                className="w-full rounded border border-stone-300 px-2 py-1 bg-white outline-none"
+                value={getVal('couponCode') as string}
+                onChange={(e) => handleFieldChange('couponCode', e.target.value)}
+                className="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl bg-white font-mono font-bold uppercase"
               />
             </div>
-            <div>
-              <label className="block font-semibold mb-1">Lien URL</label>
-              <input
-                type="text"
-                value={getVal('phoneLink')}
-                onChange={(e) => updateSectionSettings(section.id, 'phoneLink', e.target.value)}
-                className="w-full rounded border border-stone-300 px-2 py-1 bg-white outline-none"
-              />
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="min-w-0">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                  TEXT VOR CODE
+                </label>
+                <input
+                  type="text"
+                  value={getVal('subtitleBefore') as string}
+                  onChange={(e) => handleFieldChange('subtitleBefore', e.target.value)}
+                  className="w-full min-w-0 text-xs px-3 py-2.5 border border-slate-300 rounded-xl bg-white"
+                />
+              </div>
+              <div className="min-w-0">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                  TEXT NACH CODE
+                </label>
+                <input
+                  type="text"
+                  value={getVal('subtitleAfter') as string}
+                  onChange={(e) => handleFieldChange('subtitleAfter', e.target.value)}
+                  className="w-full min-w-0 text-xs px-3 py-2.5 border border-slate-300 rounded-xl bg-white"
+                />
+              </div>
             </div>
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="block font-semibold text-stone-700 mb-1">Badge</label>
-              <input
-                type="text"
-                value={getVal('badgeText')}
-                onChange={(e) => updateSectionSettings(section.id, 'badgeText', e.target.value)}
-                className="w-full rounded border border-stone-300 px-2 py-1.5 outline-none"
-              />
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="min-w-0">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                  BUTTON-TEXT
+                </label>
+                <input
+                  type="text"
+                  value={getVal('ctaText') as string}
+                  onChange={(e) => handleFieldChange('ctaText', e.target.value)}
+                  className="w-full min-w-0 text-xs px-3 py-2.5 border border-slate-300 rounded-xl bg-white"
+                />
+              </div>
+              <div className="min-w-0">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                  ZIEL-LINK
+                </label>
+                <input
+                  type="text"
+                  value={getVal('ctaLink') as string}
+                  onChange={(e) => handleFieldChange('ctaLink', e.target.value)}
+                  className="w-full min-w-0 text-xs px-3 py-2.5 border border-slate-300 rounded-xl bg-white"
+                />
+              </div>
             </div>
-            <div>
-              <label className="block font-semibold text-stone-700 mb-1">Pastille remise</label>
-              <input
-                type="text"
-                value={getVal('discountPill')}
-                onChange={(e) => updateSectionSettings(section.id, 'discountPill', e.target.value)}
-                className="w-full rounded border border-stone-300 px-2 py-1.5 outline-none"
-              />
-            </div>
-          </div>
 
-          <div>
-            <label className="block font-semibold text-stone-700 mb-1">Titre (partie standard)</label>
-            <input
-              type="text"
-              value={getVal('titlePrefix')}
-              onChange={(e) => updateSectionSettings(section.id, 'titlePrefix', e.target.value)}
-              className="w-full rounded border border-stone-300 px-2 py-1.5 outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block font-semibold text-stone-700 mb-1">Titre (partie accentuée)</label>
-            <input
-              type="text"
-              value={getVal('titleHighlight')}
-              onChange={(e) => updateSectionSettings(section.id, 'titleHighlight', e.target.value)}
-              className="w-full rounded border border-stone-300 px-2 py-1.5 outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block font-semibold text-stone-700 mb-1">Code promo</label>
-            <input
-              type="text"
-              value={getVal('couponCode')}
-              onChange={(e) =>
-                updateSectionSettings(section.id, 'couponCode', e.target.value.toUpperCase())
-              }
-              className="w-full rounded border border-stone-300 px-2 py-1.5 font-mono font-bold tracking-wider outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block font-semibold text-stone-700 mb-1">Texte avant le code</label>
-            <input
-              type="text"
-              value={getVal('subtitleBefore')}
-              onChange={(e) => updateSectionSettings(section.id, 'subtitleBefore', e.target.value)}
-              className="w-full rounded border border-stone-300 px-2 py-1.5 outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block font-semibold text-stone-700 mb-1">Texte après le code</label>
-            <textarea
-              rows={2}
-              value={getVal('subtitleAfter')}
-              onChange={(e) => updateSectionSettings(section.id, 'subtitleAfter', e.target.value)}
-              className="w-full rounded border border-stone-300 px-2 py-1.5 outline-none resize-none"
-            />
-          </div>
-
-          <div className="border-t border-stone-200 pt-2.5 space-y-2">
-            <label className="flex items-center gap-2 cursor-pointer font-semibold text-stone-800">
-              <input
-                type="checkbox"
-                checked={Boolean(getVal('showCta'))}
-                onChange={(e) => updateSectionSettings(section.id, 'showCta', e.target.checked)}
-                className="rounded border-stone-300 text-rose-600 focus:ring-rose-500"
-              />
-              <span>Afficher le bouton CTA</span>
-            </label>
-
-            {Boolean(getVal('showCta')) && (
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block font-semibold mb-1">Texte CTA</label>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="min-w-0">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                  AKZENTFARBE
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={getVal('accentColor') as string}
+                    onChange={(e) => handleFieldChange('accentColor', e.target.value)}
+                    className="w-9 h-9 rounded-lg border border-slate-300 cursor-pointer shrink-0"
+                  />
                   <input
                     type="text"
-                    value={getVal('ctaText')}
-                    onChange={(e) => updateSectionSettings(section.id, 'ctaText', e.target.value)}
-                    className="w-full rounded border border-stone-300 px-2 py-1 outline-none"
+                    value={getVal('accentColor') as string}
+                    onChange={(e) => handleFieldChange('accentColor', e.target.value)}
+                    className="w-full min-w-0 text-xs px-2.5 py-2 border border-slate-300 rounded-xl bg-white font-mono"
                   />
                 </div>
-                <div>
-                  <label className="block font-semibold mb-1">Lien CTA</label>
+              </div>
+              <div className="min-w-0">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5 truncate">
+                  HINTERGRUND
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={getVal('bgColor') as string}
+                    onChange={(e) => handleFieldChange('bgColor', e.target.value)}
+                    className="w-9 h-9 rounded-lg border border-slate-300 cursor-pointer shrink-0"
+                  />
                   <input
                     type="text"
-                    value={getVal('ctaLink')}
-                    onChange={(e) => updateSectionSettings(section.id, 'ctaLink', e.target.value)}
-                    className="w-full rounded border border-stone-300 px-2 py-1 outline-none"
+                    value={getVal('bgColor') as string}
+                    onChange={(e) => handleFieldChange('bgColor', e.target.value)}
+                    className="w-full min-w-0 text-xs px-2.5 py-2 border border-slate-300 rounded-xl bg-white font-mono"
                   />
                 </div>
               </div>
-            )}
+            </div>
           </div>
+        )}
 
-          <div className="border-t border-stone-200 pt-2.5 grid grid-cols-2 gap-2">
-            <div>
-              <label className="block font-semibold mb-1">Couleur accent</label>
-              <div className="flex items-center gap-1.5">
-                <input
-                  type="color"
-                  value={getVal('accentColor')}
-                  onChange={(e) => updateSectionSettings(section.id, 'accentColor', e.target.value)}
-                  className="h-7 w-8 cursor-pointer rounded border border-stone-300 p-0.5 bg-white"
-                />
-                <input
-                  type="text"
-                  value={getVal('accentColor')}
-                  onChange={(e) => updateSectionSettings(section.id, 'accentColor', e.target.value)}
-                  className="w-full rounded border border-stone-300 px-1.5 py-1 text-[11px] font-mono outline-none"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block font-semibold mb-1">Fond coupon</label>
-              <div className="flex items-center gap-1.5">
-                <input
-                  type="color"
-                  value={getVal('bgColor')}
-                  onChange={(e) => updateSectionSettings(section.id, 'bgColor', e.target.value)}
-                  className="h-7 w-8 cursor-pointer rounded border border-stone-300 p-0.5 bg-white"
-                />
-                <input
-                  type="text"
-                  value={getVal('bgColor')}
-                  onChange={(e) => updateSectionSettings(section.id, 'bgColor', e.target.value)}
-                  className="w-full rounded border border-stone-300 px-1.5 py-1 text-[11px] font-mono outline-none"
-                />
-              </div>
-            </div>
-          </div>
+        {/* Reset to HAM BIKE Defaults */}
+        <div className="pt-2 border-t border-slate-200">
+          <button
+            type="button"
+            onClick={handleReset}
+            className="w-full py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer"
+          >
+            Auf HAM BIKE Standardwerte zurücksetzen
+          </button>
         </div>
-      )}
-
-      <div className="border-t border-stone-200 pt-3 flex flex-col gap-2">
-        <button
-          type="button"
-          onClick={handleReset}
-          className="w-full py-1.5 border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 font-medium rounded-lg transition-colors"
-        >
-          Réinitialiser par défaut
-        </button>
-        <button
-          type="button"
-          onClick={goBack}
-          className="w-full py-2 bg-stone-800 hover:bg-stone-900 text-white font-medium rounded-lg transition-colors"
-        >
-          Retour à la liste des sections
-        </button>
       </div>
     </div>
   );
